@@ -88,6 +88,8 @@ pub struct TreeClass {
     pub ascendancies: Vec<TreeAscendancy>,
 }
 
+const POE2_CLASS_IDS: [(&str, u32); 7] = [("Witch", 1), ("Ranger", 2), ("Warrior", 6), ("Sorceress", 7), ("Huntress", 8), ("Mercenary", 9), ("Monk", 10)];
+
 #[derive(Clone, Debug)]
 pub struct PassiveTree {
     pub classes: Vec<TreeClass>,
@@ -290,7 +292,7 @@ impl PassiveTree {
     }
 
     pub fn from_json_str(json: &str) -> Result<Self> {
-        let raw: RawTree = serde_json::from_str(json)?;
+        let mut raw: RawTree = serde_json::from_str(json)?;
         let mut group_pos: FxHashMap<u32, (f64, f64)> = FxHashMap::default();
         let is_proxy = |group: &serde_json::Value| group.get("isProxy").and_then(serde_json::Value::as_bool).unwrap_or(false);
         let proxy_groups: FxHashSet<u32> = match &raw.groups {
@@ -349,6 +351,13 @@ impl PassiveTree {
             entries.push((id, node));
         }
         entries.sort_unstable_by_key(|(id, _)| *id);
+
+        // The oldest PoE2 trees give no class ids.
+        if raw.classes.iter().any(|class| class.name == "Monk") {
+            for class in raw.classes.iter_mut().filter(|class| class.integer_id.is_none()) {
+                class.integer_id = POE2_CLASS_IDS.iter().find(|(name, _)| *name == class.name).map(|(_, id)| *id);
+            }
+        }
 
         let mut class_name_to_id: FxHashMap<String, u32> = FxHashMap::default();
         for (i, cls) in raw.classes.iter().enumerate() {

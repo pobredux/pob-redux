@@ -250,6 +250,10 @@ impl ModDb {
         }
     }
 
+    pub fn every(&self) -> impl Iterator<Item = &Modifier> {
+        self.buckets.iter().flatten()
+    }
+
     pub fn minion_mods(&self) -> &[Modifier] {
         &self.minion
     }

@@ -3,6 +3,8 @@ use std::path::{Path, PathBuf};
 use redux_core::{parse_build_xml, share_code, write_build_xml, Build, ConfigSet, ItemSet, PassiveSpec, Result, SavedNumbers, SkillSet};
 use serde_json::{json, Value};
 
+use redux_calc::Refit;
+
 use super::gear::MAINS;
 use super::tree::TreeHistory;
 use super::{failed, whole, Method, Session};
@@ -107,7 +109,7 @@ fn drop_repeats<T>(sets: &mut Vec<T>, id: impl Fn(&T) -> u32) {
     });
 }
 
-fn fill_gaps(build: &mut Build, version: Option<&str>) {
+pub(super) fn fill_gaps(build: &mut Build, version: Option<&str>) {
     drop_repeats(&mut build.item_sets, |set| set.id);
     drop_repeats(&mut build.skill_sets, |set| set.id);
     drop_repeats(&mut build.config_sets, |set| set.id);
@@ -171,13 +173,17 @@ impl Session {
         self.charm_limits.clear();
         self.companion = Default::default();
         take_mains(&mut self.build);
+        super::path::take_paths(&mut self.build);
         self.undo.clear();
         self.redo.clear();
         self.name_gems();
         super::calcs::take_gods(&mut self.build);
         super::calcs::start_on_main_skill(&mut self.build);
         let before = self.build.clone();
-        self.settle(&before)?;
+        self.refit = Refit::Opened;
+        let settled = self.settle(&before);
+        self.refit = Refit::InUse;
+        settled?;
         self.trees = self.build.specs.iter().map(TreeHistory::new).collect();
         (self.name, self.file) = (name.into(), file);
         self.attribute = redux_core::spec::AttributeChoice::Str;

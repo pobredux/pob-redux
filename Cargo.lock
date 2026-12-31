@@ -4001,6 +4001,7 @@ dependencies = [
  "quick-xml 0.42.0",
  "redux-core",
  "redux-engine",
+ "redux-items",
  "reqwest",
  "rustls",
  "serde",
@@ -4506,6 +4507,7 @@ name = "redux-engine"
 version = "0.9.79"
 dependencies = [
  "anyhow",
+ "base64 0.23.1",
  "clap",
  "mimalloc",
  "rayon",
@@ -4518,6 +4520,16 @@ dependencies = [
  "serde",
  "serde_json",
  "thiserror 2.0.24",
+]
+
+[[package]]
+name = "redux-items"
+version = "0.9.79"
+dependencies = [
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "zstd",
 ]
 
 [[package]]

@@ -19,8 +19,10 @@ pub struct Opts {
     pub steps: usize,
     pub seed: u64,
     pub answers: bool,
+    pub sidebar: bool,
     pub only: Vec<String>,
     pub keep: Option<std::path::PathBuf>,
+    pub data: Option<std::path::PathBuf>,
 }
 
 /// PoB and a build that the native engine owns, given the same edits.
@@ -44,7 +46,7 @@ fn saved(what: &str, xml: &str) -> Result<BTreeMap<String, String>, Error> {
     all.retain(|key, value| {
         let folded = key.contains("/Calcs/Section[") || key.contains("/SocketIdURL[") && !value.starts_with("http");
         let spelled = key.ends_with(".secondaryAscendClassId") || key.ends_with(".socketFilterDistance") || key.contains("/TradeSearchWeights") || key.ends_with("Skills.defaultGemQuality") || key.ends_with(".skillMinionItemSetCalcs");
-        !folded && !spelled && !(key.ends_with("].title") && value == "Default") && !preset.iter().any(|(own, usual)| key.ends_with(own) && value == usual)
+        !folded && !spelled && !key.ends_with(".skillMinionCalcs") && !(key.ends_with("].title") && value == "Default") && !preset.iter().any(|(own, usual)| key.ends_with(own) && value == usual)
     });
     // Taking a default choice away says the same as keeping it.
     let usual = |key: &str, value: &str| key.contains("/Input[") && matches!((key.rsplit('.').next(), value), (Some("boolean"), "false") | (Some("number"), "0") | (Some("string"), "")) || key.contains("/Input[enemyIsBoss]") && value == "Pinnacle";
@@ -55,13 +57,25 @@ fn saved(what: &str, xml: &str) -> Result<BTreeMap<String, String>, Error> {
         let kept: Vec<&str> = text.lines().filter(|line| !["Armour: ", "Evasion: ", "Energy Shield: ", "Ward: "].iter().any(|own| line.starts_with(own))).collect();
         *text = kept.join("\n");
     }
+    // PoB names the skill that calls a Mercenary only after a calculation with one.
+    all.iter_mut().filter(|(key, name)| key.ends_with(".nameSpec") && name.starts_with("Order: ")).for_each(|(_, name)| name.clear());
     // An item can hold its own skill below its level, and PoB works that out again each time.
     let from_items: Vec<String> = all.iter().filter(|(key, source)| key.ends_with(".source") && source.starts_with("Item:")).map(|(key, _)| key.replace(".source", "/Gem#1.level")).collect();
-    all.retain(|key, _| !from_items.contains(key));
+    all.retain(|key, value| !from_items.contains(key) && !(value.is_empty() && key.ends_with(".label")));
     let middle: Vec<String> = all.iter().filter(|(key, range)| key.contains("/ModRange[") && key.ends_with(".range") && *range == "0.5").map(|(key, _)| key.trim_end_matches(".range").to_string()).collect();
     all.retain(|key, _| !middle.iter().any(|own| key == own || key.starts_with(&format!("{own}."))));
     let empty: Vec<String> = all.keys().filter(|key| !key.contains('.') && unset(key, &all)).cloned().collect();
     all.retain(|key, _| !ours(key) && !empty.iter().any(|slot| key == slot || key.starts_with(&format!("{slot}."))));
+    // A choice of attribute for a passive that is not taken counts for nothing.
+    let taken: BTreeMap<String, Vec<String>> = all.iter().filter(|(key, _)| key.contains("/Tree/Spec#") && key.ends_with(".nodes")).map(|(key, nodes)| (key.replace(".nodes", "/"), nodes.split(',').map(String::from).collect())).collect();
+    for (key, nodes) in all.iter_mut().filter(|(key, _)| key.contains("/Overrides/AttributeOverride.")) {
+        let Some((_, taken)) = taken.iter().find(|(spec, _)| key.starts_with(spec.as_str())) else { continue };
+        *nodes = nodes.split(',').filter(|id| taken.iter().any(|own| own == id)).collect::<Vec<_>>().join(",");
+    }
+    all.retain(|key, nodes| !(nodes.is_empty() && key.contains("/Overrides/AttributeOverride.")));
+    if !all.keys().any(|key| key.contains("LevellingPath/")) {
+        all.retain(|key, _| !key.contains("LevellingPath"));
+    }
     Ok(all)
 }
 
@@ -117,6 +131,8 @@ impl Pair {
     }
 
     fn open(&self, xml: &str) -> Result<(), Error> {
+        // The bridge keeps the ignored findings of the build before.
+        self.pob.eval("local own = main and main.modes and main.modes.BUILD if own then own.__reduxIgnored, own.__reduxFirst = nil, nil end")?;
         self.pob.call("load_build_xml", json!({ "xml": xml }))?;
         self.pob.call("load_build_xml", json!({ "xml": xml }))?;
         self.session.borrow_mut().call("load_build_xml", &json!({ "xml": xml })).map_err(failed)?;
@@ -143,6 +159,20 @@ impl Pair {
         };
         let (a, b) = (of(&pob)?, of(&native)?);
         Ok(stat_differences("PoB calculates", &a, &b).into_iter().take(5).collect())
+    }
+
+    /// Sidebar numbers of the native session that are not PoB's, by name.
+    fn sidebar(&self) -> Result<BTreeMap<String, String>, Error> {
+        let theirs = stats(&self.pob)?;
+        let session = self.session.borrow();
+        let outputs = session.engine().outputs().map_err(failed)?;
+        let number = |name: &str| match name.strip_prefix("Minion.") {
+            Some(name) => outputs.minion.as_ref().and_then(|minion| minion.get(name)),
+            None => outputs.player.get(name),
+        };
+        let pairs = theirs.as_object().into_iter().flatten().filter_map(|(name, value)| Some((name, value.as_f64()?, number(name)?)));
+        let differing = pairs.filter(|(_, a, b)| (a - b).abs() > (1e-6 * a.abs().max(b.abs())).max(0.01));
+        Ok(differing.map(|(name, a, b)| (name.clone(), format!("{a} / {b}"))).collect())
     }
 
     fn steps_back(&self) -> Result<Option<String>, Error> {
@@ -180,12 +210,17 @@ impl Pair {
         out.retain(|at| !at.contains("/Items/Item["));
         out.truncate(6);
         let id = stage["id"].as_str().unwrap_or_default();
+        let mut known = if o.sidebar { self.sidebar()? } else { BTreeMap::new() };
+        out.extend(known.iter().take(4).map(|(name, values)| format!("open: sidebar {name}: {values}")));
         let own = id.bytes().fold(o.seed, |seed, byte| seed.wrapping_mul(31).wrapping_add(u64::from(byte)));
         for step in 0..o.steps {
             let roll = own.wrapping_add(step as u64 * 104_729).wrapping_mul(6_364_136_223_846_793_005) >> 34;
             let Some(call) = self.next_edit(roll, &o.only)? else { break };
             let method = call[0].as_str().unwrap_or_default();
             let params = if call[1].is_array() { json!({}) } else { call[1].clone() };
+            if let Some(folder) = &self.keep {
+                std::fs::write(folder.join(format!("edit-{step}.txt")), format!("{method} {params}"))?;
+            }
             let theirs = self.pob.call(method, params.clone());
             // PoB takes an item off after the calculation that still counted it.
             self.pob.eval("local build = main.modes.BUILD; build.buildFlag = true; runCallback('OnFrame'); return true")?;
@@ -204,8 +239,23 @@ impl Pair {
             out.extend(found.into_iter().map(|at| format!("{step} {method}: {at}")));
             let differing = self.difference()?;
             if !differing.is_empty() {
-                out.extend(differing.into_iter().take(6).map(|at| format!("{step} {method} {params}: {at}")));
+                if let Some(folder) = &self.keep {
+                    std::fs::copy(folder.join("pob.xml"), folder.join("pob-differs.xml"))?;
+                    std::fs::copy(folder.join("native.xml"), folder.join("native-differs.xml"))?;
+                }
+                out.extend(differing.iter().take(6).map(|at| format!("{step} {method} {params}: {at}")));
                 self.open(&self.pob_xml()?)?;
+            } else if method == "import_tree_url" {
+                // PoB keeps marks of the tree before a link, and a click on them does nothing.
+                self.open(&self.pob_xml()?)?;
+            }
+            if o.sidebar {
+                let now = self.sidebar()?;
+                if differing.is_empty() {
+                    let new = now.iter().filter(|(name, _)| !known.contains_key(*name));
+                    out.extend(new.take(4).map(|(name, values)| format!("{step} {method} {params}: sidebar {name}: {values}")));
+                }
+                known = now;
             }
         }
         out.extend(self.steps_back()?);
@@ -222,7 +272,7 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
         pob.call("idle_step", json!({ "hold": true }))?;
         pob.call("fixed_routes", json!({ "on": true }))?;
         let game = if pob.call("build_rev", Value::Null)?.result["game"] == "poe2" { Game::Poe2 } else { Game::Poe1 };
-        let engine = ReduxEngine::boot_from_pob_root(game, &cfg.pob_root).map_err(failed)?;
+        let engine = o.data.as_ref().map_or_else(|| ReduxEngine::boot_from_pob_root(game, &cfg.pob_root), |own| ReduxEngine::boot_from_data_files(game, own)).map_err(failed)?;
         Ok(Pair { keep: o.keep.clone(), pob, session: RefCell::new(Session::new(engine).map_err(failed)?) })
     };
     each_stage(&stages, o.stages.jobs, boot, |pair, stage| pair.check(stage, &corpus_dir, &o))

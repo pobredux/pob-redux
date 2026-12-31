@@ -354,7 +354,7 @@ pub(crate) fn poe1_triggered_skill<'a>(line: &str, skills: &'a SkillDatabase) ->
         Some(Err(curse)) => (1, curse),
         Some(Ok(rest)) => rest.split_once(' ').and_then(|(level, rest)| Some((level.parse().ok()?, rest)))?,
         None => {
-            let (level, rest) = after(&["trigger level ", "triggers level ", "cast level ", "casts level ", "use level "])?.split_once(' ')?;
+            let (level, rest) = after(&["can trigger level ", "trigger level ", "triggers level ", "cast level ", "casts level ", "use level "])?.split_once(' ')?;
             (level.parse().ok()?, rest)
         }
     };
@@ -362,8 +362,9 @@ pub(crate) fn poe1_triggered_skill<'a>(line: &str, skills: &'a SkillDatabase) ->
     let phantasm = rest.starts_with("summon phantasm skill when you consume").then(|| format!("triggered {rest}"));
     let rest = phantasm.as_deref().unwrap_or(rest);
     let named = skills.effects.values().filter(|effect| {
-        let usable = (!effect.hidden || effect.from_item) && !effect.support && !effect.id.ends_with("Mercenary");
-        usable && rest.get(..effect.name.len()).is_some_and(|name| name.eq_ignore_ascii_case(&effect.name)) && rest[effect.name.len()..].starts_with(' ')
+        let usable = (!effect.hidden || effect.from_item || effect.from_tree) && !effect.support && !effect.id.ends_with("Mercenary");
+        let ends = |tail: &str| tail.starts_with(' ') || tail.is_empty() && text.contains(" can trigger level ");
+        usable && rest.get(..effect.name.len()).is_some_and(|name| name.eq_ignore_ascii_case(&effect.name)) && ends(&rest[effect.name.len()..])
     });
     let effect = named.max_by_key(|effect| (effect.name.len(), &effect.id))?;
     Some((level, effect))

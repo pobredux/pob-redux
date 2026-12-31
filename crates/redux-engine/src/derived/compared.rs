@@ -2,6 +2,7 @@ use std::hash::{Hash, Hasher};
 
 use redux_calc::{CalcOutput, CalcedBase, FullDps, RepeatMode, SkillInput};
 use redux_core::Game;
+use redux_data::display_stats::Answered;
 use redux_mods::parser::is_minion_limit;
 use redux_mods::{KeywordFlags, ModFlags, ModParser, ModTag, ModType, Modifier};
 use rustc_hash::{FxHashMap, FxHasher};
@@ -1351,6 +1352,31 @@ impl Shown {
         if spirit > 0.0 {
             self.sidebar_only.push(("SpiritUnreservedPercent", (spirit - reserved) / spirit * 100.0));
         }
+    }
+
+    /// A number or a flag as PoB's sidebar rules read it.
+    pub(crate) fn stat(&self, minion: bool, name: &str) -> Answered {
+        let Some(own) = (if minion { self.minion.as_ref() } else { Some(&self.player) }) else { return Answered::Nothing };
+        match own.values.get(name) {
+            _ if own.set.contains(&name) => Answered::Is(true),
+            _ if own.none.contains(&name) => Answered::Nothing,
+            Some(&value) => Answered::Number(value),
+            None => Answered::Nothing,
+        }
+    }
+
+    /// Whether the stat has a number, a flag, or a reason to have none.
+    pub(crate) fn knows(&self, minion: bool, name: &str) -> bool {
+        let own = if minion { self.minion.as_ref() } else { Some(&self.player) };
+        own.is_some_and(|own| own.values.contains_key(name) || own.set.contains(&name) || own.none.contains(&name))
+    }
+
+    pub(crate) fn names(&self) -> impl Iterator<Item = &'static str> + '_ {
+        self.player.values.keys().chain(self.player.set.iter()).copied()
+    }
+
+    pub(crate) fn has_minion(&self) -> bool {
+        self.minion.is_some()
     }
 
     pub(crate) fn has_full_dps(&self) -> bool {

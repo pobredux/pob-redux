@@ -256,6 +256,9 @@ pub(crate) fn best_of_each<'a>(supports: impl Iterator<Item = SupportGem<'a>>) -
             None => best.push(sup),
         }
     }
+    let replaced: Vec<bool> = best.iter().map(|sup| best.iter().any(|other| other.eff.is_awakened_form_of(sup.eff))).collect();
+    let mut replaced = replaced.into_iter();
+    best.retain(|_| !replaced.next().unwrap_or(false));
     best
 }
 

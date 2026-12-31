@@ -37,6 +37,16 @@ pub struct PassiveSpec {
     pub jewel_sockets: FxHashMap<NodeId, u32>,
     #[serde(default)]
     pub unread: crate::Unread,
+    /// The order in which the passives are taken, for a tree that has one.
+    #[serde(default)]
+    pub path: Option<Vec<PathStep>>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PathStep {
+    pub id: NodeId,
+    pub set: u32,
+    pub remove: bool,
 }
 
 impl PassiveSpec {
@@ -294,13 +304,15 @@ impl PassiveSpec {
         }
         let version = u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]);
         let class_id = bytes[4] as u32;
-        let ascend_class_id = bytes[5] as u32;
+        let ascend_class_id = u32::from(bytes[5] & 3);
+        let second = u32::from(bytes[5] >> 2);
         let mut spec = Self {
             class_id,
             ascend_class_id,
+            secondary_ascend_class_id: (second > 0).then_some(second),
             ..Default::default()
         };
-        if version >= 6 {
+        if version >= 5 {
             let mut pos = 6;
             let node_count = *bytes.get(pos).unwrap_or(&0) as usize;
             pos += 1;
@@ -314,6 +326,8 @@ impl PassiveSpec {
             }
             if pos < bytes.len() {
                 let cluster_count = bytes[pos] as usize;
+                let clusters = bytes[pos + 1..].as_chunks::<2>().0.iter().take(cluster_count);
+                spec.allocated.extend(clusters.map(|id| (1 << 16) + u32::from(u16::from_be_bytes([id[0], id[1]]))));
                 pos += 1 + cluster_count * 2;
             }
             if pos < bytes.len() {

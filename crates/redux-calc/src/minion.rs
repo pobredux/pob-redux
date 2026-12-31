@@ -141,7 +141,7 @@ pub(crate) fn summons_minion(build: &Build, eff: &GrantedEffectDef) -> bool {
     chosen_monsters(build, eff).map_or(!eff.minion_list.is_empty(), |kinds| !kinds.is_empty())
 }
 
-fn chosen_monsters<'a>(build: &'a Build, eff: &GrantedEffectDef) -> Option<&'a Vec<String>> {
+pub(crate) fn chosen_monsters<'a>(build: &'a Build, eff: &GrantedEffectDef) -> Option<&'a Vec<String>> {
     match build.game {
         Game::Poe1 => (eff.minion_list.is_empty() && eff.id.starts_with("RaiseSpectre")).then_some(&build.spectres),
         Game::Poe2 if eff.name.starts_with("Spectre") => Some(&build.spectres),

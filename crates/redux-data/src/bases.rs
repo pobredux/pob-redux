@@ -11,7 +11,7 @@ const RENAMED_BASES: &str = include_str!("../data/renamed_bases_poe2.txt");
 pub struct ItemBaseIndex {
     by_name: FxHashMap<String, Vec<ItemBaseDef>>,
     names_desc: Vec<String>,
-    names_by_start: FxHashMap<[u8; 5], Vec<usize>>,
+    names_by_start: FxHashMap<[u8; 3], Vec<usize>>,
     cluster_notable_order: FxHashMap<String, u32>,
     pub timeless: std::sync::Arc<TimelessData>,
     pub runes: std::sync::Arc<RuneIndex>,
@@ -20,10 +20,10 @@ pub struct ItemBaseIndex {
     pub boss_skills: std::sync::Arc<FxHashMap<String, crate::BossSkill>>,
 }
 
-fn names_by_start(names: &[String]) -> FxHashMap<[u8; 5], Vec<usize>> {
-    let mut out: FxHashMap<[u8; 5], Vec<usize>> = FxHashMap::default();
+fn names_by_start(names: &[String]) -> FxHashMap<[u8; 3], Vec<usize>> {
+    let mut out: FxHashMap<[u8; 3], Vec<usize>> = FxHashMap::default();
     for (index, name) in names.iter().enumerate() {
-        if let Some(start) = name.as_bytes().first_chunk::<5>() {
+        if let Some(start) = name.as_bytes().first_chunk::<3>() {
             out.entry(*start).or_default().push(index);
         }
     }
@@ -167,8 +167,12 @@ impl ItemBaseIndex {
         // Magic items carry prefix/suffix words around the base name (e.g. "Alchemist's Quicksilver Flask of the Cheetah").
         let starting_at = |at: usize| {
             let rest = &lower.as_bytes()[at..];
-            let known = rest.first_chunk::<5>().and_then(|start| self.names_by_start.get(start)).map_or(&[][..], Vec::as_slice);
-            known.iter().copied().find(|&index| rest.starts_with(self.names_desc[index].as_bytes()))
+            let known = rest.first_chunk::<3>().and_then(|start| self.names_by_start.get(start)).map_or(&[][..], Vec::as_slice);
+            let is_word = |index: &usize| {
+                let end = rest.get(self.names_desc[*index].len());
+                (at == 0 || !lower.as_bytes()[at - 1].is_ascii_alphanumeric()) && end.is_none_or(|next| !next.is_ascii_alphanumeric())
+            };
+            known.iter().copied().find(|index| rest.starts_with(self.names_desc[*index].as_bytes()) && is_word(index))
         };
         let longest = (0..lower.len()).filter_map(starting_at).min()?;
         self.by_name.get(&self.names_desc[longest]).map(Vec::as_slice)

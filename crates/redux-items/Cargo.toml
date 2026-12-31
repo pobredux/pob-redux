@@ -1,0 +1,15 @@
+[package]
+name = "redux-items"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Item text, crafting and item data for Path of Exile 1 and 2."
+
+[dependencies]
+rustc-hash = "2"
+serde.workspace = true
+serde_json.workspace = true
+zstd = "0.14"
+
+[lints]
+workspace = true

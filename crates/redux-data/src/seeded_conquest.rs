@@ -111,7 +111,7 @@ pub struct TreeSeeds {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SeededNotable {
     Legion(String),
-    Desecrated(Vec<String>),
+    Desecrated(String, Vec<String>),
 }
 
 #[derive(Debug, Default)]
@@ -347,7 +347,7 @@ impl SeededConquest {
             let (first_node, second_node) = place_overrides(socket, hidden, first, second);
             for (node, entry) in [(first_node, Some(first)), (second_node, second)] {
                 if let (Some(node), Some(entry)) = (node, entry) {
-                    out.insert(node, SeededNotable::Desecrated(entry.lines.clone()));
+                    out.insert(node, SeededNotable::Desecrated(entry.name.clone(), entry.lines.clone()));
                 }
             }
         }

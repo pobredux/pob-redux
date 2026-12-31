@@ -12,7 +12,7 @@ mod enemy_rows;
 mod hit_steps;
 mod skill_steps;
 mod items;
-mod number_text;
+pub(crate) mod number_text;
 pub(crate) mod power;
 mod sidebar;
 mod leech_steps;

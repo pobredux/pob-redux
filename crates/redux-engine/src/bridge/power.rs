@@ -195,10 +195,10 @@ fn total_dps(out: &CalcOutput) -> f64 {
 }
 
 #[derive(Clone, PartialEq, Eq, Hash, Default)]
-struct Change {
-    add: Vec<NodeId>,
-    remove: Vec<NodeId>,
-    mastery: Option<(NodeId, u32)>,
+pub(crate) struct Change {
+    pub(crate) add: Vec<NodeId>,
+    pub(crate) remove: Vec<NodeId>,
+    pub(crate) mastery: Option<(NodeId, u32)>,
 }
 
 impl Change {
@@ -210,7 +210,7 @@ impl Change {
         Self { add, remove, mastery: effect.map(|effect| (node.id, effect)) }
     }
 
-    fn apply(&self, build: &Build) -> Build {
+    pub(crate) fn apply(&self, build: &Build) -> Build {
         let mut changed = build.clone();
         let index = changed.active_spec.saturating_sub(1);
         let index = if index < changed.specs.len() { index } else { 0 };

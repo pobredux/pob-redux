@@ -1,10 +1,17 @@
 pub mod bases;
+pub mod boss_library;
 mod boss_skills;
 mod calc_sections;
 pub mod compiler;
 pub mod config_options;
+pub mod describe;
+pub mod monster_words;
+pub mod display_stats;
 pub mod error;
 pub mod game_export;
+pub mod gem_words;
+pub mod line_uses;
+pub mod lua_literal;
 mod mercenary_builds;
 mod mercenary_skills;
 mod seeded_conquest;
@@ -14,8 +21,10 @@ pub mod runes;
 pub mod stored;
 mod affix_tags;
 pub mod schema;
+pub mod sidebar_words;
 pub mod skills;
 pub mod timeless;
+pub mod words;
 
 pub use bases::{BaseParts, ItemBaseIndex};
 pub use boss_skills::BossSkill;

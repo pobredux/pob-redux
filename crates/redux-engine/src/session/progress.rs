@@ -150,7 +150,7 @@ impl Session {
         attrs.iter().any(|(name, value)| name == AUTO_LEVEL && value == "true")
     }
 
-    fn set_auto(&mut self, auto: bool) {
+    pub(super) fn set_auto(&mut self, auto: bool) {
         let attrs = &mut self.build.unread.entry("Build".into()).or_default().attrs;
         attrs.retain(|(name, _)| name != AUTO_LEVEL);
         attrs.push((AUTO_LEVEL.into(), auto.to_string()));

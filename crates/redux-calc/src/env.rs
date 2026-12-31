@@ -895,6 +895,14 @@ impl CalcedBase {
         charm_slots(&self.mod_db, &self.stats, &self.ctx)
     }
 
+    pub fn deals_thorns(&self) -> bool {
+        let s = &self.stats;
+        let deals = |own: &Modifier| own.ty == ModType::Base && own.flags.contains(ModFlags::THORNS);
+        [s.phys_min, s.phys_max, s.fire_min, s.fire_max, s.cold_min, s.cold_max, s.lightning_min, s.lightning_max, s.chaos_min, s.chaos_max]
+            .into_iter()
+            .any(|stat| self.mod_db.slice(stat).iter().any(deals))
+    }
+
     pub fn minion_skill(&self) -> Option<(u32, &SkillInput)> {
         self.minion.as_ref().map(|minion| (minion.base.level, &minion.base.skill))
     }
@@ -4677,6 +4685,23 @@ fn apply_poe1_cluster_jewels(
     notable_count
 }
 
+/// The allocated notables and keystones that cluster jewels add, with the id each has on the tree.
+pub fn cluster_passives<'a>(build: &'a Build, tree: &'a PassiveTree, bases: Option<&ItemBaseIndex>) -> Vec<(u32, &'a redux_core::Node)> {
+    let Some(spec) = build.active_spec_ref().filter(|_| build.game == Game::Poe1) else { return Vec::new() };
+    let mut out = Vec::new();
+    for (socket, jewel) in build.active_jewels().into_iter().filter(|(_, jewel)| jewel.base_name.contains("Cluster Jewel")) {
+        let size = ClusterSize::of_base(&jewel.base_name);
+        let Some(prefix) = cluster_subgraph_prefix(build, tree, socket, size.index()) else { continue };
+        let cluster = ClusterLayout::read(jewel, size, tree, bases);
+        match cluster.keystone {
+            Some(node) => out.push((prefix, node)),
+            None => out.extend(cluster.notable_positions.iter().map(|position| prefix + position).zip(cluster.notables)),
+        }
+    }
+    out.retain(|(id, _)| spec.allocated.contains(id));
+    out
+}
+
 struct ClusterLayout<'a> {
     effect_inc: f64,
     small_grants: Vec<&'a str>,
@@ -4730,6 +4755,33 @@ impl<'a> ClusterLayout<'a> {
     }
 }
 
+/// A cluster in a larger socket has its sockets on the smaller ring. Older saves hold them on the larger one.
+pub(crate) fn move_old_cluster_sockets(build: &mut Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) {
+    let index = build.active_spec.saturating_sub(1);
+    let Some(spec) = build.specs.get_mut(index) else { return };
+    let taken = |id: &&u32| spec.allocated.contains(id) && tree.node_by_id(**id).is_some_and(|node| node.expansion_jewel.is_some());
+    let mut parents: Vec<u32> = spec.jewel_sockets.keys().filter(taken).copied().collect();
+    parents.sort_unstable_by_key(|id| (std::cmp::Reverse(tree.node_by_id(*id).and_then(|node| node.expansion_jewel).map(|own| own.size)), *id));
+    for parent in parents {
+        let jewel = spec.jewel_sockets.get(&parent).and_then(|id| build.items.get(id)).filter(|jewel| jewel.base_name.contains("Cluster Jewel"));
+        let Some((jewel, size)) = jewel.map(|jewel| (jewel, ClusterSize::of_base(&jewel.base_name))).filter(|(_, size)| in_larger_socket(tree, parent, *size)) else { continue };
+        for (_, slot) in size.socket_slots(ClusterLayout::read(jewel, size, tree, bases).sockets) {
+            move_socket(spec, socket_inside(tree, parent, slot), downsized_socket(tree, parent, slot));
+        }
+    }
+}
+
+fn move_socket(spec: &mut redux_core::PassiveSpec, from: Option<u32>, to: Option<u32>) -> Option<u32> {
+    let (from, to) = (from?, to?);
+    if !spec.jewel_sockets.contains_key(&to) {
+        spec.jewel_sockets.remove(&from).map(|jewel| spec.jewel_sockets.insert(to, jewel));
+    }
+    if spec.allocated.remove(&from) {
+        spec.allocated.insert(to);
+    }
+    Some(to)
+}
+
 /// Jewels in the sockets of a cluster jewel that is gone or has fewer sockets leave with them.
 pub(crate) fn drop_lost_cluster_sockets(build: &mut Build, socket: u32, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) {
     let index = build.active_spec.saturating_sub(1);
@@ -4740,14 +4792,7 @@ pub(crate) fn drop_lost_cluster_sockets(build: &mut Build, socket: u32, tree: &P
     let slots = slots.map(|(size, jewel)| size.socket_slots(ClusterLayout::read(jewel, size, tree, bases).sockets));
     let mut moved: Vec<u32> = Vec::new();
     for (_, slot) in slots.into_iter().flatten() {
-        let (Some(from), Some(to)) = (socket_inside(tree, socket, slot), downsized_socket(tree, socket, slot)) else { continue };
-        if !spec.jewel_sockets.contains_key(&to) {
-            spec.jewel_sockets.remove(&from).map(|jewel| spec.jewel_sockets.insert(to, jewel));
-        }
-        if spec.allocated.remove(&from) {
-            spec.allocated.insert(to);
-        }
-        moved.push(to);
+        moved.extend(move_socket(spec, socket_inside(tree, socket, slot), downsized_socket(tree, socket, slot)));
     }
     let mut parents = vec![socket];
     while let Some(parent) = parents.pop() {
@@ -4766,12 +4811,51 @@ pub(crate) fn drop_lost_cluster_sockets(build: &mut Build, socket: u32, tree: &P
     }
 }
 
-pub(crate) fn cluster_links(
+pub fn cluster_links(
     build: &Build,
     tree: &PassiveTree,
     bases: Option<&ItemBaseIndex>,
 ) -> rustc_hash::FxHashMap<u32, Vec<u32>> {
     let mut links: rustc_hash::FxHashMap<u32, Vec<u32>> = rustc_hash::FxHashMap::default();
+    for cluster in cluster_parts(build, tree, bases) {
+        let mut ring: Vec<(u32, u32)> = cluster.notables.iter().map(|&(at, _)| at).chain(cluster.small.iter().copied()).map(|at| (at, cluster.first_id + at)).collect();
+        ring.extend(&cluster.sockets);
+        ring.sort_unstable();
+        let mut join = |a: u32, b: u32| {
+            links.entry(a).or_default().push(b);
+            links.entry(b).or_default().push(a);
+        };
+        for pair in ring.windows(2) {
+            join(pair[0].1, pair[1].1);
+        }
+        if cluster.keystone.is_some() {
+            join(cluster.parent, cluster.first_id);
+        }
+        if let (Some(first), Some(last)) = (ring.first(), ring.last()) {
+            join(cluster.parent, first.1);
+            if cluster.size > 0 {
+                join(first.1, last.1);
+            }
+        }
+    }
+    links
+}
+
+/// The passives one PoE1 cluster jewel adds to the tree, by their place on its ring.
+#[derive(Clone, Debug, Default)]
+pub struct ClusterParts {
+    pub parent: u32,
+    pub first_id: u32,
+    /// 0 for a small cluster, 1 for medium and 2 for large.
+    pub size: u32,
+    pub keystone: Option<u32>,
+    pub notables: Vec<(u32, u32)>,
+    pub small: Vec<u32>,
+    pub sockets: Vec<(u32, u32)>,
+}
+
+pub fn cluster_parts(build: &Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) -> Vec<ClusterParts> {
+    let mut out = Vec::new();
     let jewels = build.active_jewels();
     let clusters: rustc_hash::FxHashMap<u32, &Item> = jewels.into_iter().filter(|(_, jewel)| jewel.base_name.contains("Cluster Jewel")).collect();
     let on_tree = |id: &u32| tree.node_by_id(*id).and_then(|node| node.expansion_jewel).is_none_or(|own| own.parent.is_none());
@@ -4787,28 +4871,17 @@ pub(crate) fn cluster_links(
         let sockets = size.socket_slots(cluster.sockets).into_iter();
         let sockets: Vec<(u32, u32)> = sockets.filter_map(|(position, slot)| Some((position, cluster_socket(build, tree, parent, size, slot)?))).collect();
         open.extend(sockets.iter().map(|&(_, socket)| socket));
-        let own = cluster.notable_positions.iter().chain(&cluster.small_positions).map(|&p| (p, prefix + p));
-        let mut ring: Vec<(u32, u32)> = own.collect();
-        ring.extend(sockets);
-        ring.sort_unstable();
-        let mut join = |a: u32, b: u32| {
-            links.entry(a).or_default().push(b);
-            links.entry(b).or_default().push(a);
-        };
-        for pair in ring.windows(2) {
-            join(pair[0].1, pair[1].1);
-        }
-        if cluster.keystone.is_some() {
-            join(parent, prefix);
-        }
-        if let (Some(first), Some(last)) = (ring.first(), ring.last()) {
-            join(parent, first.1);
-            if size != ClusterSize::Small {
-                join(first.1, last.1);
-            }
-        }
+        out.push(ClusterParts {
+            parent,
+            first_id: prefix,
+            size: size.index(),
+            keystone: cluster.keystone.map(|node| node.id),
+            notables: cluster.notable_positions.iter().copied().zip(cluster.notables.iter().map(|node| node.id)).collect(),
+            small: cluster.small_positions,
+            sockets,
+        });
     }
-    links
+    out
 }
 
 pub(crate) fn remote_support_lines(build: &Build, tree: Option<&PassiveTree>) -> Vec<String> {
@@ -4924,6 +4997,41 @@ fn conquering_jewels(build: &Build) -> Vec<(u32, &redux_core::Item)> {
     jewels
 }
 
+/// What timeless jewels turn passives into, keystones included.
+pub fn conquered_passives(build: &Build, tree: &PassiveTree, bases: &ItemBaseIndex) -> rustc_hash::FxHashMap<u32, ConqueredNode> {
+    let Some(spec) = build.active_spec_ref() else { return Default::default() };
+    let mut nodes = Conquest::find(build, spec, tree, Some(bases)).nodes;
+    if build.game == Game::Poe2 {
+        for (socket, item) in conquering_jewels(build) {
+            let Some(change) = poe2_conqueror_keystone(item).and_then(|id| bases.timeless.turned_into(id)) else { continue };
+            let near = |node: &&redux_core::Node| {
+                node.kind == redux_core::NodeKind::Keystone
+                    && node.ascendancy.is_none()
+                    && tree.node_distance(node.id, socket).is_some_and(|d| d <= POE2_CONQUEST_RADIUS)
+            };
+            nodes.extend(tree.nodes().iter().filter(near).map(|node| (node.id, change.clone())));
+        }
+    }
+    nodes
+}
+
+fn poe2_conqueror_keystone(item: &Item) -> Option<&'static str> {
+    poe2_conqueror_keystone_stats(item)?;
+    item.all_mod_lines().find_map(|line| {
+        Some(match line.text.split_whitespace().next_back()?.to_ascii_lowercase().as_str() {
+            "vorana" => "kalguur_keystone_1",
+            "medved" => "kalguur_keystone_2",
+            "olroth" => "kalguur_keystone_3",
+            "amanamu" => "abyss_keystone_1",
+            "kulemak" => "abyss_keystone_2",
+            "kurgal" => "abyss_keystone_3",
+            "tecrod" => "abyss_keystone_4",
+            "ulaman" => "abyss_keystone_5",
+            _ => return None,
+        })
+    })
+}
+
 #[derive(Default)]
 struct Conquest {
     nodes: rustc_hash::FxHashMap<u32, ConqueredNode>,
@@ -5020,13 +5128,14 @@ impl Conquest {
                     (true, false) => (true, vec!["+5 to Tribute".to_string()]),
                 };
                 if let Some(seeded) = notables.get(&node.id).filter(|_| node.kind == redux_core::NodeKind::Notable) {
-                    self.nodes.insert(node.id, ConqueredNode { replaces: true, lines: seeded.clone() });
+                    self.nodes.insert(node.id, seeded.clone());
                     continue;
                 }
                 if node.kind == redux_core::NodeKind::Normal {
                     lines.extend_from_slice(if is_attribute { &extra_attribute } else { &extra_small });
                 }
-                self.nodes.insert(node.id, ConqueredNode { replaces, lines });
+                let becomes = replaces.then(|| "abyss_small_tribute".to_string());
+                self.nodes.insert(node.id, ConqueredNode { replaces, becomes, own_lines: usize::from(replaces), lines });
             }
         }
     }
@@ -5121,7 +5230,7 @@ fn is_plain_jewel(jewel: &Item) -> bool {
     !jewel.rarity.is_unique()
 }
 
-pub(crate) fn forbidden_notable<'a>(build: &Build, tree: &'a PassiveTree) -> Option<&'a redux_core::Node> {
+pub fn forbidden_notable<'a>(build: &Build, tree: &'a PassiveTree) -> Option<&'a redux_core::Node> {
     let granted_by = |side: &str| {
         build.active_jewels().into_iter().find_map(|(_, jewel)| {
             jewel.all_mod_lines().find_map(|line| {
@@ -5618,7 +5727,7 @@ fn seeded_notables(
     spec: &redux_core::PassiveSpec,
     socket: u32,
     item: &Item,
-) -> rustc_hash::FxHashMap<u32, Vec<String>> {
+) -> rustc_hash::FxHashMap<u32, ConqueredNode> {
     let lines = || item.all_mod_lines().map(|line| line.text.trim().to_ascii_lowercase());
     let jewel = lines().find_map(|line| {
         let kind = match line.rsplit(' ').next()? {
@@ -5636,11 +5745,13 @@ fn seeded_notables(
     let version = spec.tree_version.as_deref().unwrap_or_default();
     let notables = data.seeded.notables(version, kind, seed, socket, &desecrated).into_iter();
     let with_lines = notables.filter_map(|(node, notable)| {
-        let lines = match notable {
-            redux_data::SeededNotable::Legion(id) => data.passive_lines(&id)?.to_vec(),
-            redux_data::SeededNotable::Desecrated(lines) => lines,
+        let change = match notable {
+            redux_data::SeededNotable::Legion(id) => data.turned_into(&id)?,
+            redux_data::SeededNotable::Desecrated(name, lines) => {
+                ConqueredNode { replaces: true, becomes: Some(name), own_lines: lines.len(), lines }
+            }
         };
-        Some((node, lines))
+        Some((node, change))
     });
     with_lines.collect()
 }

@@ -124,6 +124,11 @@ fn source(table: &Table) -> CalcSource {
     }
 }
 
+pub(crate) fn colour_texts(globals: &str) -> std::collections::BTreeMap<String, String> {
+    let Value::Table(codes) = colour_codes(globals) else { return Default::default() };
+    codes.keys.into_iter().filter_map(|(name, code)| Some((name, code.text()?.to_string()))).collect()
+}
+
 fn colour_codes(globals: &str) -> Value {
     let mut codes = Table::default();
     for line in globals.lines().map(str::trim) {

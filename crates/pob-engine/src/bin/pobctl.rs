@@ -29,8 +29,12 @@ mod session_check;
 mod edit_timing;
 #[path = "pobctl/item_timing.rs"]
 mod item_timing;
+#[path = "pobctl/items_check.rs"]
+mod items_check;
 #[path = "pobctl/panic_check.rs"]
 mod panic_check;
+#[path = "pobctl/read_check.rs"]
+mod read_check;
 #[path = "pobctl/tooltip_timing.rs"]
 mod tooltip_timing;
 
@@ -295,9 +299,15 @@ enum Cmd {
         /// Compares what each edit answers too.
         #[arg(long)]
         answers: bool,
+        /// Compares the native engine's own sidebar numbers with PoB's after each edit.
+        #[arg(long)]
+        sidebar: bool,
         /// Keeps the last save of each engine in this folder.
         #[arg(long)]
         keep: Option<PathBuf>,
+        /// Starts the native engine from this folder of our own data files.
+        #[arg(long)]
+        data: Option<PathBuf>,
         /// Makes these edits only.
         #[arg(long, value_delimiter = ',')]
         only: Vec<String>,
@@ -311,6 +321,59 @@ enum Cmd {
         limit: Option<usize>,
         #[arg(long, default_value_t = 1)]
         jobs: usize,
+    },
+    /// Compares the native answers to the reading commands with PoB's, over the whole JSON.
+    ReadCheck {
+        index: PathBuf,
+        /// Our data files for this game; the native engine reads nothing else.
+        #[arg(long)]
+        data: PathBuf,
+        #[arg(long, value_delimiter = ',')]
+        ids: Vec<String>,
+        #[arg(long, value_delimiter = ',')]
+        methods: Vec<String>,
+        #[arg(long)]
+        limit: Option<usize>,
+        /// Takes one stage out of this many.
+        #[arg(long, default_value_t = 1)]
+        every: usize,
+        /// Every stage, not only the core ones.
+        #[arg(long)]
+        full: bool,
+        #[arg(long, default_value_t = 1)]
+        jobs: usize,
+        /// A folder for the answers that differ.
+        #[arg(long)]
+        keep: Option<PathBuf>,
+    },
+    /// Compares the native item commands with PoB's: lists, details, crafting options and random edits.
+    ItemsCheck {
+        index: PathBuf,
+        #[arg(long, value_delimiter = ',')]
+        ids: Vec<String>,
+        #[arg(long)]
+        limit: Option<usize>,
+        #[arg(long, default_value_t = 1)]
+        jobs: usize,
+        /// Random edits for each item.
+        #[arg(long, default_value_t = 4)]
+        edits: usize,
+        /// At most this many items of a build.
+        #[arg(long, default_value_t = usize::MAX)]
+        items: usize,
+        /// How many worn items of a build also get the tooltip that compares them.
+        #[arg(long, default_value_t = 2)]
+        compared: usize,
+        /// How many items of a build PoB changes after the questions.
+        #[arg(long, default_value_t = 6)]
+        changes: usize,
+        #[arg(long, default_value_t = 1)]
+        seed: u64,
+        /// The unique, rare and base lists instead of builds.
+        #[arg(long)]
+        lists: bool,
+        #[arg(long, default_value_t = 60)]
+        shown: usize,
     },
     /// Times an edit and the sidebar that follows it, step by step, on builds from the smallest to the largest.
     EditTiming {
@@ -2023,14 +2086,24 @@ fn main() {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             Some(save_check::run(cfg, save_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, full: *full }))
         }
-        Cmd::SessionCheck { index, ids, limit, jobs, full, steps, seed, answers, keep, only } => {
+        Cmd::SessionCheck { index, ids, limit, jobs, full, steps, seed, answers, sidebar, keep, data, only } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             let stages = save_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, full: *full };
-            Some(session_check::run(cfg, session_check::Opts { stages, steps: *steps, seed: *seed, answers: *answers, only: only.clone(), keep: keep.clone() }))
+            Some(session_check::run(cfg, session_check::Opts { stages, steps: *steps, seed: *seed, answers: *answers, sidebar: *sidebar, only: only.clone(), keep: keep.clone(), data: data.clone() }))
         }
         Cmd::RouteCheck { index, ids, limit, jobs } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             Some(route_check::run(cfg, index.clone(), ids.clone(), *limit, *jobs))
+        }
+        Cmd::ReadCheck { index, data, ids, methods, limit, every, full, jobs, keep } => {
+            let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
+            let opts = read_check::Opts { index: index.clone(), data: data.clone(), ids: ids.clone(), methods: methods.clone(), limit: *limit, every: *every, full: *full, jobs: *jobs, keep: keep.clone() };
+            Some(read_check::run(cfg, opts))
+        }
+        Cmd::ItemsCheck { index, ids, limit, jobs, edits, items, compared, changes, seed, lists, shown } => {
+            let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
+            let opts = items_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, edits: *edits, items: *items, compared: *compared, changes: *changes, seed: *seed, lists: *lists, shown: *shown };
+            Some(items_check::run(cfg, opts))
         }
         Cmd::EditTiming { index, ids, limit, rounds } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
@@ -2123,7 +2196,7 @@ fn main() {
                 Ok(json!({ "iterations": iterations, "avg_ms": avg, "min_ms": min, "boot_ms": engine.boot_ms }))
             }),
         Cmd::Eval { code } => engine.eval(&code),
-        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::SwapCheck { .. } | Cmd::PowerCheck { .. } | Cmd::EditTiming { .. } | Cmd::RouteCheck { .. } | Cmd::ItemTiming { .. } | Cmd::TooltipTiming { .. } | Cmd::PanicCheck | Cmd::EditCheck { .. } | Cmd::SaveCheck { .. } | Cmd::SessionCheck { .. } => {
+        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::SwapCheck { .. } | Cmd::PowerCheck { .. } | Cmd::EditTiming { .. } | Cmd::RouteCheck { .. } | Cmd::ReadCheck { .. } | Cmd::ItemsCheck { .. } | Cmd::ItemTiming { .. } | Cmd::TooltipTiming { .. } | Cmd::PanicCheck | Cmd::EditCheck { .. } | Cmd::SaveCheck { .. } | Cmd::SessionCheck { .. } => {
             unreachable!("handled above")
         }
     };
