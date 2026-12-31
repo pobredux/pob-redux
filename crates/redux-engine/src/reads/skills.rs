@@ -305,6 +305,12 @@ impl<'a> Read<'a> {
                     let (name, title) = names_of(item);
                     json!({ "name": title.map_or(name, str::to_string), "kind": "item", "rarity": rarity_of(item) })
                 }),
+                300_000..350_000 => {
+                    let (group, gem) = ((id - 300_000) / 100, (id - 300_000) % 100);
+                    let gem = groups.build.active_skill_set_ref().and_then(|set| set.groups.get(group as usize)).and_then(|group| group.gems.get(gem as usize));
+                    let name = gem.and_then(|gem| self.engine.skills().effects.get(&gem.skill_id)).map(|effect| effect.name.clone());
+                    name.map(|name| json!({ "name": name, "kind": "skill", "rarity": null }))
+                }
                 _ => None,
             };
             found.extend(row.filter(|row| !found.iter().any(|known| known["name"] == row["name"])));
