@@ -828,6 +828,7 @@ pub struct CalcedBase {
     pub gloves_def: SlotDefence,
     pub boots_def: SlotDefence,
     pub shield_def: SlotDefence,
+    pub es_given_as_life: [f64; 5],
     pub other_def: SlotDefence,
     pub gear_spirit: f64,
     pub gear_ward: f64,
@@ -2675,9 +2676,12 @@ impl CalcedBase {
         }
 
         share_minion_life(parser, &ctx, &mut mod_db);
+        let mut es_given_as_life = [0.0; 5];
         if mod_db.overlay(&[]).flag(parser.stats.armour_es_to_life, &ctx) {
-            for worn in [&mut body_def, &mut helmet_def, &mut gloves_def, &mut boots_def, &mut shield_def] {
+            let worn = [&mut body_def, &mut helmet_def, &mut gloves_def, &mut boots_def, &mut shield_def];
+            for (worn, given) in worn.into_iter().zip(&mut es_given_as_life) {
                 let life = std::mem::take(&mut worn.energy_shield);
+                *given = life;
                 mod_db.add(Modifier::new(parser.stats.life, ModType::Base, life));
             }
         }
@@ -2707,6 +2711,7 @@ impl CalcedBase {
             gloves_def,
             boots_def,
             shield_def,
+            es_given_as_life,
             other_def,
             gear_spirit,
             gear_ward,

@@ -944,7 +944,9 @@ pub(crate) fn apply_global_auras_and_buffs(
                     mod_db,
                     &[s.aura_effect, s.aura_effect_on_self, s.own_aura_effect_on_self, s.buff_effect, s.buff_effect_on_self],
                 );
-            let aura_debuff_scale = magnitude
+            let auras_reach_enemies = f64::from(!mod_db.overlay(&[]).flag(s.self_auras_only_you, ctx));
+            let aura_debuff_scale = auras_reach_enemies
+                * magnitude
                 * scope.effect(
                     mod_db,
                     &[s.aura_effect, s.buff_effect, s.debuff_effect],
@@ -1617,7 +1619,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                     }
                 }
                 let counts = match build.game {
-                    Game::Poe1 => true,
+                    Game::Poe1 => !only_on_self,
                     Game::Poe2 => applied_any && !is_mark,
                 };
                 if counts {
@@ -1808,10 +1810,8 @@ pub(crate) fn apply_global_auras_and_buffs(
                     "physical_damage_aura_nearby_enemies_physical_damage_taken_+%"
                 };
                 if let Some(&v) = stat_vals.get(key) {
-                    let p_scale = scope.effect(
-                        mod_db,
-                        &[s.aura_effect, s.buff_effect, s.debuff_effect, s.pride_aura_effect],
-                    );
+                    let p_scale = auras_reach_enemies
+                        * scope.effect(mod_db, &[s.aura_effect, s.buff_effect, s.debuff_effect, s.pride_aura_effect]);
                     mod_db.add(
                         Modifier::new(parser.stats.enemy_phys_taken, ModType::More, scale_buff_value("", v, p_scale))
                             .with_source(src_id),
@@ -2857,6 +2857,7 @@ fn collect_exposure(
             if beam_at_full_stages || scope_allows(parser, &scope.ctx, tags) {
                 let base = value.unwrap_or(*val) * mult / div.max(1e-9);
                 let effect = match kind.as_str() {
+                    "AuraDebuff" if mod_db.overlay(&[]).flag(s.self_auras_only_you, &scope.ctx) => 0.0,
                     "AuraDebuff" => scope.effect(mod_db, &[s.aura_effect, s.buff_effect, s.debuff_effect]),
                     "Debuff" => scope.effect(mod_db, &[s.debuff_effect]),
                     _ => 1.0,

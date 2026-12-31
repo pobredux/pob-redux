@@ -724,11 +724,11 @@ fn calculate_hand<B: BreakdownSink>(
         ctx.set_stat_value(stat, store.sum(ModType::Base, stat, &ctx, sink).min(100.0));
     }
     ctx.set_stat_value(s.light_radius_inc, store.sum(ModType::Inc, s.light_radius, &ctx, sink).max(0.0));
-    set_worn_defences(
-        &mut ctx,
-        &s,
-        [base.body_def, base.helmet_def, base.gloves_def, base.boots_def, base.shield_def],
-    );
+    let mut worn = [base.body_def, base.helmet_def, base.gloves_def, base.boots_def, base.shield_def];
+    for (worn, given) in worn.iter_mut().zip(base.es_given_as_life) {
+        worn.energy_shield += given;
+    }
+    set_worn_defences(&mut ctx, &s, worn);
 
     let charges = count_charges(&store, &s, &base.combat, &ctx, sink);
     charges.compare_stats(&s, &mut ctx);
