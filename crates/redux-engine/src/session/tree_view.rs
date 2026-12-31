@@ -72,7 +72,7 @@ impl Session {
         let from_level = i64::from(self.build.level.saturating_sub(1));
         let ascended = Some(class.ascendancy).filter(|name| !name.is_empty());
         json!({
-            "hasPath": true,
+            "hasPath": false,
             "treeVersion": spec.tree_version,
             "classId": spec.class_id,
             "className": class.name,

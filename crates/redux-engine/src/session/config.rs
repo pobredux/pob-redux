@@ -74,8 +74,11 @@ impl Session {
     fn config(&self) -> Value {
         let values = |values: &rustc_hash::FxHashMap<String, ConfigValue>| values.iter().map(|(name, value)| (name.clone(), as_json(value))).collect::<Map<_, _>>();
         let set = self.build.active_config_set_ref();
-        let config = set.map(|set| values(&set.inputs)).unwrap_or_default();
-        let mut placeholder = set.map(|set| values(&set.placeholders)).unwrap_or_default();
+        let parser = self.engine.parser();
+        let mut config: Map<String, Value> = parser.config_default_on.iter().map(|name| (name.clone(), json!(true))).collect();
+        config.extend(set.map(|set| values(&set.inputs)).unwrap_or_default());
+        let mut placeholder: Map<String, Value> = parser.config_default_values.iter().map(|(name, value)| (name.clone(), json!(value))).collect();
+        placeholder.extend(set.map(|set| values(&set.placeholders)).unwrap_or_default());
         if !placeholder.contains_key("multiplierDarkness") {
             let player = self.engine.numbers().map(|numbers| numbers.player).unwrap_or_default();
             if let Some((_, most)) = player.iter().find(|(name, _)| *name == "MaximumDarkness") {

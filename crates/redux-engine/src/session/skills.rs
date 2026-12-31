@@ -435,8 +435,11 @@ impl Session {
         let mut answer: Vec<Map<String, Value>> = Vec::new();
         for (index, group) in groups.iter().enumerate() {
             let gems: Vec<Value> = socketed(&group.gems).enumerate().map(|(index, (_, gem))| self.gem_view(group, index, gem)).collect();
+            let open_set = self.build.active_item_set_ref().map_or(1, |set| set.weapon_set);
+            let in_hand = self.game() == Game::Poe2 || Self::set_of_slot(group.slot.as_deref()).is_none_or(|set| set == open_set);
+            let runs = index == self.build.main_group_index() || group.enabled && in_hand;
             let active = redux_calc::active_skills_of(group, self.engine.skills());
-            let skills: Vec<Value> = active.iter().enumerate().map(|(at, (_, effect))| json!({ "index": at + 1, "name": effect.name })).collect();
+            let skills: Vec<Value> = active.iter().filter(|_| runs).enumerate().map(|(at, (_, effect))| json!({ "index": at + 1, "name": effect.name })).collect();
             let forms = self.attack_forms(group).map(|forms| forms.into_iter().map(|(id, name, on)| json!({ "skillId": id, "name": name, "on": on })).collect::<Vec<_>>());
             let view = json!({
                 "index": index + 1,
@@ -445,7 +448,7 @@ impl Session {
                 "enabled": group.enabled,
                 "includeInFullDPS": group.include_in_full_dps,
                 "slot": group.slot,
-                "slotEnabled": true,
+                "slotEnabled": in_hand,
                 "itemSockets": null,
                 "imbued": self.imbued_of(group, groups),
                 "source": group.source,
