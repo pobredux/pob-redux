@@ -26,7 +26,7 @@ fn base_sockets(tier: usize) -> u32 {
     }
 }
 
-fn expected_ascendancy(poe2: bool, level: i64) -> u32 {
+pub(super) fn expected_ascendancy(poe2: bool, level: i64) -> u32 {
     let steps = if poe2 { [22, 38, 60, 75] } else { [33, 55, 68, 75] };
     2 * steps.iter().filter(|&&own| own <= level).count() as u32
 }

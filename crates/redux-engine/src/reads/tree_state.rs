@@ -172,7 +172,7 @@ fn get_tree_state(read: &Read) -> Result<Value> {
     let (class, ascendancy) = read.class_names(spec)?;
     let sets: i64 = points.weapon_sets.iter().map(|&own| i64::from(own)).sum();
     Ok(json!({
-        "hasPath": false,
+        "hasPath": read.has_path(read.build.active_spec),
         "treeVersion": read.version_of(spec),
         "classId": spec.class_id,
         "className": class,

@@ -115,8 +115,21 @@ fn check<'a>(
 ) -> Result<bool, Error> {
     let id = stage["id"].as_str().unwrap_or("?");
     crate::load_stage(engine, stage, corpus_dir)?;
-    let xml = engine.call("save_build_xml", json!({ "native": true }))?.result;
-    let build = parse_build_xml(xml["xml"].as_str().unwrap_or_default()).map_err(|e| Error::Other(e.to_string()))?;
+    let saved = || -> Result<(Value, Build), Error> {
+        let xml = engine.call("save_build_xml", json!({ "native": true }))?.result;
+        let build = parse_build_xml(xml["xml"].as_str().unwrap_or_default()).map_err(|e| Error::Other(e.to_string()))?;
+        Ok((xml, build))
+    };
+    let (mut xml, mut build) = saved()?;
+    // No build of the corpus has a levelling path, so every second PoE2 build gets one that is out of order; PoB's PoE1 fails on any path.
+    if build.game == Game::Poe2 && methods.contains(&"get_levelling_path") && id.bytes().last().is_some_and(|last| last % 2 == 0) {
+        let path = engine.call("start_levelling_path", Value::Null)?.result;
+        let steps = path["path"]["steps"].as_array().map_or(&[][..], Vec::as_slice);
+        for step in steps.iter().rev().step_by(9).take(4) {
+            let _ = engine.call("path_take_next", json!({ "id": step["id"], "after": steps.len() / 3 }));
+        }
+        (xml, build) = saved()?;
+    }
     native.set_build(build.clone()).map_err(|e| Error::Other(e.to_string()))?;
     let build_file = std::env::temp_dir().join(format!("read-check-{}-{id}.xml", std::process::id()));
     if methods.iter().any(|method| matches!(*method, "code_game" | "build_file_code")) {

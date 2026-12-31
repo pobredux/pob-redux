@@ -1,6 +1,7 @@
 //! Commands that only read the open build, answered without PoB. Each answer has the shape PoB's bridge gives it.
 //! Nothing here is in `bridge::AREAS`, so the app keeps PoB's answers until a session without PoB asks these.
 
+mod bosses;
 mod build_info;
 mod loadouts;
 mod clusters;
@@ -14,6 +15,8 @@ mod jewels;
 mod minions;
 mod node_reads;
 mod nodes;
+mod path;
+mod planner;
 mod progress;
 mod sets;
 mod skills;
@@ -60,7 +63,7 @@ pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins
 
 type Answer = fn(&Read) -> Result<Value>;
 
-const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS];
+const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS];
 
 pub fn methods() -> impl Iterator<Item = &'static str> {
     AREAS.iter().copied().flatten().map(|&(name, _)| name)

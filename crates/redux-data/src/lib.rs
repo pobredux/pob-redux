@@ -1,4 +1,5 @@
 pub mod bases;
+pub mod boss_library;
 mod boss_skills;
 mod calc_sections;
 pub mod compiler;

@@ -126,7 +126,7 @@ const fn act(level: i64, quest_points: i64) -> Act {
 
 pub(super) const POE1_ACTS: [Act; 11] =
     [act(1, 0), act(12, 2), act(22, 4), act(32, 6), act(40, 7), act(44, 9), act(50, 12), act(54, 15), act(60, 18), act(64, 20), act(67, 23)];
-const POE2_ACTS: [Act; 7] = [act(1, 0), act(16, 4), act(33, 8), act(46, 12), act(54, 16), act(61, 20), act(65, 24)];
+pub(super) const POE2_ACTS: [Act; 7] = [act(1, 0), act(16, 4), act(33, 8), act(46, 12), act(54, 16), act(61, 20), act(65, 24)];
 pub(super) const POE2_WEAPON_SET_POINTS: f64 = 24.0;
 
 fn lab_advice(level: i64) -> &'static str {

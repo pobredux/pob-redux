@@ -109,20 +109,42 @@ struct OlderLoadout<'a> {
     title: &'a str,
 }
 
-struct Loadouts<'a> {
+pub(super) struct Loadouts<'a> {
     read: &'a Read<'a>,
     kinds: [Sets<'a>; 3],
     trees: Vec<(&'a str, Option<String>)>,
 }
 
 impl<'a> Loadouts<'a> {
-    fn new(read: &'a Read<'a>) -> Self {
+    pub(super) fn new(read: &'a Read<'a>) -> Self {
         let trees = read.build.specs.iter().map(|spec| {
             let version = read.version_of(spec);
             let old = (version != read.engine.newest_tree()).then(|| shown_version(read.is_poe2(), version));
             (spec.title.as_deref().unwrap_or("Default"), old)
         });
         Self { read, kinds: kinds(read.build), trees: trees.collect() }
+    }
+
+    /// The trees, item sets and skill sets: id, title, and the version of an older tree.
+    pub(super) fn sets(&self) -> [Vec<(u32, String, Option<String>)>; 3] {
+        let of_kind = |kind: usize| self.kinds[kind].list.iter().map(|&(id, title, _)| (id, title.to_string(), None)).collect();
+        [self.trees.iter().zip(1..).map(|((title, old), id)| (id, title.to_string(), old.clone())).collect(), of_kind(0), of_kind(1)]
+    }
+
+    pub(super) fn names(&self) -> Vec<String> {
+        let mut names = self.listed();
+        names.extend(self.older().into_iter().filter(|own| !own.listed).map(|own| own.name));
+        names
+    }
+
+    /// The tree, item set and skill set that PoB opens for the name of a loadout.
+    pub(super) fn named(&self, name: &str) -> [Option<u32>; 3] {
+        let tag = tags(name).first().copied().filter(|tag| !tag.is_empty());
+        let shown = |(title, old): &(&str, Option<String>)| old.as_ref().map_or_else(|| title.to_string(), |version| format!("[{version}] {title}"));
+        let tagged = |title: &str| tag.is_some_and(|tag| tags(title).contains(&tag));
+        let tree = self.trees.iter().position(|own| shown(own) == name).or_else(|| self.trees.iter().rposition(|(title, _)| tagged(title)));
+        let of_kind = |kind: &Sets| kind.titled(name).or_else(|| kind.list.iter().rev().find(|(_, title, _)| tagged(title)).map(|&(id, ..)| id));
+        [tree.map(|place| place as u32 + 1), of_kind(&self.kinds[0]), of_kind(&self.kinds[1])]
     }
 
     /// PoB's own list: trees and sets with equal titles, then those with a shared tag.
@@ -204,9 +226,7 @@ pub(super) fn character_item_sets(build: &Build) -> Vec<u32> {
 
 fn get_loadouts(read: &Read) -> Result<Value> {
     let loadouts = Loadouts::new(read);
-    let (listed, older) = (loadouts.listed(), loadouts.older());
-    let mut names = listed.clone();
-    names.extend(older.iter().filter(|own| !own.listed).map(|own| own.name.clone()));
+    let (listed, older, names) = (loadouts.listed(), loadouts.older(), loadouts.names());
     let open = loadouts.open(&listed, &older, &names);
     Ok(json!({ "loadouts": names, "active": open, "tree": bare(loadouts.active_title()) }))
 }
