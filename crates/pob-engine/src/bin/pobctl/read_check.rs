@@ -232,6 +232,11 @@ fn cases(method: &str, build: &Build, native: &ReduxEngine, file: &Path) -> Vec<
             let sets = |id: u32| if build.game == Game::Poe2 && id.is_multiple_of(3) { json!({ "id": id, "weaponSet": 1 + id % 2 }) } else { json!({ "id": id }) };
             some_nodes(build, native).into_iter().map(|id| if method == "node_info" { json!({ "id": id }) } else { sets(id) }).chain([json!({ "id": 1 })]).collect()
         }
+        "path_plan" => {
+            let goals = ["short", "defence", "damage", "speed", "attributes", "Fire"];
+            let ids = some_nodes(build, native).into_iter().enumerate();
+            ids.map(|(at, id)| json!({ "id": id, "objective": goals[at % goals.len()], "max_extra": at % 4 })).chain([json!({ "id": 1 })]).collect()
+        }
         "gem_tooltip" | "skill_info" => {
             let groups = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
             let own = groups.iter().enumerate().flat_map(|(group, own)| (0..own.gems.iter().filter(|gem| !gem.imbued).count()).map(move |gem| json!({ "groupIndex": group + 1, "gemIndex": gem + 1 })));

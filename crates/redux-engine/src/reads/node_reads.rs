@@ -19,9 +19,9 @@ pub(super) const METHODS: &[(&str, Answer)] = &[
 const REWARD_STAYS: &str = "Campaign reward nodes stay on the main tree";
 
 /// The tree, the routes on it and the weapon set a command is about.
-struct Walk<'a> {
-    on: ShownTree<'a>,
-    routes: Routes<'a>,
+pub(super) struct Walk<'a> {
+    pub on: ShownTree<'a>,
+    pub routes: Routes<'a>,
     poe2: bool,
 }
 
@@ -33,12 +33,12 @@ struct Way {
 }
 
 impl<'a> Read<'a> {
-    fn walk(&self) -> Result<Walk<'a>> {
+    pub(super) fn walk(&self) -> Result<Walk<'a>> {
         let routes = self.engine.routes(self.build).ok_or_else(|| wrong("the build has no passive tree"))?;
         Ok(Walk { on: self.shown_tree()?, routes, poe2: self.is_poe2() })
     }
 
-    fn node_param(&self, on: &ShownTree) -> Result<Shown> {
+    pub(super) fn node_param(&self, on: &ShownTree) -> Result<Shown> {
         let id = self.param_number("id").ok_or_else(|| wrong("params.id (node id) is required"))?;
         on.node(id as NodeId).ok_or_else(|| wrong(format!("unknown node id {id}")))
     }
@@ -73,7 +73,7 @@ impl<'a> Read<'a> {
 }
 
 impl Walk<'_> {
-    fn is_taken(&self, id: NodeId) -> bool {
+    pub(super) fn is_taken(&self, id: NodeId) -> bool {
         self.on.taken.contains(&id)
     }
 
@@ -161,7 +161,7 @@ impl Walk<'_> {
         }
     }
 
-    fn summary(&self, node: &Shown) -> Value {
+    pub(super) fn summary(&self, node: &Shown) -> Value {
         json!({
             "id": node.id,
             "name": node.name,

@@ -128,6 +128,12 @@ impl<'a> Routes<'a> {
         self.places.binary_search_by_key(&id, |place| place.id).ok().map(|at| at as u32)
     }
 
+    /// The passives next to this one that a route can go through. A class or ascendancy start is none of them.
+    pub fn passable_from(&self, id: NodeId) -> impl Iterator<Item = NodeId> + '_ {
+        let links = self.find(id).map_or(&[][..], |at| &self.place(at).links);
+        links.iter().map(|&at| self.place(at)).filter(|place| !place.start).map(|place| place.id)
+    }
+
     fn joined(&self, extra: &[u32]) -> Vec<bool> {
         let mut joined = vec![false; self.places.len()];
         if !self.places.iter().any(|place| place.leapt && place.taken.is_some()) {
