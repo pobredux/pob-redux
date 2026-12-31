@@ -1,6 +1,7 @@
 use serde_json::{json, Value};
 
 use super::compare::Calculation;
+use super::stonefist::Fists;
 use super::{lists, Bench, Slot};
 use crate::data::ItemData;
 use crate::item::{flag, Item, ModLine, Stats};
@@ -275,13 +276,15 @@ impl Bench {
             out.add(TITLE, format!("{NEGATIVE}Item base is not supported by the current version."), Some(CAPS));
             return out;
         };
-        let base_name = plain_base_name(base_name);
-        match &item.title {
+        let fists = Fists::of(data, item).filter(|_| self.facts.stonefist);
+        let shown = fists.as_ref().map_or(item, |f| &f.item);
+        let base_name = plain_base_name(shown.base_name.as_deref().unwrap_or(base_name));
+        match &shown.title {
             Some(title) => {
                 out.add(TITLE, format!("{rarity}{title}"), Some(CAPS));
                 out.add(TITLE, format!("{rarity}{base_name}"), Some(CAPS));
             }
-            None => out.add(TITLE, format!("{rarity}{}{base_name}{}", item.name_prefix, item.name_suffix), Some(CAPS)),
+            None => out.add(TITLE, format!("{rarity}{}{base_name}{}", shown.name_prefix, shown.name_suffix), Some(CAPS)),
         }
         out.runic = poe2 && item.runic;
         out.separate(10.0);
@@ -311,7 +314,7 @@ impl Bench {
                 weapon_lines(&mut out, poe2, weapon, base.raw.get("weapon"));
             }
         } else if base.has("armour") {
-            self.armour_lines(&mut out, poe2, item, base.raw.get("armour"));
+            self.armour_lines(&mut out, poe2, shown, base.raw.get("armour"));
         } else if base.has("flask") {
             flask_lines(&mut out, poe2, &item.flask, base.raw.get("flask"));
             buff_lines(&mut out, item);
@@ -366,8 +369,13 @@ impl Bench {
             }
             out.separate(10.0);
         }
-        self.requirement_lines(&mut out, poe2, item);
-        self.modifier_lines(&mut out, data, item, slot, stored);
+        self.requirement_lines(&mut out, poe2, item, fists.is_some());
+        if let Some(fists) = fists.as_ref().filter(|f| f.estimated || f.partial) {
+            out.separate(10.0);
+            let why = if fists.partial { "some modifiers could not be resolved" } else { "converted rolls use tier midpoints" };
+            out.add(SMALL, format!("^xFF9922Stonefist preview: {why}; import transformed gloves for exact values."), None);
+        }
+        self.modifier_lines(&mut out, data, (item, shown), slot, stored);
         self.cluster_lines(&mut out, item);
         state_lines(&mut out, poe2, item);
         let lines = if poe2 { flavour.map(|f| f.get("text")) } else { flavour_poe1(data, item, &out) };
@@ -435,19 +443,19 @@ impl Bench {
         }
     }
 
-    fn requirement_lines(&self, out: &mut Tooltip, poe2: bool, item: &Item) {
+    fn requirement_lines(&self, out: &mut Tooltip, poe2: bool, item: &Item, only_level: bool) {
         let needs = &item.requirements;
         let mut parts = Vec::new();
         if let Some(level) = needs.level.filter(|l| *l > 0.0) {
             parts.push(format!("{LABEL}Level {}{}", needed(level, None, self.level), whole(level)));
         }
         let own = self.attributes.unwrap_or_default();
-        if let Some((share, held)) = self.facts.omniscience {
+        if let Some((share, held)) = self.facts.omniscience.filter(|_| !only_level) {
             let omni = (needs.str_mod.max(needs.dex_mod).max(needs.int_mod).max(0.0) * (100.0 / share)).floor();
             if omni > 0.0 || omni > held {
                 parts.push(format!("{}{} {LABEL}Omni", needed(omni, Some(0.0), held), whole(omni)));
             }
-        } else {
+        } else if !only_level {
             let least = if poe2 { 7.0 } else { 14.0 };
             for (value, plain, have, name) in
                 [(needs.str_mod, needs.str, own[0], "Str"), (needs.dex_mod, needs.dex, own[1], "Dex"), (needs.int_mod, needs.int, own[2], "Int")]
@@ -463,7 +471,7 @@ impl Bench {
         }
     }
 
-    fn modifier_lines(&self, out: &mut Tooltip, data: &ItemData, item: &Item, slot: Option<&Slot>, stored: bool) {
+    fn modifier_lines(&self, out: &mut Tooltip, data: &ItemData, (item, shown): (&Item, &Item), slot: Option<&Slot>, stored: bool) {
         let poe2 = data.is_poe2();
         let mut scale = 1.0;
         if let Some(effect) = slot.and_then(|s| s.node_id).and_then(|node| self.facts.socket_effect.get(&node)).filter(|_| poe2) {
@@ -475,7 +483,7 @@ impl Bench {
             scale += effect / 100.0;
         }
         let lists: [&Vec<ModLine>; 5] = if poe2 {
-            [&item.enchant_lines, &item.rune_lines, &item.implicit_lines, &item.explicit_lines, &item.crucible_lines]
+            [&item.enchant_lines, &item.rune_lines, &shown.implicit_lines, &shown.explicit_lines, &item.crucible_lines]
         } else {
             [&item.enchant_lines, &item.scourge_lines, &item.implicit_lines, &item.explicit_lines, &item.crucible_lines]
         };

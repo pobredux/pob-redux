@@ -243,6 +243,7 @@ impl Check<'_> {
         let facts = Facts {
             omniscience: seen["omni"].as_array().map(|o| (count(&o[0]), count(&o[1]))),
             used_weapon_set: seen["used"].as_u64().map(|n| n as u32),
+            stonefist: seen["stonefist"] == true,
             time_lost_radius: count(&seen["timeLost"]),
             affinity_items: seen["affinities"].as_object().into_iter().flatten().map(|(k, v)| (k.clone(), count(v))).collect(),
             charm_empowerments: texts(&seen["charms"]),

@@ -18,6 +18,7 @@ mod regex_pool;
 mod runes;
 mod show;
 mod special;
+mod stonefist;
 mod tooltip;
 mod variants;
 
@@ -80,6 +81,8 @@ pub struct Facts {
     pub omniscience: Option<(f64, f64)>,
     /// The weapon set that the main skill uses.
     pub used_weapon_set: Option<u32>,
+    /// Gloves become Fists of Stone.
+    pub stonefist: bool,
     pub time_lost_radius: f64,
     /// Items with a modifier of each affinity tag.
     pub affinity_items: BTreeMap<String, f64>,
