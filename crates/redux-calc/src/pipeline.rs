@@ -47,13 +47,12 @@ fn settled(value: f64) -> f64 {
     (value * 1e9).round() / 1e9
 }
 
-fn worst_rolls(chance: f64, mut worst_of: f64) -> f64 {
-    let mut p = chance / 100.0;
+fn worst_rolls(mut chance: f64, mut worst_of: f64) -> f64 {
     while worst_of > 1.0 {
-        p *= p;
+        chance = chance / 100.0 * chance;
         worst_of /= 2.0;
     }
-    p * 100.0
+    chance
 }
 
 fn thrown_per_use(store: &LayeredModStore, stat: StatId, cooldown: f64, ctx: &EvalContext) -> f64 {
@@ -85,7 +84,9 @@ fn enemy_chill_poe2<B: BreakdownSink>(
     sink: &mut B,
 ) -> f64 {
     let magnitude = ailment_magnitude_mod(base, store, base.stats.enemy_chill_effect, &without_crit(ctx), sink);
-    (30.0 * magnitude).max(base.combat.enemy_chill_effect).clamp(0.0, 50.0).floor()
+    let most = store.override_val(base.stats.chill_max, ctx, sink)
+        .unwrap_or_else(|| 50.0 + store.sum(ModType::Base, base.stats.chill_max, ctx, sink));
+    (30.0 * magnitude).max(base.combat.enemy_chill_effect).min(most).max(0.0).floor()
 }
 
 fn without_crit(ctx: &EvalContext) -> EvalContext {
@@ -2587,6 +2588,10 @@ fn calculate_hand<B: BreakdownSink>(
     let mut through = not_evaded;
     through[1] *= 1.0 - avoid_projectile;
     through[3] *= 1.0 - avoid_projectile;
+    let missed: [f64; 5] = std::array::from_fn(|kind| {
+        let avoided = if matches!(kind, 1 | 3) { avoid_projectile } else { 0.0 };
+        100.0 - not_evaded[kind] * (1.0 - avoid_all) * (1.0 - avoided) * 100.0
+    });
     let blocked = hit_mix.blend(std::array::from_fn(|kind| not_evaded[kind] * block_kinds[kind])) / 100.0;
     let enemy_slow = {
         let mut slow_mult = 1.0;
@@ -3635,7 +3640,7 @@ fn calculate_hand<B: BreakdownSink>(
         let every_second = (skill.is_slam && store.flag(s.ancestral_empowerment, &ctx))
             || ((skill.ancestors_copy || skill.ancestral_call_boosts)
                 && store.flag(s.every_second_strike_boosted, &ctx));
-        let paced = (rate * strikes_per_use / speed.max(0.05)).min(1.0);
+        let paced = (rate * strikes_per_use / skill.combined_speed.unwrap_or(speed).max(0.05)).min(1.0);
         (paced + if every_second { 0.5 } else { 0.0 }).min(1.0)
     } else {
         0.0
@@ -3981,7 +3986,7 @@ fn calculate_hand<B: BreakdownSink>(
     };
     let boost_effect = 1.0 + store.sum(ModType::Base, s.ancestral_boost_effect, &ctx, sink);
     let boost_damage_uptime = boost_uptime;
-    let boost_uptime = boost_uptime.max((called_rate * strikes_per_use / speed.max(0.05)).min(1.0));
+    let boost_uptime = boost_uptime.max((called_rate * strikes_per_use / skill.combined_speed.unwrap_or(speed).max(0.05)).min(1.0));
     let ancestral_boost_more = if skill.is_strike { 1.0 } else { 1.0 + 0.30 * boost_effect * boost_damage_uptime };
     let ancestor_hits = if skill.ancestors_copy { 2.0 * boost_uptime } else { 0.0 };
     let empowered_uptime = empowered_uptime.max(boost_uptime);
@@ -5844,7 +5849,7 @@ fn calculate_hand<B: BreakdownSink>(
             ("EnemyCritChance", enemy_crit_chance),
             ("EnemyCritEffect", enemy_crit_effect),
             ("NumberOfMitigatedDamagingHits", num_mitigated_hits),
-            ("ConfiguredNotHitChance", settled(worst_rolls(hit_mix.blend(through.map(|p| 100.0 - p * (1.0 - avoid_all) * 100.0)), worst_of))),
+            ("ConfiguredNotHitChance", worst_rolls(hit_mix.blend(missed), worst_of)),
             ("TotalNumberOfHits", total_num_hits),
             ("TotalEHP", if hit_mix.over_time { 0.0 } else { total_num_hits * total_enemy_dmg_in }),
             ("sharedGuardAbsorb", guard_limit),
@@ -6221,9 +6226,6 @@ fn calculate_hand<B: BreakdownSink>(
                 ("ChaosEffMult", taken[4]),
             ]);
         }
-        // A half that a sum leaves just below itself would show one lower.
-        let least = least.map(settled);
-        let most = most.map(settled);
         sink.hit_outputs([
             ("PhysicalMin", least[0]),
             ("PhysicalMax", most[0]),
@@ -6235,8 +6237,8 @@ fn calculate_hand<B: BreakdownSink>(
             ("FireMax", most[3]),
             ("ChaosMin", least[4]),
             ("ChaosMax", most[4]),
-            ("TotalMin", settled(least.iter().sum())),
-            ("TotalMax", settled(most.iter().sum())),
+            ("TotalMin", least.iter().sum()),
+            ("TotalMax", most.iter().sum()),
             ("AverageHit", if skill.no_hit_damage { 0.0 } else { base_hit * crit_effect * pulse_more }),
             ("AverageDamage", if skill.no_hit_damage { 0.0 } else { base_hit * crit_effect * hit_chance * pulse_more }),
         ]);

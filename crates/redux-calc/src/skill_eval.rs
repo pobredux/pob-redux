@@ -4170,7 +4170,7 @@ pub(crate) fn resolve_main_active_skill(
         || set_has("noHit")
         || !set_has("hit")
             && !["Attack", "Hit", "Damage", "Projectile"].iter().any(|ty| main_eff.has_skill_type(ty));
-    let hits = !set_has("noHit") && (set_has("hit") || ["Attack", "Damage", "Projectile"].iter().any(|ty| main_eff.has_skill_type(ty)));
+    let hits = !set_has("noHit") && (set_has("hit") || ["Attack", "Hit", "Damage", "Projectile"].iter().any(|ty| main_eff.has_skill_type(ty)));
     let crit_recently = parser.cond_id("CritInPast8Sec").filter(|_| build.game == Game::Poe1 && !no_hit_damage);
 
     let is_shield_attack = main_eff.has_base_flag("shieldAttack");
@@ -4187,8 +4187,7 @@ pub(crate) fn resolve_main_active_skill(
         .flatten()
         .unwrap_or(build.game == Game::Poe2 || set_has("spell"));
     let is_spell = main_eff.is_spell() && !main_eff.is_attack() && part_is_spell;
-    let mut flags = ModFlags::HIT;
-    let mut kw = KeywordFlags::HIT;
+    let (mut flags, mut kw) = if hits { (ModFlags::HIT, KeywordFlags::HIT) } else { Default::default() };
     if ignores_weapon {
         flags |= ModFlags::ATTACK;
         kw |= KeywordFlags::ATTACK;

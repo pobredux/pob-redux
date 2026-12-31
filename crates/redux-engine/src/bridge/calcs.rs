@@ -234,7 +234,7 @@ impl Numbers<'_> {
             }
         }
         let total: f64 = products.iter().map(|(_, product)| (product * 100.0 + 0.5).floor() / 100.0).product();
-        Some((total * 1e9).round() / 1e9)
+        Some(total)
     }
 
     fn added_total(&self, base: &CalcedBase, source: &CalcSource) -> Option<f64> {
