@@ -140,7 +140,8 @@ impl Shown<'_> {
 
     fn uses_modifier(&self, name: &str) -> bool {
         let ids = self.read.engine.parser().resolve_pob_stat(name, None);
-        self.used.uses.contains(&Use::Modifier(name.into())) || ids.iter().any(|id| self.used.modifiers.contains(id))
+        let by_loyalty = name == "TakenFromCompanionBeforeYou" && self.used.skill_data.contains("loyaltyRedirect");
+        by_loyalty || self.used.uses.contains(&Use::Modifier(name.into())) || ids.iter().any(|id| self.used.modifiers.contains(id))
     }
 
     /// A flag of the main skill or of the character.
