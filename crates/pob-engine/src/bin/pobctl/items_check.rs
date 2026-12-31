@@ -206,10 +206,18 @@ impl Check<'_> {
         for only in [Some(&slot.name), None] {
             let name = only.map_or("nil".into(), |name| format!("{name:?}"));
             let call = format!("return (function(...)\n{}\nend)({}, {name})", include_str!("items_compare.lua"), slot.item);
-            let calc = Seen(self.engine.eval(&call)?);
+            let mut calc = Seen(self.engine.eval(&call)?);
             let mut params = json!({ "itemId": slot.item, "statDifferences": true });
             if let Some(name) = only {
                 params["slotName"] = name.as_str().into();
+            }
+            // PoB can give other numbers for the same change after it has calculated a different one.
+            for _ in 0..2 {
+                let theirs = self.engine.call("item_tooltip", params.clone())?.result;
+                if bench.tooltip_row(self.data, &params, Some(&calc)).is_ok_and(|own| first_difference(&own, &theirs, String::new()).is_none()) {
+                    break;
+                }
+                calc = Seen(self.engine.eval(&call)?);
             }
             let native = Some(bench.tooltip_row(self.data, &params, Some(&calc)).map(Answer::from));
             let name = if self.stonefist { "item_tooltip stonefist" } else { "item_tooltip compared" };
@@ -690,7 +698,7 @@ impl Check<'_> {
                 match first_difference(&value, &theirs, String::new()) {
                     None => (0, None),
                     Some(_) if first_difference(&sorted(&value), &sorted(&theirs), String::new()).is_none() => (1, None),
-                    Some(found) if found.starts_with(".crucible.selected") || found.matches("\"^xAF6025").count() == 2 => (4, None),
+                    Some(found) if found.starts_with(".crucible.selected") || found.matches("\"^xAF6025").count() == 2 || equal_rolls(&found, params) => (4, None),
                     _ if lost_custom(&value, &theirs) => (4, None),
                     found => (3, found),
                 }
@@ -720,7 +728,11 @@ impl Check<'_> {
             if shown {
                 let mut params = params.clone();
                 params.as_object_mut().map(|o| o.remove("raw"));
-                tally.differences.push(format!("{name} [{id}] {found} {params}"));
+                let line = format!("{name} [{id}] {found} {params}");
+                if kind == 3 {
+                    eprintln!("DIFFERS {line}");
+                }
+                tally.differences.push(line);
             }
         }
     }
@@ -761,6 +773,12 @@ fn lost_custom(own: &Value, theirs: &Value) -> bool {
         lines
     };
     a != b && bare(a) == bare(b)
+}
+
+/// The rolls of a coin affix have one level, so PoB lists them in no fixed order.
+fn equal_rolls(found: &str, params: &Value) -> bool {
+    let coin = "AssassinCoin";
+    found.matches(coin).count() == 2 || params["seriesId"].as_str().is_some_and(|id| id.starts_with(coin))
 }
 
 fn short(value: &Value) -> String {

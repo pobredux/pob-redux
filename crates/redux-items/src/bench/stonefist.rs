@@ -81,7 +81,7 @@ impl Fists {
         if out.item.is_unique() {
             out.partial = !out.item.explicit_lines.is_empty();
         } else if let Some(pool) = pool {
-            out.item.explicit_lines = if out.item.crafted { out.from_affixes(data, &pool) } else { out.from_wording(data, &pool) };
+            out.item.explicit_lines = if out.item.crafted { out.convert_affixes(data, &pool) } else { out.convert_wording(data, &pool) };
         }
         out.item.set_base_poe2(data, &fists);
         out.item.base_name = Some(name.to_string());
@@ -104,7 +104,7 @@ impl Fists {
         target.lines.iter().map(made).collect()
     }
 
-    fn from_affixes(&mut self, data: &ItemData, pool: &Pool) -> Vec<ModLine> {
+    fn convert_affixes(&mut self, data: &ItemData, pool: &Pool) -> Vec<ModLine> {
         let disabled: Vec<String> = self.item.explicit_lines.iter().filter(|l| l.is(flag::DISABLED)).map(|l| l.line.clone()).collect();
         let chosen: Vec<AffixSlot> = self.item.prefixes.slots.iter().chain(&self.item.suffixes.slots).cloned().collect();
         let mut out = Vec::new();
@@ -132,7 +132,7 @@ impl Fists {
         out
     }
 
-    fn from_wording(&mut self, data: &ItemData, pool: &Pool) -> Vec<ModLine> {
+    fn convert_wording(&mut self, data: &ItemData, pool: &Pool) -> Vec<ModLine> {
         let explicit = std::mem::take(&mut self.item.explicit_lines);
         let mut lines = BTreeMap::new();
         for (at, line) in explicit.iter().enumerate() {

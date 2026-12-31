@@ -49,7 +49,7 @@ impl Families {
     }
 }
 
-pub(super) fn group<'a>(affix: &'a Affix) -> &'a str {
+pub(super) fn group(affix: &Affix) -> &str {
     affix.raw.get("group").as_str().unwrap_or(&affix.id)
 }
 
@@ -157,7 +157,8 @@ pub(super) fn slot_options(data: &ItemData, item: &Item, kind: Option<&str>, suf
         }
     }
     found.sort_by(|a, b| {
-        by_stat_order(a, b).then_with(|| if poe2 { b.level.total_cmp(&a.level) } else { a.level.total_cmp(&b.level) }).then_with(|| a.id.cmp(&b.id))
+        let rolls = if poe2 { (b, a) } else { (a, b) };
+        by_stat_order(a, b).then_with(|| rolls.0.level.total_cmp(&rolls.1.level)).then_with(|| rolls.0.id.cmp(&rolls.1.id))
     });
     let separate = poe2 && item.kind() == "Jewel" && item.base.as_ref().is_some_and(|b| b.sub_type.as_deref() != Some("Abyss"));
     let time_lost = item.base_name.as_deref().is_some_and(|n| n.contains("Time-Lost"));
@@ -301,7 +302,7 @@ pub(super) fn kind_of(suffix: bool) -> &'static str {
 
 pub(super) fn series_named(data: &ItemData, item: &Item, suffix: bool, index: usize, id: &Value) -> Result<Series, String> {
     let id = id.as_str().filter(|id| !id.is_empty()).ok_or("affix series required")?;
-    slot_options(data, item, Some(kind_of(suffix)), suffix, index).into_iter().find(|s| s.id == id).ok_or_else(|| "affix series is not compatible with this item".into())
+    slot_options(data, item, Some(kind_of(suffix)), suffix, index).into_iter().find(|s| s.ids.iter().any(|m| *m == id)).ok_or_else(|| "affix series is not compatible with this item".into())
 }
 
 impl Bench {

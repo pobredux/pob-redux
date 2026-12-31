@@ -118,8 +118,7 @@ impl State<'_> {
             return None;
         }
         let mut depth = 1;
-        for i in s + 1..self.src.len() {
-            let c = self.src[i];
+        for (i, &c) in self.src.iter().enumerate().skip(s + 1) {
             if c == close {
                 depth -= 1;
                 if depth == 0 {

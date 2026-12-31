@@ -49,7 +49,8 @@ impl Item {
             while list.slots.len() < limit {
                 list.slots.push(AffixSlot::none());
             }
-            for slot in self.affix_list(suffix).slots[..limit].to_vec() {
+            for at in 0..limit {
+                let slot = self.affix_list(suffix).slots[at].clone();
                 let Some(affix) = affixes.get(&slot.mod_id) else {
                     continue;
                 };

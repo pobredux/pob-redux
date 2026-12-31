@@ -299,7 +299,7 @@ impl Bench {
                 return Some(slot);
             }
             if let Some(set) = self.other_sets.iter().position(|set| set.get(&slot.name) == Some(&id)) {
-                return Some(slot).filter(|_| self.squire_set != Some(set));
+                return (self.squire_set != Some(set)).then_some(slot);
             }
         }
         None

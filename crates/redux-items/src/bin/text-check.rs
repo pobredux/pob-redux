@@ -44,7 +44,7 @@ fn names(lines: &[ModLine]) -> Val {
                 Val::Table(_) => format!("{}=table", m.name),
             })
             .collect();
-        Val::str(&mods.join("|"))
+        Val::str(mods.join("|"))
     };
     Val::list(lines.iter().map(one).collect())
 }

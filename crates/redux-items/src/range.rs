@@ -89,8 +89,7 @@ pub fn is_zero_display_line(data: &ItemData, line: &str) -> bool {
 
 fn fill(line: &str, values: &[String], chosen: &[usize]) -> String {
     let mut out = String::with_capacity(line.len() + 8);
-    let mut index = 0;
-    for piece in line.split_inclusive('#') {
+    for (index, piece) in line.split_inclusive('#').enumerate() {
         let Some(head) = piece.strip_suffix('#') else {
             out.push_str(piece);
             break;
@@ -100,7 +99,6 @@ fn fill(line: &str, values: &[String], chosen: &[usize]) -> String {
             Some(value) => out.push_str(value),
             None => out.push('#'),
         }
-        index += 1;
     }
     out
 }
