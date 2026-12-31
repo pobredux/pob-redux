@@ -105,8 +105,11 @@ impl Read<'_> {
         for (name, places) in lineage.into_iter().filter(|(_, places)| places.len() as f64 > most) {
             out.push(format!("You have too many {name} lineage support gems allocated. Max allowed is {most}. Locations: {}", places.join(", ")));
         }
+        let is_granted = |own: &ShownGroup, place: usize| place == 0 && own.group.source.as_deref().is_some_and(|source| source == "Default Attack" || source.starts_with("Item:") || source.starts_with("Tree:"));
         let takes_a_slot = |own: &super::gems::Socketed| !own.effect.is_some_and(|effect| effect.support || effect.from_item || effect.from_tree);
-        let is_counted = |own: &&ShownGroup| own.group.enabled && own.gems.iter().any(|(_, gem, own)| gem.enabled && takes_a_slot(own));
+        let is_counted = |own: &&ShownGroup| {
+            own.group.enabled && own.gems.iter().enumerate().any(|(place, (_, gem, socketed))| gem.enabled && !is_granted(own, place) && takes_a_slot(socketed))
+        };
         let used = groups.list.iter().filter(is_counted).count();
         let most = panel.skill_slots() + self.total("SkillSlots").unwrap_or(0.0);
         if used as f64 > most {

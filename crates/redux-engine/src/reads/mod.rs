@@ -18,6 +18,7 @@ mod items;
 mod keystones;
 mod jewels;
 mod minions;
+mod names;
 mod node_reads;
 mod nodes;
 mod overview;
@@ -82,7 +83,7 @@ pub use items::ItemState;
 
 type Answer = fn(&Read) -> Result<Value>;
 
-const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS, damage::METHODS, sidebar::METHODS, comparison::METHODS, facets::METHODS, plan::METHODS, items::METHODS, summary::METHODS, sanity::METHODS];
+const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS, damage::METHODS, sidebar::METHODS, comparison::METHODS, facets::METHODS, plan::METHODS, items::METHODS, summary::METHODS, sanity::METHODS, names::METHODS];
 
 pub fn methods() -> impl Iterator<Item = &'static str> {
     AREAS.iter().copied().flatten().map(|&(name, _)| name)

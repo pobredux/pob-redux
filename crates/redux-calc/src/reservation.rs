@@ -138,10 +138,7 @@ pub fn skill_reservations(
             let (gem, eff) = (candidate.gem, candidate.eff);
             let rank = ranker.supported_rank(gem, eff, &ctx, &mod_db);
             let (stats, level) = skills.eval_skill_stats(build.game, eff, rank.level, rank.quality, build.level);
-            if elsewhere {
-                if has_skill_data(skills, eff, &stats, "reservesInAllWeaponSets") {
-                    return None;
-                }
+            if elsewhere && !has_skill_data(skills, eff, &stats, "reservesInAllWeaponSets") {
                 continue;
             }
             let scope = SkillScope::new(&ranker, gem, eff, rank, &ctx, &mod_db);
@@ -155,7 +152,7 @@ pub fn skill_reservations(
                 continue;
             }
             if !hands.can_use(build.game, eff, scope.supports.iter().map(|sup| sup.eff)) {
-                return None;
+                continue;
             }
             let own_level = level.as_ref()?;
             if own_level.mana_reservation_flat.or(own_level.mana_reservation_percent).is_some() {
@@ -180,8 +177,8 @@ pub fn skill_reservations(
                 || unreserved.iter().any(|(name, as_aura)| eff.name.eq_ignore_ascii_case(name) && (!as_aura || eff.has_skill_type("Aura")));
             let (mut flat, mut percent) = match (free, companion, spectre) {
                 (true, ..) => (0.0, 0.0),
-                (_, true, _) => (0.0, summoned?.companion_reservation?),
-                (_, _, true) => (summoned?.spectre_reservation?, 0.0),
+                (_, true, _) => (0.0, summoned.and_then(|own| own.companion_reservation).unwrap_or(0.0)),
+                (_, _, true) => (summoned.and_then(|own| own.spectre_reservation).unwrap_or(0.0), 0.0),
                 _ => (own_level.spirit_reservation_flat.unwrap_or(0.0), 0.0),
             };
             flat += scope.sum(&mod_db, ModType::Base, names.extra_spirit);

@@ -310,7 +310,7 @@ impl<'a> Read<'a> {
                     let (name, title) = names_of(item);
                     json!({ "name": title.map_or(name, str::to_string), "kind": "item", "rarity": rarity_of(item) })
                 }),
-                300_000..350_000 => {
+                300_000..350_000 if explodes => {
                     let (group, gem) = ((id - 300_000) / 100, (id - 300_000) % 100);
                     let gem = groups.build.active_skill_set_ref().and_then(|set| set.groups.get(group as usize)).and_then(|group| group.gems.get(gem as usize));
                     let name = gem.and_then(|gem| self.engine.skills().effects.get(&gem.skill_id)).map(|effect| effect.name.clone());
@@ -320,6 +320,16 @@ impl<'a> Read<'a> {
             };
             found.extend(row.filter(|row| !found.iter().any(|known| known["name"] == row["name"])));
         }
+        if !explodes {
+            let words = &self.gem_book()?.skills;
+            let others = groups.list.iter().filter(|own| own.group.enabled && own.group.source.as_deref() != Some("Thorns"));
+            for effect in others.flat_map(|own| &own.gems).filter(|(_, gem, _)| gem.enabled).filter_map(|(_, _, own)| own.effect) {
+                if words.get(&effect.id).is_some_and(|own| own.grants_thorns) && !found.iter().any(|known| known["name"] == effect.name.as_str()) {
+                    found.push(json!({ "name": effect.name, "kind": "skill", "rarity": null }));
+                }
+            }
+        }
+        found.sort_by(|a, b| a["name"].as_str().cmp(&b["name"].as_str()));
         Ok(found.into())
     }
 
