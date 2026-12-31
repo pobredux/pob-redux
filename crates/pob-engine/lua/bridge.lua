@@ -907,6 +907,7 @@ local function openBuild(path, name, xml)
 	end
 	M._scope = { build = main.__reduxBuildGeneration, root = main.__reduxBuildGeneration }
 	build.__reduxFileModified = path and native.file_modified_ms(path) or nil
+	setUtil.dropRepeats()
 	M._health.state()
 	M._overview.state()
 	M._path.load()
@@ -5193,6 +5194,23 @@ function setUtil.kinds()
 			new = function(title) return ct:NewConfigSet(nil, title).id end, copy = function(id, title) return ct:CopyConfigSet(id, title, groupIds[title]).id end,
 			rename = function(id, title) ct:RenameConfigSet(id, title) end, delete = function(id, index) ct:DeleteConfigSet(id, index) end },
 	}
+end
+
+-- Some exported builds list one set twice. PoB keeps the last under that id, and deleting it then breaks every save.
+function setUtil.dropRepeats()
+	local dropped = false
+	for _, kind in ipairs(setUtil.kinds()) do
+		local seen = {}
+		for i = #kind.order, 1, -1 do
+			local id = kind.order[i]
+			if seen[id] then
+				table.remove(kind.order, i)
+				dropped = true
+			end
+			seen[id] = true
+		end
+	end
+	if dropped then build:SyncLoadouts() end
 end
 
 -- PoB pairs a tree with sets by title alone: equal titles, a shared {id} tag (the last set wins), or a kind's only set, which every tree uses.
