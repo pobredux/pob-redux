@@ -24,6 +24,7 @@ mod path;
 mod plan;
 mod planner;
 mod progress;
+mod requirements;
 mod sets;
 mod sidebar;
 mod skills;
@@ -104,7 +105,10 @@ pub(crate) struct Words {
     monsters: OnceLock<MonsterWords>,
     sidebar: OnceLock<SidebarWords>,
     items: OnceLock<ItemData>,
+    read_items: Mutex<FxHashMap<String, Option<Arc<redux_items::item::Item>>>>,
 }
+
+const MOST_READ_ITEMS: usize = 4000;
 
 /// The value of a cell, filled when it is empty. A failure is not kept.
 fn filled<'a, T>(cell: &'a OnceLock<T>, source: Option<&WordsSource>, read: fn(&WordsSource) -> Result<T>) -> Result<&'a T> {
@@ -126,6 +130,21 @@ impl Words {
 
     fn monsters(&self) -> Result<&MonsterWords> {
         filled(&self.monsters, self.source.as_ref(), WordsSource::monsters)
+    }
+
+    fn read_item(&self, data: &ItemData, item: &redux_core::Item) -> Result<Option<Arc<redux_items::item::Item>>> {
+        let saved = items::saved(item);
+        let key = format!("{saved:?}");
+        let mut known = self.read_items.lock().map_err(|_| wrong("the list of read items is broken"))?;
+        if let Some(own) = known.get(&key) {
+            return Ok(own.clone());
+        }
+        if known.len() >= MOST_READ_ITEMS {
+            known.clear();
+        }
+        let own = redux_items::item::Item::load(data, &saved).map(Arc::new);
+        known.insert(key, own.clone());
+        Ok(own)
     }
 
     fn items(&self, game: Game) -> Result<&ItemData> {

@@ -126,6 +126,8 @@ impl<'a> Panel<'a> {
         if let Some(guard) = read.engine.parser().cond_id("AffectedByGuardSkill") {
             own.insert("GuardSkillActive", Answered::Is(view.base.ctx.condition(guard)));
         }
+        let needs = read.attribute_needs(build, &super::items::Numbers::new(read.engine, &view, build))?;
+        own.extend(needs.iter().flat_map(super::requirements::Highest::answers));
         Ok(Self { game: read.game(), words: read.engine.words().sidebar()?, view, shown, full, flags, own })
     }
 
@@ -455,8 +457,8 @@ fn enemy(read: &Read) -> Result<Value> {
 fn not_counted(read: &Read, build: &Build) -> Result<Value> {
     let tree = read.shown_tree()?;
     let mut count = 0;
-    let mut ids: Vec<_> = tree.taken.iter().copied().collect();
-    ids.sort_unstable();
+    let mut ids: std::collections::BTreeSet<_> = tree.taken.iter().copied().collect();
+    ids.extend(read.granted_passives(tree.tree)?);
     let mut nodes = Vec::new();
     for id in ids {
         let Some(node) = tree.node(id) else { continue };
@@ -469,11 +471,14 @@ fn not_counted(read: &Read, build: &Build) -> Result<Value> {
             nodes.push(json!({ "id": id, "name": node.name, "lines": lines }));
         }
     }
-    let mut worn = build.equipped_items();
-    worn.sort_by(|a, b| a.0.cmp(b.0));
+    let mut worn: Vec<(String, &redux_core::Item)> = build.equipped_items().into_iter().filter(|(slot, _)| *slot != "Jewel").map(|(slot, item)| (super::skills::used_slot(slot).to_string(), item)).collect();
+    worn.retain(|(slot, _)| !slot.starts_with("Flask") && !slot.starts_with("Charm"));
+    worn.extend(build.active_jewels().into_iter().map(|(node, item)| (format!("Jewel {node}"), item)));
+    worn.sort_by(|a, b| a.0.cmp(&b.0));
     let mut items = Vec::new();
     for (slot, item) in worn {
-        let lines: Vec<&str> = item.all_mod_lines().filter(|line| read.is_unread(&line.text)).map(|line| line.text.as_str()).collect();
+        let Some(item) = read.read_item(item)? else { continue };
+        let lines = item.lines_not_counted(read.is_poe2());
         if !lines.is_empty() {
             count += lines.len();
             items.push(json!({ "slot": slot, "name": item.name, "lines": lines }));

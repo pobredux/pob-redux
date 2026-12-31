@@ -19,7 +19,8 @@ use super::{wrong, Answer, Read, Session};
 use crate::outputs::CalcedView;
 use crate::ReduxEngine;
 use calc::{value as number, Calculated};
-use numbers::Numbers;
+pub(super) use bench::saved;
+pub(super) use numbers::Numbers;
 
 pub(super) const METHODS: &[(&str, Answer)] = &[
     ("item_tooltip", item_tooltip),
@@ -40,7 +41,7 @@ pub(super) const METHODS: &[(&str, Answer)] = &[
 pub(crate) const STATS: &[&str] = &[
     "AdditionalRingSlot", "CannotRecoverLifeOutsideLeech", "EnergyShieldRecoveryRate", "LifeRecoveryRate", "ManaRecoveryRate", "ArcaneArchery", "CharmDuration", "CharmEffect", "FlaskChanceNotConsumeCharges", "FlaskChargesGained", "FlaskChargesGenerated",
     "FlaskChargesGeneratedPerEmptyFlask", "FlaskChargesUsed", "FlaskDuration", "FlaskEffect", "FlaskInstantRecovery", "FlaskLifeRecovery",
-    "FlaskLifeRecoveryLowLife", "FlaskLifeRecoveryRate", "FlaskManaRecovery", "FlaskManaRecoveryRate", "FlaskRecoveryRate", "GiantsBlood",
+    "FlaskLifeRecoveryLowLife", "FlaskLifeRecoveryRate", "FlaskManaRecovery", "FlaskManaRecoveryRate", "FlaskRecoveryRate", "GemAttributeRequirementsSatisfiedByHighestAttribute", "GiantsBlood",
     "GlobalAttributeRequirements", "GlobalGemAttributeRequirements", "GlobalItemAttributeRequirements", "GlobalWeaponAttributeRequirements",
     "IgnoreAttributeRequirements", "IgnoreMainHandStrRequirement", "InstrumentsOfPower", "IronFlaskChargesGeneratedOnWardBreak", "IronFlaskEffect",
     "LifeFlaskAppliesToEnergyShield", "LifeFlaskChargesGained", "LifeFlaskChargesGenerated", "LifeFlaskChargesUsed", "LifeFlaskDoesNotApply",
@@ -65,12 +66,12 @@ const PREVIEWED: [&str; 17] = [
 ];
 
 impl<'a> Read<'a> {
-    fn item_data(&self) -> Result<&'a ItemData> {
+    pub(super) fn item_data(&self) -> Result<&'a ItemData> {
         self.engine.words().items(self.game())
     }
 
     /// Everything item commands read of the open build.
-    fn item_bench(&self) -> Result<Bench> {
+    pub(super) fn item_bench(&self) -> Result<Bench> {
         let view = self.engine.sidebar_view()?;
         bench::bench(self, self.build, self.item_data()?, &Numbers::new(self.engine, &view, self.build))
     }

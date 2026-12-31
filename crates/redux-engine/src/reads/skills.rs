@@ -63,6 +63,11 @@ pub(super) fn weapon_set_of(slot: &str) -> Option<u32> {
     worn.then(|| if slot.contains("Swap") { 2 } else if slot.contains("Set 3") { 3 } else { 1 })
 }
 
+/// The name PoB's calculation has for a slot: the weapons in use go by their first set.
+pub(super) fn used_slot(slot: &str) -> &str {
+    slot.strip_suffix(" Swap").or_else(|| slot.strip_suffix(" Set 3")).filter(|_| slot.starts_with("Weapon ")).unwrap_or(slot)
+}
+
 /// The sockets of an item in order: the letter of each and whether a link joins it to the one before.
 fn sockets_of(item: &Item) -> Vec<(char, bool)> {
     let mut linked = false;

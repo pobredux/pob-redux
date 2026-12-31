@@ -17,7 +17,7 @@ const VARIANTS: [&str; 5] = ["variantAlt", "variantAlt2", "variantAlt3", "varian
 const ATTRIBUTES: [(&str, &str); 3] = [("Str", "strength"), ("Dex", "dexterity"), ("Int", "intelligence")];
 
 /// An item as the build file holds it.
-pub(super) fn saved(item: &redux_core::Item) -> SavedItem {
+pub(in super::super) fn saved(item: &redux_core::Item) -> SavedItem {
     let chosen = |name: &str| item.unread.attrs.iter().find(|(own, _)| own == name).and_then(|(_, value)| value.parse().ok());
     let mut ranges: Vec<_> = item.mod_ranges.iter().map(|(line, range)| (*line as usize, *range)).collect();
     ranges.sort_unstable_by_key(|(line, _)| *line);

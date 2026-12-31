@@ -8,7 +8,7 @@ use crate::ReduxEngine;
 const ITEM_SOURCES: [u32; 2] = [100_000, 150_000];
 
 /// The modifiers and numbers of a calculated build that item commands show.
-pub(super) struct Numbers<'a> {
+pub(in super::super) struct Numbers<'a> {
     pub engine: &'a ReduxEngine,
     pub view: &'a CalcedView,
     used_up: Vec<u32>,
