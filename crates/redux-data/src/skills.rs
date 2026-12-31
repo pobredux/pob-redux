@@ -511,7 +511,7 @@ impl GrantedEffectDef {
         let has = |ty: &str| types.iter().any(|t| t == ty);
         let has_or_minion = |ty: &str| has(ty) || !self.ignore_minion_types && active.minion_skill_types.iter().any(|t| t == ty);
         let supports_totem_using = || {
-            has("UsedByTotem")
+            active.has_skill_type("UsedByTotem")
                 && !active.from_item
                 && type_expression_matches(&self.require_skill_types, |ty| ty == "SummonsTotem" || has_or_minion(ty))
         };
@@ -817,7 +817,24 @@ impl SkillDatabase {
             db.gems_by_id.insert(gem.id.clone(), gem);
             db.effects.insert(eff.id.clone(), eff);
         }
+        db.add_type_synonyms();
         db
+    }
+
+    /// PoB gives some skill types two names, and data uses either one.
+    fn add_type_synonyms(&mut self) {
+        let mut by_id: FxHashMap<u32, Vec<&String>> = FxHashMap::default();
+        for (name, id) in &self.skill_type_ids {
+            by_id.entry(*id).or_default().push(name);
+        }
+        by_id.retain(|_, names| names.len() > 1);
+        for effect in self.effects.values_mut() {
+            for types in [&mut effect.skill_types, &mut effect.add_skill_types, &mut effect.minion_skill_types] {
+                let used = by_id.values().filter(|names| names.iter().any(|name| types.contains(*name))).flatten();
+                let missing: Vec<String> = used.filter(|name| !types.contains(**name)).map(|name| name.to_string()).collect();
+                types.extend(missing);
+            }
+        }
     }
 
     pub fn is_empty(&self) -> bool {

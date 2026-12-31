@@ -23,6 +23,7 @@ pub struct GroupSkill {
     pub minion_skills: Vec<String>,
     /// How many of the minion skills are gems of the group.
     pub socketed_skills: usize,
+    pub is_from_item: bool,
 }
 
 /// The thorns skill that each Barbs support adds.
@@ -78,6 +79,7 @@ impl GroupReader<'_> {
             let mut skill = GroupSkill {
                 gem: place,
                 effect: eff.id.clone(),
+                is_from_item: eff.from_item || group.source.as_deref().is_some_and(|own| own.starts_with("Item:")),
                 is_disabled: !hands.can_use(self.build.game, eff, supports.iter().copied()),
                 has_stages: stage_limit(self.skills, eff, &stats, part) > 0.0,
                 uses_mines: eff.has_base_flag("mine") || supports.iter().any(|support| support.add_flags.iter().any(|flag| flag == "mine")),
@@ -173,7 +175,7 @@ impl GroupSkill {
     /// True when a support works on the skill as the group's other supports leave it.
     pub fn accepts(&self, game: Game, skills: &SkillDatabase, support: &GrantedEffectDef, imbued: bool) -> bool {
         let Some(effect) = skills.effects.get(&self.effect) else { return false };
-        if support.from_item && effect.from_item {
+        if support.from_item && (effect.from_item || self.is_from_item) {
             return false;
         }
         let mut types = effect.skill_types.clone();
@@ -182,8 +184,9 @@ impl GroupSkill {
         }
         let socketed = || self.minion_skills.iter().take(self.socketed_skills).filter_map(|id| skills.effects.get(id));
         if support.id == "SupportBladeEruptionPlayer" {
-            return GrantedEffectDef { ignore_minion_types: true, ..support.clone() }.can_support_as(game, effect, &effect.skill_types);
+            let own = GrantedEffectDef { ignore_minion_types: true, ..support.clone() };
+            return own.can_support_as(game, effect, &effect.skill_types) || socketed().any(|effect| own.can_support(game, effect));
         }
-        support.can_support_as(game, effect, &types) || socketed().any(|own| support.can_support(game, own))
+        support.can_support_as(game, effect, &types) || !support.ignore_minion_types && socketed().any(|own| support.can_support(game, own))
     }
 }

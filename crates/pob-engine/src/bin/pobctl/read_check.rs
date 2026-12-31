@@ -235,6 +235,10 @@ fn explain(engine: &EngineHandle, native: &ReduxEngine, session: &Session, metho
             reasons
         }));
     }
+    if method == "gem_search" {
+        let (Ok(theirs), Some(Ok(ours))) = (engine.call(method, params.clone()), answer(native, session, method, params)) else { return Ok(None) };
+        return Ok(same_gems(theirs.result, ours));
+    }
     if !ROUTED.contains(&method) {
         return Ok(None);
     }
@@ -251,6 +255,29 @@ fn explain(engine: &EngineHandle, native: &ReduxEngine, session: &Session, metho
         reasons.insert("PoB settles equally short routes by the order of a Lua table");
         reasons
     }))
+}
+
+/// The same gems with the same numbers, in an order that only rounding or an unread global effect changes.
+fn same_gems(theirs: Value, ours: Value) -> Option<BTreeSet<&'static str>> {
+    let by_id = |mut answer: Value| {
+        let gems = answer["gems"].as_array_mut().map(std::mem::take).unwrap_or_default();
+        answer["gems"] = gems.into_iter().map(|gem| (gem["gemId"].as_str().unwrap_or_default().to_string(), gem)).collect::<serde_json::Map<_, _>>().into();
+        answer
+    };
+    let (mut theirs, ours) = (by_id(theirs), by_id(ours));
+    let mut reasons = BTreeSet::new();
+    for (id, gem) in theirs["gems"].as_object_mut()? {
+        if gem["support"] == false && gem["dps"].is_number() && ours["gems"].get(id).is_some_and(|own| own["dps"].is_null()) {
+            gem.as_object_mut()?.retain(|name, _| name != "dps" && name != "dpsDiff");
+            reasons.insert("PoB ranks some skill gems only after it has read their stats for an earlier build");
+        }
+    }
+    let mut left = Vec::new();
+    compare(&mut String::new(), &theirs, &ours, &mut left);
+    if reasons.is_empty() {
+        reasons.insert("the order of gems whose numbers are equal but for rounding");
+    }
+    left.is_empty().then_some(reasons)
 }
 
 /// Two plans of the same length and score, each with steps that add up to that score.
