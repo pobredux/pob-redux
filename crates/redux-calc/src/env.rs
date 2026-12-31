@@ -520,6 +520,7 @@ pub struct SkillInput {
     pub is_brand: bool,
     /// The parts of the blade's damage that Battlemage and Spellblade add to spells.
     pub energy_blade_shares: [f64; 3],
+    pub blade_added: [[f64; 2]; 5],
     pub weapon_added: [[f64; 2]; 5],
     /// The part of the base damage PoB counts without naming it.
     pub corpse_damage: [f64; 5],
@@ -728,6 +729,7 @@ impl Default for SkillInput {
             can_rapid_fire: false,
             is_brand: false,
             energy_blade_shares: [0.0; 3],
+            blade_added: [[0.0; 2]; 5],
             weapon_added: Default::default(),
             corpse_damage: [0.0; 5],
             own_interval: 0.0,
@@ -1994,8 +1996,10 @@ impl CalcedBase {
         let has_genius = parser.condition_flag("Condition:CanHaveAlchemistGenius").is_some_and(|flag| mod_db.overlay(&[]).flag(flag, &ctx));
         if has_genius && crate::skill_eval::config_checked(build, "buffAlchemistsGenius") {
             let on_self = mod_db.overlay(&[]).sum(ModType::Inc, parser.stats.buff_effect_on_self, &ctx, &mut NoopBreakdown);
-            let bonus = (10.0 * (1.0 + on_self / 100.0)).floor();
-            mod_db.add(Modifier::new(parser.stats.flask_effect, ModType::Inc, bonus).with_source(390_008));
+            for (stat, amount) in [(parser.stats.flask_effect, 10.0), (parser.stats.flask_charges_gained, 20.0)] {
+                let bonus = (amount * (1.0 + on_self / 100.0)).floor();
+                mod_db.add(Modifier::new(stat, ModType::Inc, bonus).with_source(390_008));
+            }
         }
         if crate::skill_eval::config_checked(build, "buffLifetap") {
             mod_db.add(Modifier::new(parser.stats.flask_life_recovery, ModType::Inc, 20.0).with_source(900_000));
@@ -3426,7 +3430,7 @@ fn apply_charm_buffs(
         }
         return;
     }
-    let own_charge_gain = parser.resolve_pob_stat("FlaskChargesGenerated", None);
+    let of_charm = ["FlaskChargesGenerated", "FlaskChargesGained", "FlaskChargesUsed"].map(|name| parser.resolve_pob_stat(name, None));
     for &&(_, item) in charms.iter().take(slots) {
         let Some(base) = bases.and_then(|idx| idx.for_item(item)) else { continue };
         let own_lines: Vec<String> = item
@@ -3450,7 +3454,7 @@ fn apply_charm_buffs(
                     ctx.set_condition(parser.conds.onslaught, true);
                     return false;
                 }
-                if own_charge_gain.contains(&m.stat) {
+                if of_charm.iter().any(|stats| stats.contains(&m.stat)) {
                     return false;
                 }
                 if m.ty != ModType::Flag {
@@ -4348,6 +4352,7 @@ fn apply_embraced_madness(build: &Build, parser: &ModParser, ctx: &EvalContext, 
         ("DamageTaken", 6.0),
         ("ActionSpeed", -6.0),
         ("FlaskEffect", -9.0),
+        ("FlaskChargesGained", -9.0),
         ("LifeRecoveryRate", -9.0),
         ("EnergyShieldRecoveryRate", -9.0),
     ] {
@@ -5717,6 +5722,11 @@ fn apply_poe2_mageblood_legacies(lines: &[String], parser: &ModParser, mod_db: &
                 }
             }
             "Diamond" => mod_db.add(Modifier::new(s.crit_chance, ModType::Inc, (75.0 * scale).floor())),
+            "Gold" => {
+                for stat in parser.resolve_pob_stat("LootRarity", None) {
+                    mod_db.add(Modifier::new(stat, ModType::Inc, (45.0 * scale).floor()));
+                }
+            }
             "Granite" => mod_db.add(Modifier::new(s.armour, ModType::Base, (2000.0 * scale).floor())),
             "Jade" => mod_db.add(Modifier::new(s.evasion, ModType::Base, (2000.0 * scale).floor())),
             "Quicksilver" => mod_db.add(Modifier::new(s.movement_speed, ModType::Inc, (30.0 * scale).floor())),

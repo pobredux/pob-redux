@@ -85,6 +85,9 @@ pub enum BonusScope {
     Skill,
 }
 
+/// Energy Shield that the character gains from its block chance or its resistances.
+pub const SHIELD_FROM_DEFENCES: &str = "Defences";
+
 #[derive(Clone, Copy, Debug)]
 pub struct InherentBonus {
     pub stat: StatId,

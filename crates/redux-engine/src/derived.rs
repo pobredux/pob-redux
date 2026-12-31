@@ -175,7 +175,7 @@ const SHOWN: &[&str] = &[
 ];
 
 pub(crate) fn shown_stats() -> impl Iterator<Item = &'static str> {
-    SHOWN.iter().chain(pools::SHOWN).chain(general::SHOWN).chain(recoup::SHOWN).chain(skill::SHOWN).chain(degen::SHOWN).chain(status::SHOWN).chain(costs::SHOWN).copied().chain(compared::names())
+    SHOWN.iter().chain(pools::SHOWN).chain(general::SHOWN).chain(recoup::SHOWN).chain(skill::SHOWN).chain(degen::SHOWN).chain(status::SHOWN).chain(costs::SHOWN).chain(crate::bridge::calcs::SHOWN).copied().chain(compared::names())
 }
 
 /// Reads the character's own modifiers by PoB name, without what counts for one skill only.

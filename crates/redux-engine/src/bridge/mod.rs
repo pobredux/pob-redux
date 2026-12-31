@@ -2,7 +2,7 @@
 
 pub(crate) mod breakdown;
 mod defence_steps;
-mod calcs;
+pub(crate) mod calcs;
 mod gear;
 pub mod guard;
 pub(crate) mod ailment_steps;

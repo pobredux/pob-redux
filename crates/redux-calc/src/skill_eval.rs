@@ -4550,6 +4550,7 @@ pub(crate) fn resolve_main_active_skill(
         can_rapid_fire,
         is_brand,
         energy_blade_shares: [0.0; 3],
+        blade_added: [[0.0; 2]; 5],
         weapon_added: Default::default(),
         corpse_damage: [0.0; 5],
         own_interval: 0.0,
@@ -6132,6 +6133,9 @@ fn apply_weapon_damage_to_spell(
         for (base, extra) in bases.into_iter().zip(added) {
             *base += extra;
         }
+        for (listed, extra) in sk.blade_added.iter_mut().flatten().zip(added) {
+            *listed += extra / sk.damage_effectiveness.max(1e-9);
+        }
     }
     let Some(main) = weapon else {
         return;
@@ -6147,6 +6151,16 @@ fn apply_weapon_damage_to_spell(
         let effectiveness = sk.damage_effectiveness;
         let added = |amount: f64| (amount * share).floor() * effectiveness;
         sk.energy_blade_shares[index] = share;
+        let of_blade = [
+            [w.phys_min, w.phys_max],
+            [w.lightning_min, w.lightning_max],
+            [w.cold_min, w.cold_max],
+            [w.fire_min, w.fire_max],
+            [w.chaos_min, w.chaos_max],
+        ];
+        for (added, own) in sk.blade_added.iter_mut().flatten().zip(of_blade.into_iter().flatten()) {
+            *added += (own * share).floor();
+        }
         sk.base_phys_min += added(w.phys_min);
         sk.base_phys_max += added(w.phys_max);
         sk.base_fire_min += added(w.fire_min);

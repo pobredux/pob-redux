@@ -1,5 +1,5 @@
 use redux_core::Game;
-use redux_mods::store::{BUFF_SOURCES, SKILL_SOURCES};
+use redux_mods::store::{BUFF_SOURCES, SHIELD_FROM_DEFENCES, SKILL_SOURCES};
 use redux_mods::{Buildup, BuildupSteps, 
     Ally, ALLIES,
     AilmentSteps, BreakdownSink, DamagingAilment, EnemySteps, EvalContext, HitSteps, LeechSteps, ModFlags, LayeredModStore, ModType, Modifier, NoopBreakdown, StatId, TypeSteps, WellKnownConds,
@@ -1264,13 +1264,8 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         0.0
     };
-    let es_inc_global = store.sum(ModType::Inc, s.energy_shield, &ctx, sink)
-        + es_spell_block_inc
-        + if no_int_bonuses || store.flag(s.no_int_bonus_to_es, &ctx) {
-            0.0
-        } else {
-            (int_val * r.es_inc_per_int).floor()
-        };
+    let int_es_inc = if no_int_bonuses || store.flag(s.no_int_bonus_to_es, &ctx) { 0.0 } else { (int_val * r.es_inc_per_int).floor() };
+    let es_inc_global = store.sum(ModType::Inc, s.energy_shield, &ctx, sink) + es_spell_block_inc + int_es_inc;
     let es_resist_inc = if store.flag(s.es_by_uncapped_cold, &ctx) {
         let scale = (1.0 + store.sum(ModType::Inc, s.cold_resist, &ctx, sink) / 100.0) * store.more(s.cold_resist, &ctx, sink);
         let from_fire = if store.flag(s.coal_stoker, &ctx) {
@@ -1645,19 +1640,17 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         (dex_val * r.evasion_inc_per_dex).floor()
     };
-    let eva_inc_global = store.sum(ModType::Inc, s.evasion, &ctx, sink)
-        + tailwind_eva_inc
-        + if store.flag(s.evasion_by_overcapped_cold, &ctx) { cold_resist_overcap } else { 0.0 }
+    let evasion_by_resists = if store.flag(s.evasion_by_overcapped_cold, &ctx) { cold_resist_overcap } else { 0.0 }
         + if store.flag(s.evasion_by_uncapped_cold, &ctx) { cold_total } else { 0.0 }
         + if store.flag(s.evasion_by_uncapped_lightning, &ctx) { light_total } else { 0.0 }
-        + if store.flag(s.evasion_by_overcapped_lightning, &ctx) { lightning_resist_overcap } else { 0.0 }
-        + dex_evasion_inc;
+        + if store.flag(s.evasion_by_overcapped_lightning, &ctx) { lightning_resist_overcap } else { 0.0 };
+    let eva_inc_global = store.sum(ModType::Inc, s.evasion, &ctx, sink) + tailwind_eva_inc + evasion_by_resists + dex_evasion_inc;
     let fort_arm_eva_more =
         1.0 + (fort_above_20 * store.sum(ModType::Base, s.armour_eva_more_per_fort_above_20, &ctx, sink)) / 100.0;
     let eva_more = store.more_beside(s.evasion, s.armour_with_evasion, &ctx) * fort_arm_eva_more;
-    let arm_inc_global = store.sum(ModType::Inc, s.armour, &ctx, sink)
-        + if store.flag(s.armour_by_overcapped_fire, &ctx) { fire_resist_overcap } else { 0.0 }
+    let armour_by_resists = if store.flag(s.armour_by_overcapped_fire, &ctx) { fire_resist_overcap } else { 0.0 }
         + if store.flag(s.armour_by_uncapped_fire, &ctx) { fire_total } else { 0.0 };
+    let arm_inc_global = store.sum(ModType::Inc, s.armour, &ctx, sink) + armour_by_resists;
     let arm_more = store.more_beside(s.armour, s.armour_with_evasion, &ctx) * fort_arm_eva_more;
     let eva_flat_global =
         r.base_evasion + base.other_def.evasion + store.sum(ModType::Base, s.evasion, &ctx, sink);
@@ -2722,6 +2715,10 @@ fn calculate_hand<B: BreakdownSink>(
     };
     let own_energy_blade = blade_damage.map(|amount| if use_energy_blade { amount * eff } else { 0.0 });
     let spell_blade = blade_damage.map(|amount| skill.energy_blade_shares.iter().map(|share| (amount * share).floor()).sum::<f64>() * eff);
+    if B::RECORDS && blade_damage[1] > 0.0 {
+        let added = blade_damage.map(|amount| skill.energy_blade_shares.iter().map(|share| (amount * share).floor()).sum::<f64>());
+        sink.outputs([("StepBladeMin", added[0]), ("StepBladeMax", added[1])]);
+    }
     let min_dmg_more = store.more(s.min_damage, &ctx, sink);
     let max_dmg_more = store.more(s.max_damage, &ctx, sink);
     let min_phys_more = store.more(s.min_phys_damage, &ctx, sink);
@@ -2803,6 +2800,9 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         (0.0, 0.0)
     };
+    if B::RECORDS && eff > 0.0 {
+        sink.outputs([("StepWeaponPhysicalMin", weapon_phys_to_spells.0 / eff), ("StepWeaponPhysicalMax", weapon_phys_to_spells.1 / eff)]);
+    }
     let (mana_chaos_min, mana_chaos_max) = if skill.is_attack {
         let m100 = (mana / 100.0).floor();
         (
@@ -5558,6 +5558,23 @@ fn calculate_hand<B: BreakdownSink>(
     let dot_arcane_surge_more =
         if base.game == Game::Poe1 && skill.spell_damage_applies_to_dot { arcane_surge_more } else { 1.0 };
     dot_ctx.set_stat_value(s.duration, skill_duration);
+    let dot_inc = adr_dmg_inc
+        + minion_dmg_inc
+        + companion_dmg_inc
+        + brand_dmg_inc
+        + transfig_mind_inc
+        + if dot_ctx.flags.contains(ModFlags::SPELL) { transfig_soul_inc + evasion_to_spell_inc } else { 0.0 };
+    let dot_more = |ctx: &EvalContext, sink: &mut B| {
+        store.more_with(s.damage, ctx, dot_pact_more, frenzy_more * dot_arcane_surge_more * dot_rage_more, sink)
+            * store.skill_more_with(s.damage, ctx, dot_stages)
+    };
+    if B::RECORDS {
+        dot_ctx.keyword_flags &= !ALL_DOT_KEYWORDS;
+        let from_strength = if base.game == Game::Poe1 && skill.spell_damage_applies_to_dot { iron_will_inc } else { 0.0 };
+        let increased = store.sum(ModType::Inc, s.damage, &dot_ctx, sink) + dot_inc + from_strength;
+        let more = dot_more(&dot_ctx, sink);
+        sink.outputs([("StepDotIncreased", increased), ("StepDotMore", more)]);
+    }
     let mut skill_dot_dps = 0.0;
     let mut decay_dps = 0.0;
     for (kind, dot) in dot_types.iter().enumerate().filter(|(_, d)| deals_dot && d.base > 0.0) {
@@ -5572,15 +5589,8 @@ fn calculate_hand<B: BreakdownSink>(
         }
         let mut inc = store.sum(ModType::Inc, s.damage, &dot_ctx, sink)
             + store.sum(ModType::Inc, dot.damage, &dot_ctx, sink)
-            + adr_dmg_inc
-            + minion_dmg_inc
-            + companion_dmg_inc
-            + brand_dmg_inc
-            + transfig_mind_inc
-            + if dot_ctx.flags.contains(ModFlags::SPELL) { transfig_soul_inc + evasion_to_spell_inc } else { 0.0 };
-        let mut more = store.more_with(s.damage, &dot_ctx, dot_pact_more, frenzy_more * dot_arcane_surge_more * dot_rage_more, sink)
-            * store.skill_more_with(s.damage, &dot_ctx, dot_stages)
-            * store.more(dot.damage, &dot_ctx, sink);
+            + dot_inc;
+        let mut more = dot_more(&dot_ctx, sink) * store.more(dot.damage, &dot_ctx, sink);
         if dot.elemental {
             inc += store.sum(ModType::Inc, s.elemental_damage, &dot_ctx, sink) + nebulis_ele_inc;
             more *= store.more(s.elemental_damage, &dot_ctx, sink);
@@ -6196,6 +6206,13 @@ fn calculate_hand<B: BreakdownSink>(
             (s.mana, ModType::Base, r.mana_base + r.mana_per_level * lvl, "Base"),
             (s.mana, ModType::Base, int_mana_bonus, "Intelligence"),
             (s.evasion, ModType::Base, r.base_evasion, "Base"),
+            (s.evasion, ModType::Inc, dex_evasion_inc, "Dexterity"),
+            (s.evasion, ModType::Inc, tailwind_eva_inc, "Tailwind"),
+            (s.evasion, ModType::Inc, evasion_by_resists, "Resistances"),
+            (s.armour, ModType::Inc, armour_by_resists, "Resistances"),
+            (s.energy_shield, ModType::Inc, int_es_inc, "Intelligence"),
+            (s.energy_shield, ModType::Inc, es_spell_block_inc + es_resist_inc, SHIELD_FROM_DEFENCES),
+            (s.crit_chance, ModType::Inc, power_crit_inc, "Base"),
             (s.phys_damage_reduction, ModType::Base, end_pdr, "Base"),
             (s.phys_damage_reduction, ModType::Base, adr_pdr, "Adrenaline"),
             (s.ele_damage_reduction, ModType::Base, end_edr, "Base"),
@@ -6506,6 +6523,24 @@ impl Poe1Ailments<'_> {
         ctx.keyword_flags |= kind.keywords;
         let mut crit = ctx.clone();
         crit.set_condition(self.crit_cond, true);
+        if B::RECORDS {
+            let own = self.scaling(&crit, kind.damage, sink);
+            let [damage_type, names] = if kind.keywords.contains(redux_mods::KeywordFlags::IGNITE) {
+                [3, 0]
+            } else if kind.keywords.contains(redux_mods::KeywordFlags::BLEED) {
+                [0, 1]
+            } else {
+                [4, 2]
+            };
+            let [name_inc, name_more] = [
+                ["StepIgniteIncreased", "StepIgniteMore"],
+                ["StepBleedIncreased", "StepBleedMore"],
+                ["StepPoisonIncreased", "StepPoisonMore"],
+            ][names];
+            let ele = if damage_type == 3 { own.ele } else { (0.0, 1.0) };
+            let (inc, more) = own.types[damage_type];
+            sink.outputs([(name_inc, own.gen.0 + ele.0 + inc), (name_more, own.gen.1 * ele.1 * more * kind.more)]);
+        }
         let source_range = |ctx: &redux_mods::EvalContext, sink: &mut B| -> (f64, f64) {
             let scaling = self.scaling(ctx, kind.damage, sink);
             let (mut low, mut high) = (0.0, 0.0);

@@ -479,6 +479,10 @@ impl ReduxEngine {
             .ok_or_else(|| Error::Backend("the calculation recorded no state".into()))
     }
 
+    pub(crate) fn condition_named(&self, name: &str) -> Option<redux_mods::CondId> {
+        self.parser.cond_id(name)
+    }
+
     #[cfg(test)]
     pub(crate) fn is_named_multiplier(&self, name: &str) -> bool {
         self.parser.named_multiplier(name).is_some()

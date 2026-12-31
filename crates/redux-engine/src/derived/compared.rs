@@ -52,6 +52,8 @@ pub(super) const SHOWN: &[&str] = &[
     "CannotRepeat",
     "RepeatCount",
     "RepeatFinalAreaOfEffect",
+    "LightRadius",
+    "LightRadiusAppliesToAreaOfEffect",
     "RepeatAreaOfEffect",
     "RepeatPerRepeatAreaOfEffect",
     "SealRepeatPenalty",
@@ -430,7 +432,12 @@ pub(super) fn area_growth(read: &Character, base: &CalcedBase) -> (f64, f64) {
     }
     let read = &Character { context, ..*read };
     let boosted = if base.game == Game::Poe2 { step("StepBoostedUptime") } else { 0.0 };
-    let increased = read.inc(&area) + (read.base("FistOfWarIncAoE") * step("StepBoostedUptime") + 1e-9).floor() + repeated_area(read, base)
+    let light_share = read.base("LightRadiusAppliesToAreaOfEffect") / 100.0;
+    let mut from_light = 0.0;
+    if light_share != 0.0 {
+        read.each_with_source(ModType::Inc, "LightRadius", |value, _| from_light += (value * light_share).floor());
+    }
+    let increased = read.inc(&area) + from_light + (read.base("FistOfWarIncAoE") * step("StepBoostedUptime") + 1e-9).floor() + repeated_area(read, base)
         + step("StepBoostedArea") + step("StepBoostedSkillArea") + step("StepTimeArea") + sealed_area(read, base) + read.inc(&["AncestralBoostAreaOfEffect"]) * boosted;
     (1.0 + increased / 100.0, read.more(&area) * (1.0 + step("StepExertedArea") / 100.0))
 }
