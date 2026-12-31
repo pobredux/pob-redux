@@ -865,7 +865,10 @@ impl Session {
         let name = params[key].as_str().filter(|name| !name.trim().is_empty()).ok_or_else(|| failed(format!("params.{key} is required")))?;
         let names = self.loadout_names();
         if let Some((_, index)) = names.iter().find(|(own, _)| own == name) {
-            return Ok(*index);
+            // PoB keeps one tree for a tag: the last in the list, unless the first tree has the whole name.
+            let shared = tags(name).into_iter().next().filter(|_| self.tree_title(0) != name);
+            let last = shared.and_then(|tag| (0..self.build.specs.len()).rev().find(|&index| tags(self.tree_title(index)).contains(&tag)));
+            return Ok(last.unwrap_or(*index));
         }
         let mut close = names.iter().filter(|(own, _)| bare(Some(own)) == name);
         match (close.next(), close.next()) {
