@@ -81,6 +81,14 @@ fn granted_by_line<'a>(game: Game, line: &str, skills: &'a SkillDatabase) -> Opt
     Some((level.parse().ok()?, skills.effects.values().filter(usable).max_by_key(|effect| &effect.id)?))
 }
 
+/// False for a line such as "if 5 Warlord Items are Equipped" while fewer are worn.
+fn wears_enough(build: &Build, line: &str) -> bool {
+    let line = line.to_ascii_lowercase();
+    let Some((count, influence)) = line.rsplit_once(" if ").and_then(|(_, rest)| rest.strip_suffix(" items are equipped")?.split_once(' ')) else { return true };
+    let Ok(count) = count.parse::<usize>() else { return true };
+    build.equipped_items().iter().filter(|(_, item)| crate::gear_state::has_influence(item, &[influence])).count() >= count
+}
+
 fn passives_from_gear(build: &Build, tree: &PassiveTree) -> FxHashSet<NodeId> {
     let worn = worn_items(build);
     let named = |line: &str| {
@@ -143,6 +151,7 @@ fn grants(build: &Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>, skil
         let mut reached = spec.clone();
         reached.allocated.extend(passives_from_gear(build, tree));
         let mut lines = reached.resolved_stat_lines(tree, build.active_weapon_set(), &build.class_name, &build.ascend_class_name);
+        lines.extend(crate::env::cluster_passives(build, tree, bases).into_iter().flat_map(|(id, node)| node.stats.iter().map(move |line| (id, line.clone()))));
         lines.sort_by_key(|(node, _)| *node);
         for (node, line) in lines {
             let Some((level, effect)) = granted_by_line(game, &line, skills) else { continue };
@@ -150,9 +159,13 @@ fn grants(build: &Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>, skil
             out.push(Grant { source: format!("Tree:{node}"), slot: None, skill_id: effect.id.clone(), name: effect.name.clone(), level, quality: 0, weapon_set: None, held: None });
         }
     }
-    for (slot, item) in worn_items(build) {
+    let is_slot = |slot: &str| SLOTS.contains(&slot) || slot.starts_with("Jewel ") || slot.contains(" Socket ") || slot.starts_with("Flask") || slot.starts_with("Charm") || slot.starts_with("Graft");
+    for (slot, item) in worn_items(build).into_iter().filter(|(slot, _)| is_slot(slot)) {
         let source = format!("Item:{}:{}", item.id, shown_name(item));
         for line in item.all_mod_lines() {
+            if game == Game::Poe1 && !wears_enough(build, &line.text) {
+                continue;
+            }
             let Some((level, effect)) = granted_by_line(game, &line.text, skills) else { continue };
             let effect = if game == Game::Poe2 { poe2_variant_on(item, effect, skills) } else { effect };
             let known = |own: &&mut Grant| own.source == source && own.slot.as_deref() == Some(&slot) && own.skill_id == effect.id;

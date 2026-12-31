@@ -4631,6 +4631,23 @@ fn apply_poe1_cluster_jewels(
     notable_count
 }
 
+/// The allocated notables and keystones that cluster jewels add, with the id each has on the tree.
+pub fn cluster_passives<'a>(build: &'a Build, tree: &'a PassiveTree, bases: Option<&ItemBaseIndex>) -> Vec<(u32, &'a redux_core::Node)> {
+    let Some(spec) = build.active_spec_ref().filter(|_| build.game == Game::Poe1) else { return Vec::new() };
+    let mut out = Vec::new();
+    for (socket, jewel) in build.active_jewels().into_iter().filter(|(_, jewel)| jewel.base_name.contains("Cluster Jewel")) {
+        let size = ClusterSize::of_base(&jewel.base_name);
+        let Some(prefix) = cluster_subgraph_prefix(build, tree, socket, size.index()) else { continue };
+        let cluster = ClusterLayout::read(jewel, size, tree, bases);
+        match cluster.keystone {
+            Some(node) => out.push((prefix, node)),
+            None => out.extend(cluster.notable_positions.iter().map(|position| prefix + position).zip(cluster.notables)),
+        }
+    }
+    out.retain(|(id, _)| spec.allocated.contains(id));
+    out
+}
+
 struct ClusterLayout<'a> {
     effect_inc: f64,
     small_grants: Vec<&'a str>,

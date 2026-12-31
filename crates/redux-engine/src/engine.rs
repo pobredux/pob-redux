@@ -446,7 +446,9 @@ impl ReduxEngine {
         let passives: std::collections::BTreeSet<_> = lines.into_iter().flatten().filter(|(_, line)| explodes(line)).map(|(node, _)| node).collect();
         let worn = build.active_item_set_ref().into_iter().flat_map(|set| set.slots.values()).filter_map(|id| build.items.get(id));
         let gear = worn.chain(build.socketed_jewels().into_iter().map(|(_, jewel)| jewel));
-        passives.len() + gear.filter(|item| item.all_mod_lines().any(|line| explodes(&line.text))).count()
+        let clusters = redux_calc::cluster_passives(build, tree, (!self.bases.is_empty()).then_some(&self.bases));
+        let in_clusters = clusters.iter().filter(|(_, node)| node.stats.iter().any(|line| explodes(line))).count();
+        passives.len() + in_clusters + gear.filter(|item| item.all_mod_lines().any(|line| explodes(&line.text))).count()
     }
 
     pub fn numbers_with(&self, changes: &[ItemChange], full_dps: bool) -> Result<Vec<Result<SavedNumbers>>> {

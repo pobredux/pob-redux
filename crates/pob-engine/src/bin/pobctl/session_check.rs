@@ -60,7 +60,7 @@ fn saved(what: &str, xml: &str) -> Result<BTreeMap<String, String>, Error> {
     all.iter_mut().filter(|(key, name)| key.ends_with(".nameSpec") && name.starts_with("Order: ")).for_each(|(_, name)| name.clear());
     // An item can hold its own skill below its level, and PoB works that out again each time.
     let from_items: Vec<String> = all.iter().filter(|(key, source)| key.ends_with(".source") && source.starts_with("Item:")).map(|(key, _)| key.replace(".source", "/Gem#1.level")).collect();
-    all.retain(|key, _| !from_items.contains(key));
+    all.retain(|key, value| !from_items.contains(key) && !(value.is_empty() && key.ends_with(".label")));
     let middle: Vec<String> = all.iter().filter(|(key, range)| key.contains("/ModRange[") && key.ends_with(".range") && *range == "0.5").map(|(key, _)| key.trim_end_matches(".range").to_string()).collect();
     all.retain(|key, _| !middle.iter().any(|own| key == own || key.starts_with(&format!("{own}."))));
     let empty: Vec<String> = all.keys().filter(|key| !key.contains('.') && unset(key, &all)).cloned().collect();
