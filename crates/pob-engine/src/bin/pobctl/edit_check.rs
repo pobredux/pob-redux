@@ -26,7 +26,7 @@ const RANDOM_LUA: &str = include_str!("random_edit.lua");
 /// What the app asks after each edit; the answers must not depend on what PoB put off.
 const READS: &[&str] = &["get_build", "get_sidebar", "get_stats", "get_tree_state", "get_skills", "list_specs"];
 /// Answers that need PoB's whole calculation.
-const LATER: &[&str] = &["get_skills", "calc_sections", "list_slots", "get_config", "config_visibility", "item_outputs", "save_build_xml"];
+const LATER: &[&str] = &["get_skills", "calc_sections", "list_slots", "get_config", "config_visibility", "save_build_xml", "item_outputs"];
 
 /// One PoB alone, one PoB behind the native engine, and a native engine that loads every build afresh.
 struct Trio {
@@ -257,8 +257,11 @@ impl Trio {
             let a = self.alone.call(method, Value::Null)?.result;
             // The native answers differ from PoB's by design; what counts here is PoB's own state behind them.
             self.native.finish_calculation(|m, p| self.ask(m, p));
-            whole = self.ask(method, &Value::Null)?;
-            let (mut a, mut b) = (settled(a), settled(whole.clone()));
+            let b = self.ask(method, &Value::Null)?;
+            if *method == "save_build_xml" {
+                whole = b.clone();
+            }
+            let (mut a, mut b) = (settled(a), settled(b));
             unlisted(&mut a, &mut b, !self.opened.get());
             differences(&format!("later {method}"), &a, &b, diffs);
         }
