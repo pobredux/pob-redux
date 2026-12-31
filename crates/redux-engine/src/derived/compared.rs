@@ -8,6 +8,7 @@ use redux_mods::{KeywordFlags, ModFlags, ModParser, ModTag, ModType, Modifier};
 use rustc_hash::{FxHashMap, FxHasher};
 use serde_json::{json, Map, Value};
 
+use super::extras::{totem_placement_time, totem_uses};
 use super::Character;
 use crate::bridge::breakdown::is_passive;
 use crate::{ActorOutputs, Outputs};
@@ -253,7 +254,7 @@ fn thrown(skill: &SkillInput) -> [bool; 2] {
         .map(|(flag, keyword)| skill.flags.contains(flag) || skill.keyword_flags.contains(keyword))
 }
 
-fn repeats(read: &Character, skill: &SkillInput) -> f64 {
+pub(super) fn repeats(read: &Character, skill: &SkillInput) -> f64 {
     if skill.never_repeats || skill.is_channeled || read.flag("CannotRepeat") { 0.0 } else { read.base("RepeatCount") }
 }
 
@@ -304,7 +305,8 @@ fn timing(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutpu
         put("HitSpeed", Some(out.hit_source.hit_speed));
         put("HitTime", Some(1.0 / out.hit_source.hit_speed));
     }
-    if skill.trigger_rate.is_some() && out.speed > 0.0 {
+    // PoB keeps the time of a triggered attack with each hand, where no rule looks.
+    if skill.trigger_rate.is_some() && !skill.is_attack && out.speed > 0.0 {
         put("TriggerTime", Some(1.0 / out.speed));
     }
     put("FiringRate", step("StepFiringRate"));
@@ -1308,6 +1310,7 @@ pub(crate) struct Shown {
     show_average: bool,
     /// Numbers with a row in the sidebar that no comparison shows.
     sidebar_only: Vec<(&'static str, f64)>,
+    has_costs: Vec<&'static str>,
 }
 
 impl Shown {
@@ -1327,7 +1330,10 @@ impl Shown {
             Some((compared_minion(&read, &minion.base, out), Inputs::new(&read, gems, &minion.base, out)))
         });
         let (minion, summoned) = summoned.unzip();
-        let mut sidebar_only = super::costs::costs(&read, base, out, uses_per_second(&read, base, out));
+        let mut sidebar_only = super::costs::costs(&read, base, out, uses_per_second(&read, base, out).or_else(|| totem_uses(&read, base, out)));
+        let has_costs = super::costs::with_a_cost(&read, base, &sidebar_only);
+        sidebar_only.extend(totem_placement_time(&read, base, out).map(|time| ("TotemPlacementTime", time)));
+        sidebar_only.extend(known.get("StepFusilladeRate").map(|rate| ("KineticFusilladeMaxEffectiveAPS", rate)));
         if let Some(context) = &known.character_context {
             let character = Character { names, store: base.mod_db.overlay(&[]), context: context.clone(), known, for_skill: false };
             sidebar_only.extend(increased_on_tree(&character, base.game));
@@ -1339,12 +1345,21 @@ impl Shown {
             inputs: Inputs::new(&read, gems, base, out),
             show_average: base.skill.show_average,
             sidebar_only,
+            has_costs,
         })
     }
 
     pub(crate) fn add_full_dps(&mut self, full: Option<&FullDps>) {
         self.player.put("FullDPS", full.map_or(0.0, |full| full.total));
         self.player.put("FullDotDPS", full.map_or(0.0, |full| full.dot));
+    }
+
+    pub(super) fn add_sidebar_number(&mut self, name: &'static str, value: f64) {
+        self.sidebar_only.push((name, value));
+    }
+
+    pub(crate) fn is_unusable(&self) -> bool {
+        self.player.unusable
     }
 
     pub(crate) fn add_spirit(&mut self, spirit: f64, reserved: f64) {
@@ -1357,6 +1372,21 @@ impl Shown {
     /// A number or a flag as PoB's sidebar rules read it.
     pub(crate) fn stat(&self, minion: bool, name: &str) -> Answered {
         let Some(own) = (if minion { self.minion.as_ref() } else { Some(&self.player) }) else { return Answered::Nothing };
+        if !minion {
+            if own.unusable && [OF_USABLE_SKILL, LEECH_STATS, OTHER_COSTS, USE_COST_STATS].iter().any(|stats| stats.contains(&name)) {
+                return Answered::Nothing;
+            }
+            if let Some(cost) = name.strip_suffix("HasCost") {
+                let is_cost = self.has_costs.iter().any(|own| own.strip_suffix("Cost") == Some(cost));
+                return if is_cost { Answered::Is(true) } else { Answered::Nothing };
+            }
+            if let Some((_, value)) = self.sidebar_only.iter().find(|(own, _)| *own == name && !name.starts_with("Spec:") && !name.starts_with("SpiritUnreserved")) {
+                return Answered::Number(*value);
+            }
+            if self.has_costs.contains(&name) {
+                return Answered::Number(0.0);
+            }
+        }
         match own.values.get(name) {
             _ if own.set.contains(&name) => Answered::Is(true),
             _ if own.none.contains(&name) => Answered::Nothing,

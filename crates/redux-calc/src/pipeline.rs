@@ -3446,6 +3446,9 @@ fn calculate_hand<B: BreakdownSink>(
             let cycle = (hover + delay * (projectiles - 1.0)) * skill_duration_mod;
             let max_rate = 1.0 / ((cycle / SERVER_TICK).ceil() * SERVER_TICK).max(SERVER_TICK);
             volley_rate = max_rate;
+            if B::RECORDS {
+                sink.outputs([("StepFusilladeRate", max_rate)]);
+            }
             (
                 projectiles * (max_rate / speed.max(0.05)).min(1.0),
                 1.0 + more_per_previous * (projectiles - 1.0) / 200.0,

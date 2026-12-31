@@ -95,7 +95,12 @@ pub(super) fn number_text(game: Game, format: &str, value: f64, signed: bool) ->
 
 /// The same without a comma between thousands, and with every decimal.
 pub(super) fn plain_number_text(format: &str, value: f64) -> String {
-    number_text(Game::Poe2, format, value, true).replace(',', "")
+    full_number_text(format, value, true).replace(',', "")
+}
+
+/// The same with every decimal, in both games.
+pub(super) fn full_number_text(format: &str, value: f64, signed: bool) -> String {
+    number_text(Game::Poe2, format, value, signed)
 }
 
 impl<'a> Panel<'a> {
@@ -112,7 +117,19 @@ impl<'a> Panel<'a> {
             if let Some(own) = own.get(group.main_active_skill.max(1) as usize - 1) {
                 let supports = own.supports.iter().filter_map(|id| skills.effects.get(id));
                 flags.extend(supports.flat_map(|own| own.add_flags.iter().cloned()));
-                flags.extend(skills.effects.get(&own.effect).into_iter().flat_map(|own| own.base_flags.iter().cloned()));
+                let effect = skills.effects.get(&own.effect);
+                flags.extend(effect.into_iter().flat_map(|own| own.base_flags.iter().cloned()));
+                if view.out.mirage_hit_dps + view.out.mirage_dot_dps > 0.0 {
+                    let helpers = [("SupportSacredWisps", "wisp"), ("SupportMirageArcher", "mirageArcher")];
+                    flags.extend(helpers.into_iter().filter(|(support, _)| own.supports.iter().any(|id| id == support)).map(|(_, flag)| flag.to_string()));
+                }
+                let limit = effect.filter(|_| shown.has_minion()).and_then(|own| match own.id.starts_with("RaiseSpectre") {
+                    true => Some("ActiveSpectreLimit"),
+                    false => own.minion_list.iter().find_map(|kind| skills.minions.get(kind)?.limit.as_deref()),
+                });
+                if let Some(limit) = limit {
+                    shown.add_minion_limit(&view, read.engine.parser(), limit);
+                }
             }
         }
         let skill = &view.base.skill;
@@ -122,6 +139,9 @@ impl<'a> Panel<'a> {
             } else {
                 flags.remove(name);
             }
+        }
+        if shown.is_unusable() {
+            flags.clear();
         }
         let mut own = from_the_tree(read, build, &view);
         own.extend(unreserved_spirit(read, build, &view));

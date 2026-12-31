@@ -8,7 +8,7 @@ use redux_items::bench::{answer_beside, worn_differences};
 use serde_json::{json, Map, Value};
 
 use super::skills::ShownGroup;
-use super::sidebar::{number_text, Panel};
+use super::sidebar::{full_number_text, Panel};
 use super::tree_words::NodeType;
 use super::{without_colours, wrong, ItemState, Read, Session};
 use crate::ReduxEngine;
@@ -116,7 +116,7 @@ fn stat_rows(mine: &Side, theirs: &Side, different: bool) -> Result<Vec<Value>> 
         }
         let scale = if row.is_percent || row.is_multiplier { 100.0 } else { 1.0 };
         let from = if row.is_multiplier { 100.0 } else { 0.0 };
-        let text = |value: f64| number_text(own.game(), &row.format, value * scale - from, false);
+        let text = |value: f64| full_number_text(&row.format, value * scale - from, false);
         let delta = a.zip(b).map(|(a, b)| b - a);
         let stat = row.stat.as_deref().unwrap_or_default();
         rows.push(json!({
@@ -127,7 +127,7 @@ fn stat_rows(mine: &Side, theirs: &Side, different: bool) -> Result<Vec<Value>> 
             "mineText": a.map(text),
             "theirsText": b.map(text),
             "delta": delta,
-            "deltaText": delta.map(|own_delta| number_text(own.game(), &row.format, own_delta * scale, own_delta > 0.0)),
+            "deltaText": delta.map(|own_delta| full_number_text(&row.format, own_delta * scale, own_delta > 0.0)),
             "percent": delta.zip(a).filter(|(_, a)| *a != 0.0).map(|(delta, a)| delta / a.abs() * 100.0),
             "better": delta.filter(|delta| *delta != 0.0).map(|delta| (delta < 0.0) == row.lower_is_better),
             "same": same,
