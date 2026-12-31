@@ -123,7 +123,14 @@ fn check<'a>(
         std::fs::write(&build_file, xml["xml"].as_str().unwrap_or_default())?;
     }
     let mut whole = true;
-    for &method in methods {
+    let mut is_settled = false;
+    // Reading the options fills PoB's skill lists for the other weapon set, but leaves that set's gem levels in its tooltips.
+    let (fresh, settled): (Vec<&str>, Vec<&str>) = methods.iter().partition(|method| matches!(**method, "gem_tooltip" | "skill_info"));
+    for method in fresh.into_iter().chain(settled) {
+        if !is_settled && !matches!(method, "gem_tooltip" | "skill_info") {
+            engine.call("list_config_options", Value::Null)?;
+            is_settled = true;
+        }
         let mut build_alike = true;
         for params in cases(method, &build, native, &build_file) {
             let session = session_of(&engine.call("get_build", Value::Null)?.result);
@@ -223,6 +230,10 @@ fn cases(method: &str, build: &Build, native: &ReduxEngine, file: &Path) -> Vec<
         "node_tattoos" => {
             let nodes = some_nodes(build, native).into_iter();
             nodes.map(|id| json!({ "node": id, "legacy": id % 2 == 0 })).chain([json!({}), json!({ "node": 1 })]).collect()
+        }
+        "list_valid_supports" => {
+            let groups = build.active_skill_set_ref().map_or(0, |set| set.groups.len());
+            (0..=groups + 1).map(|index| json!({ "groupIndex": index })).chain([json!({ "groupIndex": 1, "imbued": true })]).collect()
         }
         "gem_search" => {
             let groups = build.active_skill_set_ref().map_or(0, |set| set.groups.len()).min(8);

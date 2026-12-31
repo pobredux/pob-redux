@@ -9,7 +9,7 @@ use super::gems::ListedGem;
 use super::skills::{DEXTERITY, INTELLIGENCE, STRENGTH};
 use super::{Answer, Read};
 
-pub(super) const METHODS: &[(&str, Answer)] = &[("gem_names", gem_names), ("gem_search", gem_search), ("list_gems", list_gems)];
+pub(super) const METHODS: &[(&str, Answer)] = &[("gem_names", gem_names), ("gem_search", gem_search), ("list_gems", list_gems), ("list_valid_supports", list_valid_supports)];
 
 const POE1_TOGGLED: [&str; 6] = ["Righteous Fire", "Righteous Fire of Arcane Devotion", "Blood Rage", "Arctic Armour", "Tempest Shield", "Petrified Blood"];
 
@@ -318,6 +318,58 @@ fn list_gems(read: &Read) -> Result<Value> {
     let mut answer = json!({ "truncated": found.len() > rows.len(), "gems": rows, "total": found.len(), "levelCap": cap, "hiddenByLevel": hidden });
     if read.is_poe2() {
         answer["supportAttributeCost"] = 5.into();
+    }
+    Ok(answer)
+}
+
+/// Without what the build already asks of its attributes, which needs the requirements of its items.
+fn list_valid_supports(read: &Read) -> Result<Value> {
+    let on = |name: &str| read.params.get(name).and_then(Value::as_bool) == Some(true);
+    let build = read.settled();
+    let unknown = || super::wrong(format!("unknown socket group index {}", read.params.get("groupIndex").map_or("nil".into(), Value::to_string)));
+    let place = read.param_number("groupIndex").and_then(|own| (own as usize).checked_sub(1)).ok_or_else(unknown)?;
+    let group = build.active_skill_set_ref().and_then(|set| set.groups.get(place)).ok_or_else(unknown)?;
+    let Some(skill) = read.picker(&build)?.skill else { return Ok(json!({ "supports": [] })) };
+    let imbued = on("imbued");
+    if imbued && read.is_poe2() {
+        return Err(super::wrong("imbued supports are a PoE1 mechanic"));
+    }
+    if on("sortByDps") {
+        return Err(super::wrong("the native engine does not rank supports by damage here"));
+    }
+    let skills = read.engine.skills();
+    let mercenary_supports = skills.effects.get(&skill.effect).map_or(&[][..], |own| &own.mercenary_supports);
+    let shows_legacy = read.unread_attr("Skills", "showLegacyGems") == Some("true");
+    let is_gem = read.is_poe2() || group.source.is_none() || skill.gem > 0;
+    let mut held = Vec::new();
+    for (at, gem) in group.gems.iter().filter(|gem| !gem.imbued).enumerate() {
+        held.extend(read.socketed(group, at, gem)?.listed.map(|own| own.id.as_str()));
+    }
+    let mut rows = Vec::new();
+    for gem in read.gem_book()?.gems.values().filter(|gem| gem.is_support && gem.is_mercenary == group.mercenary && (shows_legacy || !gem.is_legacy)) {
+        let Some(own) = gem.effect(read) else { continue };
+        let needed = gem.needed_level(read);
+        if group.mercenary && !mercenary_supports.contains(&own.id) || imbued && !read.can_imbue(gem)? || needed.is_some_and(|needed| needed > build.level) {
+            continue;
+        }
+        if (is_gem || !own.support_gems_only) && skill.accepts(read.game(), skills, own, imbued) {
+            rows.push(json!({
+                "gemId": gem.id,
+                "name": gem.row.name,
+                "tier": gem.row.tier.filter(|tier| *tier > 0),
+                "req_level": needed,
+                "attr": gem.attribute(),
+                "socketed": held.contains(&gem.id.as_str()),
+            }));
+        }
+    }
+    rows.sort_by(|a, b| a["name"].as_str().cmp(&b["name"].as_str()));
+    if let Some(limit) = read.param_number("limit").filter(|limit| *limit > 0.0) {
+        rows.truncate(limit as usize);
+    }
+    let mut answer = json!({ "supports": rows, "characterLevel": build.level, "dpsField": null, "baseDps": null });
+    if read.is_poe2() {
+        answer["attributeCostPerSupport"] = 5.into();
     }
     Ok(answer)
 }
