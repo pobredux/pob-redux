@@ -134,7 +134,7 @@ impl<'a> GemRanker<'a> {
     fn matches(&self, info: Option<&GemInfo>, eff: &GrantedEffectDef, keyword: &str) -> bool {
         match info {
             Some(info) => info.is_type(keyword),
-            None => self.build.game == Game::Poe2 && effect_is_type(eff, keyword),
+            None => self.build.game == Game::Poe2 && self.group.source.is_some() && effect_is_type(eff, keyword),
         }
     }
 

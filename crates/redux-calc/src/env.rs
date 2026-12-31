@@ -2432,7 +2432,7 @@ impl CalcedBase {
                 &mut link,
             );
             let mut resolved = resolve(build);
-            if resolved.is_none() && build.game == Game::Poe1 {
+            if resolved.is_none() {
                 resolved = resolve(&attacking_by_default(build));
             }
             if let Some(resolved) = resolved {
@@ -4394,14 +4394,15 @@ fn apply_party_effects(build: &Build, parser: &ModParser, ctx: &EvalContext, mod
 
 fn attacking_by_default(build: &Build) -> Build {
     let gem = redux_core::Gem {
-        skill_id: "Melee".to_string(),
+        skill_id: if build.game == Game::Poe1 { "Melee" } else { "MeleeUnarmedPlayer" }.to_string(),
         level: 1,
         count: 1,
         enabled: true,
         enable_global: [true, true],
         ..Default::default()
     };
-    let group = redux_core::SocketGroup { enabled: true, main_active_skill: 1, gems: vec![gem], ..Default::default() };
+    let own_group = build.main_group_ref().cloned().unwrap_or_default();
+    let group = redux_core::SocketGroup { enabled: true, main_active_skill: 1, gems: vec![gem], source: None, slot: None, ..own_group };
     let mut own = build.clone();
     let active = own.active_skill_set_ref().map_or(0, |set| set.id);
     if let Some(set) = own.skill_sets.iter_mut().find(|set| set.id == active) {

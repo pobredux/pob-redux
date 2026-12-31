@@ -178,11 +178,11 @@ fn check<'a>(
                 (Err(theirs), Some(Ok(_))) => found.push(("error".into(), format!("{theirs} / the native engine answers"))),
                 (_, None) => found.push(("error".into(), "not answered".into())),
             }
-            if let (Some(dir), Some(both), false) = (keep, both, found.is_empty()) {
+            let reasons = if found.is_empty() { None } else { explain(engine, native, &session, method, &params, &found)? };
+            if let (Some(dir), Some(both), false) = (keep, both, found.is_empty() || reasons.is_some()) {
                 let case = params.to_string().replace(|c: char| !c.is_ascii_alphanumeric(), "");
                 let _ = std::fs::write(dir.join(format!("{method}-{id}-{case}.json")), both.to_string());
             }
-            let reasons = if found.is_empty() { None } else { explain(engine, native, &session, method, &params, &found)? };
             build_explained &= found.is_empty() || reasons.is_some();
             let mut tallies = tallies.lock().unwrap();
             let own = tallies.entry(method).or_default();

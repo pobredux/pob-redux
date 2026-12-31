@@ -18,10 +18,14 @@ local function show(effect)
 		gem.displayEffect = effect
 	end
 end
+local active = {}
 for _, skill in ipairs(env.player.activeSkillList) do
 	show(skill.activeEffect)
+	if skill.activeEffect.srcInstance then active[skill.activeEffect.srcInstance] = true end
+end
+for _, skill in ipairs(env.player.activeSkillList) do
 	for _, effect in ipairs(skill.effectList or {}) do
-		if effect.grantedEffect.support then show(effect) end
+		if effect.grantedEffect.support and not active[effect.srcInstance] then show(effect) end
 	end
 end
 return true
