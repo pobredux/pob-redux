@@ -247,7 +247,7 @@ impl Numbers<'_> {
             let end = usize::from(name.ends_with("Max"));
             let kinds = ["Physical", "Lightning", "Cold", "Fire", "Chaos"];
             if let Some(kind) = kinds.iter().position(|kind| name.strip_prefix(kind).is_some_and(|rest| rest.len() == 3)) {
-                let of_energy_blade = Some(["StepBladeMin", "StepBladeMax"][end]).filter(|_| kind == 1).and_then(|name| self.actor.get(name));
+                let of_energy_blade = (kind == 1).then_some(["StepBladeMin", "StepBladeMax"][end]).and_then(|name| self.actor.get(name));
                 total += of_energy_blade.unwrap_or(base.skill.blade_added[kind][end]);
                 if kind == 0 {
                     total += self.actor.get(["StepWeaponPhysicalMin", "StepWeaponPhysicalMax"][end]).unwrap_or(0.0);

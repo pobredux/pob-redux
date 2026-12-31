@@ -113,7 +113,7 @@ impl ActorOutputs {
         let holds = |name: &str| names.cond_id(name).zip(self.context.as_ref()).is_some_and(|(id, context)| context.condition(id));
         let off = match &recorded.off_hand {
             Some(off) => off.leech_steps.as_deref(),
-            None => Some(main).filter(|_| self.has_hands && holds("HollowPalm")),
+            None => (self.has_hands && holds("HollowPalm")).then_some(main),
         };
         let hands = Hands { main, off, both_hit: base.skill.hits_with_both_weapons };
         let Some(leech) = leech(base, self, names, hands) else { return };
