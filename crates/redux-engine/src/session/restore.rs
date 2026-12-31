@@ -17,6 +17,7 @@ pub(super) const METHODS: &[(&str, Method)] = &[
     ("rollback", rollback),
     ("list_checkpoints", |s, _| Ok(json!({ "checkpoints": s.checkpoints.iter().map(|own| own.shown("label")).collect::<Vec<_>>() }))),
     ("copy_config", copy_config),
+    ("open_for_tool", open_for_tool),
 ];
 
 #[derive(Clone, Debug)]
@@ -28,6 +29,7 @@ pub(super) struct Checkpoint {
     unsaved: bool,
     saves: u64,
     generation: u64,
+    root: u64,
     numbers: [f64; 3],
 }
 
@@ -54,6 +56,7 @@ fn checkpoint(session: &mut Session, params: &Value) -> Result<Value> {
         unsaved: session.unsaved,
         saves: session.saves,
         generation: session.generation,
+        root: session.root,
         numbers: [number("Life"), number("CombinedDPS").or_else(|| number("TotalDPS")), number("TotalEHP")].map(Option::unwrap_or_default),
     };
     match session.checkpoints.iter_mut().find(|known| known.label == label) {
@@ -75,15 +78,28 @@ fn rollback(session: &mut Session, params: &Value) -> Result<Value> {
             session.checkpoints.iter().find(|own| own.label == label).ok_or_else(|| failed(format!("no checkpoint {label}; existing: {}", known())))?
         }
     };
-    if own.generation != session.generation {
+    if own.root != session.root {
         return Err(failed(format!("checkpoint {} is from another build, and restoring it would replace the open build", own.label)));
     }
     let own = own.clone();
     let saved_since = own.file.is_some() && session.file == own.file && session.saves != own.saves;
     session.open(&own.xml, &own.name, own.file.clone())?;
     session.unsaved = own.unsaved || saved_since;
-    session.generation = own.generation;
+    (session.generation, session.root) = (own.generation, own.root);
     Ok(own.shown("restored"))
+}
+
+/// Opens a build that the user did not pick, so a rollback still reaches the one it replaces.
+fn open_for_tool(session: &mut Session, params: &Value) -> Result<Value> {
+    let method = params["method"].as_str().ok_or_else(|| failed("params.method is required"))?;
+    let root = session.root;
+    let answer = session.call(method, &params["params"]);
+    session.root = root;
+    let mut answer = answer?;
+    if let Some(answer) = answer.as_object_mut() {
+        answer.insert("checkpointScope".into(), root.into());
+    }
+    Ok(answer)
 }
 
 /// The build of a share code or a file's text, for this game.

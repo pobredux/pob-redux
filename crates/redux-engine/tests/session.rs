@@ -125,6 +125,9 @@ fn a_kept_build_comes_back_with_its_state() {
     session.call("unequip_item", &json!({ "slot": "Helmet" })).unwrap();
     assert_eq!(session.call("rollback", &Value::Null).unwrap()["restored"], "before");
     assert_eq!((session.build().active_item_set_ref().unwrap().slots["Helmet"], session.is_unsaved()), (1, false));
+    session.call("open_for_tool", &json!({ "method": "new_build", "params": {} })).unwrap();
+    session.call("rollback", &json!({ "label": "before" })).unwrap();
+    assert_eq!(session.build().level, 40);
     session.call("load_build_xml", &json!({ "xml": start })).unwrap();
     assert!(session.call("rollback", &json!({ "label": "before" })).is_err());
 }

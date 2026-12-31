@@ -191,6 +191,7 @@ impl Session {
         self.unsaved = false;
         self.revision += 1;
         self.generation += 1;
+        self.root = self.generation;
         Ok(())
     }
 

@@ -42,6 +42,8 @@ pub struct Session {
     file: Option<PathBuf>,
     revision: u64,
     generation: u64,
+    /// The build the user picked, which the ones opened by a tool belong to.
+    root: u64,
     findings_rev: u64,
     unsaved: bool,
     saves: u64,
@@ -88,6 +90,7 @@ impl Session {
             file: None,
             revision: 0,
             generation: 0,
+            root: 0,
             findings_rev: 0,
             unsaved: false,
             saves: 0,
@@ -144,7 +147,7 @@ impl Session {
             file: self.file.as_ref().map(|path| path.to_string_lossy().into_owned()),
             rev: self.revision,
             generation: self.generation,
-            checkpoint_scope: self.generation.into(),
+            checkpoint_scope: self.root.into(),
             unsaved: self.unsaved,
             findings_rev: self.findings_rev,
         }
