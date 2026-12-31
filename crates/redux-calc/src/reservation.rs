@@ -170,7 +170,7 @@ pub fn skill_reservations(
                 .filter_map(|level| level.reservation_multiplier)
                 .map(|more| 1.0 + more / 100.0)
                 .product();
-            let multiplier = (multiplier * 10_000.0 + 0.0001).floor() / 10_000.0;
+            let multiplier = (multiplier * 10_000.0).floor() / 10_000.0;
 
             let summoned = gem.skill_minion.as_deref().and_then(|id| skills.minions.get(id));
             let (companion, spectre) = (eff.name.starts_with("Companion:"), eff.name.starts_with("Spectre:"));
