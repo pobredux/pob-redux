@@ -422,7 +422,7 @@ impl Build {
             .get("Belt")
             .and_then(|id| self.items.get(id))
             .and_then(|belt| {
-                for line in belt.all_mod_lines() {
+                for line in belt.all_mod_lines().filter(|line| contains_ignoring_case(&line.text, "leftmost")) {
                     let l = line.text.to_ascii_lowercase();
                     if l.contains("leftmost") && l.contains("magic utility flasks constantly apply") {
                         for tok in l.split_whitespace() {
@@ -466,33 +466,8 @@ impl Build {
         }
 
         for (slot, &item_id) in &set.slots {
-            if item_id == 0 {
+            if !self.is_worn(set, ws, slot, item_id, mageblood_slots) {
                 continue;
-            }
-            if !slot_active_for_weapon_set(slot, ws) || self.lacks_socket(set, slot) {
-                continue;
-            }
-            if slot.starts_with("Flask") || slot.starts_with("Charm") {
-                let mb_active = match slot.as_str() {
-                    "Flask 1" => mageblood_slots[0],
-                    "Flask 2" => mageblood_slots[1],
-                    "Flask 3" => mageblood_slots[2],
-                    "Flask 4" => mageblood_slots[3],
-                    "Flask 5" => mageblood_slots[4],
-                    _ => false,
-                };
-                let constant = || {
-                    self.items.get(&item_id).is_some_and(|item| {
-                        item.all_mod_lines().any(|l| l.text.to_ascii_lowercase().contains("applies its effect constantly"))
-                    })
-                };
-                if !mb_active && set.active_slots.get(slot) != Some(&true) && !constant() {
-                    continue;
-                }
-            } else if let Some(&active) = set.active_slots.get(slot) {
-                if !active {
-                    continue;
-                }
             }
             if let Some(item) = self.items.get(&item_id) {
                 out.push((slot.as_str(), self.reflected_ring(set, slot, item)));
@@ -500,6 +475,40 @@ impl Build {
         }
         out.extend(self.active_jewels().into_iter().map(|(_, item)| ("Jewel", item)));
         out
+    }
+
+    fn is_worn(&self, set: &ItemSet, weapon_set: u32, slot: &str, item_id: u32, mageblood: [bool; 5]) -> bool {
+        if item_id == 0 || !slot_active_for_weapon_set(slot, weapon_set) || self.lacks_socket(set, slot) {
+            return false;
+        }
+        if !slot.starts_with("Flask") && !slot.starts_with("Charm") {
+            return set.active_slots.get(slot) != Some(&false);
+        }
+        let held = match slot {
+            "Flask 1" => mageblood[0],
+            "Flask 2" => mageblood[1],
+            "Flask 3" => mageblood[2],
+            "Flask 4" => mageblood[3],
+            "Flask 5" => mageblood[4],
+            _ => false,
+        };
+        let constant = |item: &Item| item.all_mod_lines().any(|l| contains_ignoring_case(&l.text, "applies its effect constantly"));
+        held || set.active_slots.get(slot) == Some(&true) || self.items.get(&item_id).is_some_and(constant)
+    }
+
+    /// The item `equipped_items` has for a slot, whatever the case of its name.
+    pub fn equipped_in(&self, slot: &str) -> Option<&Item> {
+        let kind = slot.get(..5).unwrap_or_default();
+        if ["Flask", "Charm", "Jewel"].iter().any(|own| own.eq_ignore_ascii_case(kind)) {
+            return self.equipped_items().into_iter().find(|(own, _)| own.eq_ignore_ascii_case(slot)).map(|(_, item)| item);
+        }
+        let set = self.active_item_set_ref()?;
+        let weapon_set = self.active_weapon_set();
+        let mut named = set.slots.iter().filter(|(own, _)| own.eq_ignore_ascii_case(slot));
+        named.find_map(|(own, &id)| {
+            let item = self.items.get(&id).filter(|_| self.is_worn(set, weapon_set, own, id, [false; 5]))?;
+            Some(self.reflected_ring(set, own, item))
+        })
     }
 
     fn lacks_socket(&self, set: &ItemSet, slot: &str) -> bool {
@@ -636,6 +645,14 @@ fn strip_loadout_tags(title: &str) -> String {
         }
     }
     out.trim().to_string()
+}
+
+/// `lower` has to be ASCII in lower case.
+pub fn contains_ignoring_case(text: &str, lower: &str) -> bool {
+    let (text, lower) = (text.as_bytes(), lower.as_bytes());
+    let Some((first, last_start)) = lower.first().zip(text.len().checked_sub(lower.len())) else { return lower.is_empty() };
+    let starts = text[..=last_start].iter().enumerate().filter(|(_, byte)| byte.eq_ignore_ascii_case(first));
+    starts.map(|(at, _)| &text[at..at + lower.len()]).any(|part| part.eq_ignore_ascii_case(lower))
 }
 
 fn slot_active_for_weapon_set(slot: &str, weapon_set: u32) -> bool {
@@ -1807,6 +1824,27 @@ mod tests {
         assert!(!slot_active_for_weapon_set("Weapon 1 Swap Jewel Socket 1", 1));
         assert!(!slot_active_for_weapon_set("Weapon 1 Set 3 Jewel Socket 1", 1));
         assert!(slot_active_for_weapon_set("Weapon 1 Jewel Socket 1", 1));
+    }
+
+    #[test]
+    fn finds_the_same_item_by_slot_as_in_the_whole_list() {
+        let mut build = Build::empty(Game::Poe1);
+        let item = |id: u32, raw: &str| (id, crate::parse_item_text(id, raw, FxHashMap::default()));
+        build.items = FxHashMap::from_iter([
+            item(1, "Rarity: RARE\nGale Band\nGold Ring"),
+            item(2, "Rarity: MAGIC\nQuicksilver Flask\nImplicits: 0\nApplies its Effect Constantly"),
+            item(3, "Rarity: MAGIC\nJade Flask"),
+        ]);
+        let worn = [("Ring 1", 1), ("Flask 1", 2), ("Flask 2", 3), ("Weapon 1 Swap", 1)];
+        let slots = worn.map(|(slot, id)| (slot.to_string(), id)).into_iter().collect();
+        build.item_sets = vec![ItemSet { id: 1, slots, ..Default::default() }];
+        build.active_item_set = 1;
+        let all = build.equipped_items();
+        assert_eq!(all.len(), 2);
+        for slot in ["Ring 1", "ring 1", "Ring 2", "Flask 1", "flask 1", "Flask 2", "Weapon 1 Swap", "Jewel"] {
+            let listed = all.iter().find(|(own, _)| own.eq_ignore_ascii_case(slot)).map(|(_, item)| item.id);
+            assert_eq!(build.equipped_in(slot).map(|item| item.id), listed, "{slot}");
+        }
     }
 
     #[test]

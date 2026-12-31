@@ -102,6 +102,8 @@ pub struct ModParser {
     exact: FxHashMap<String, SmallVec<[Modifier; 3]>>,
     leading: FxHashMap<String, SmallVec<[ModTemplate; 3]>>,
     templates: FxHashMap<String, SmallVec<[ModTemplate; 3]>>,
+    finished: u64,
+    conds_by_name: Vec<(String, CondId)>,
 }
 
 const EXTRA_STATS: &[&str] = &[
@@ -192,6 +194,8 @@ impl ModParser {
             exact: FxHashMap::default(),
             leading: FxHashMap::default(),
             templates: FxHashMap::default(),
+            finished: 0,
+            conds_by_name: Vec::new(),
         };
         p.register_builtin_rules();
         p
@@ -203,8 +207,18 @@ impl ModParser {
             .or_else(|| self.named_conds.get(var).copied())
     }
 
+    /// Call when nothing more is registered: answers are remembered from here on.
+    pub fn finish(&mut self) {
+        self.conds_by_name = self.named_conds.iter().map(|(name, id)| (name.clone(), *id)).collect();
+        self.conds_by_name.sort_unstable();
+        self.finished = crate::memo::next_parser();
+    }
+
     pub fn conditions_starting_with<'a>(&'a self, prefix: &'a str) -> impl Iterator<Item = (&'a str, CondId)> {
-        self.named_conds.iter().filter_map(move |(name, id)| Some((name.strip_prefix(prefix)?, *id)))
+        let from = self.conds_by_name.partition_point(|(name, _)| name.as_str() < prefix);
+        let sorted = self.conds_by_name[from..].iter().map_while(move |(name, id)| Some((name.strip_prefix(prefix)?, *id)));
+        let unsorted = self.named_conds.iter().filter(|_| self.finished == 0);
+        sorted.chain(unsorted.filter_map(move |(name, id)| Some((name.strip_prefix(prefix)?, *id))))
     }
 
     pub fn ensure_cond(&mut self, var: &str) -> CondId {
@@ -382,6 +396,13 @@ impl ModParser {
     }
 
     pub fn resolve_pob_stat(&self, name: &str, slot: Option<&str>) -> SmallVec<[StatId; 3]> {
+        match slot {
+            None if self.finished != 0 => crate::memo::stats(self.finished, name, || self.find_pob_stat(name, None)),
+            _ => self.find_pob_stat(name, slot),
+        }
+    }
+
+    fn find_pob_stat(&self, name: &str, slot: Option<&str>) -> SmallVec<[StatId; 3]> {
         let mut found = self.resolve_shared_stat(name, slot);
         if name.contains("DamageFromHitsTakenAs") {
             let own: SmallVec<[StatId; 3]> = found.iter().filter_map(|&stat| self.from_hits_only(stat)).collect();
@@ -1577,6 +1598,13 @@ impl ModParser {
     }
 
     pub fn parse_line(&self, raw: &str, source_id: u32) -> ParseResult {
+        match self.finished {
+            0 => self.read_line(raw, source_id),
+            finished => crate::memo::line(finished, raw, source_id, || self.read_line(raw, source_id)),
+        }
+    }
+
+    fn read_line(&self, raw: &str, source_id: u32) -> ParseResult {
         if raw.contains('\n') || raw.contains('\r') {
             let joined = raw.split_whitespace().collect::<Vec<_>>().join(" ");
             let whole = self.parse_single_line(&joined, source_id);

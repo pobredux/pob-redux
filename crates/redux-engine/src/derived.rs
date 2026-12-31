@@ -326,7 +326,7 @@ pub(crate) fn leech(base: &CalcedBase, known: &ActorOutputs, names: &ModParser, 
         for_skill: false,
     };
     let pools = Pools {
-        size: [known.get("Life")?, known.get("Mana")?, known.get("EnergyShield")?],
+        size: [known.get("Life")?, known.get("Mana").unwrap_or(0.0), known.get("EnergyShield")?],
         recovery: ["LifeRecoveryRate", "ManaRecoveryRate", "EnergyShieldRecoveryRate"].map(|name| character.scale(&[name])),
     };
     Some(match base.game {

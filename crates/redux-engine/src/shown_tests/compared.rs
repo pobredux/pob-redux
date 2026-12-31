@@ -1,7 +1,7 @@
 use redux_core::Game;
 use serde_json::Value;
 
-use super::{engine, Sample, POE1};
+use super::{engine, gem, mace_attack, Sample, POE1};
 use crate::derived::shown_stats;
 
 fn changes(from: &Sample, to: &Sample) -> Option<Value> {
@@ -80,4 +80,89 @@ fn a_skill_that_cannot_be_used_has_no_damage_left() {
     let Some(moved) = changes(&armed, &unarmed) else { return };
     assert!(has(&moved, "gone", "AverageDamage"), "{moved}");
     assert!(!has(&changes(&armed, &armed).unwrap(), "gone", "AverageDamage"));
+}
+
+fn number(sample: &Sample, stat: &str) -> Option<f64> {
+    let shown = sample.read(|engine| engine.shown_now(false).unwrap().all())?;
+    Some(shown["player"][stat].as_f64().unwrap_or(f64::NAN))
+}
+
+fn near(shown: f64, expected: f64) {
+    assert!((shown - expected).abs() < 1e-6, "{shown} instead of {expected}");
+}
+
+#[test]
+fn area_widens_the_radius_in_whole_units() {
+    let gems = gem("IceNova", "IceNova", 0);
+    let radius = |lines: &[&str]| number(&Sample { game: POE1, lines, gems: &gems, ..Default::default() }, "AreaOfEffectRadiusMetres");
+    let (Some(plain), Some(wider)) = (radius(&[]), radius(&["21% increased Area of Effect"])) else { return };
+    assert!(plain > 0.0);
+    near(wider, (plain * 10.0 * 1.1 + 1e-9).floor() / 10.0);
+}
+
+#[test]
+fn a_channelled_skill_has_a_radius_too() {
+    let gems = gem("Blight", "Blight", 0);
+    let radius = |lines: &[&str]| number(&Sample { game: POE1, lines, gems: &gems, ..Default::default() }, "AreaOfEffectRadiusMetres");
+    let (Some(plain), Some(wider)) = (radius(&[]), radius(&["44% increased Area of Effect"])) else { return };
+    near(wider, (plain * 10.0 * 1.2 + 1e-9).floor() / 10.0);
+}
+
+#[test]
+fn only_a_spell_repeats_within_its_burst() {
+    let hits = |skill: &str, support: &str, item: &str| {
+        let gems = [gem(skill, skill, 0), gem(support, support, 0).replace(&format!("SkillGem{support}"), item)].concat();
+        number(&Sample { game: POE1, gems: &gems, ..Default::default() }, "AverageBurstHits")
+    };
+    let spell = hits("Fireball", "SupportSpellEcho", "SupportGemMulticast");
+    let attack = hits("Cleave", "SupportMultistrike", "SupportGemMultistrike");
+    let (Some(spell), Some(attack)) = (spell, attack) else { return };
+    near(spell, 2.0);
+    near(attack, 1.0);
+}
+
+#[test]
+fn a_faster_throw_shortens_the_throwing_time_and_costs_more_each_second() {
+    let gems = gem("LightningTrap", "LightningTrap", 0);
+    let trap = |lines: &[&str]| Sample { game: POE1, lines, gems: &gems, ..Default::default() }.read(|engine| engine.shown_now(false).unwrap().all());
+    let (Some(plain), Some(faster)) = (trap(&[]), trap(&["20% increased Trap Throwing Speed"])) else { return };
+    let read = |shown: &Value, stat: &str| shown["player"][stat].as_f64().unwrap_or(f64::NAN);
+    near(read(&faster, "TrapThrowingTime"), read(&plain, "TrapThrowingTime") / 1.2);
+    near(read(&plain, "TrapThrowCount"), 1.0);
+    near(read(&faster, "ManaPerSecondCost"), read(&faster, "ManaCost") / read(&faster, "TrapThrowingTime"));
+}
+
+#[test]
+fn a_repeated_spell_pays_once_for_all_its_casts() {
+    let fireball = gem("Fireball", "Fireball", 0);
+    let echoed = [fireball.clone(), gem("SupportSpellEcho", "SupportSpellEcho", 0).replace("SkillGemSupportSpellEcho", "SupportGemMulticast")].concat();
+    let paid = |gems: &str| {
+        let sample = Sample { game: POE1, gems, ..Default::default() };
+        let read = |stat| number(&sample, stat);
+        Some(read("ManaPerSecondCost")? / read("ManaCost")? / read("Speed")?)
+    };
+    let (Some(once), Some(twice)) = (paid(&fireball), paid(&echoed)) else { return };
+    near(once, 1.0);
+    near(twice, 0.5);
+}
+
+#[test]
+fn one_poison_deals_its_damage_over_its_duration() {
+    let gems = gem("HeavyStrike", "HeavyStrike", 0);
+    let poison = |lines: &[&str]| {
+        let sample = mace_attack(POE1, lines, &gems);
+        Some(number(&sample, "PoisonDamage")? / number(&sample, "PoisonDPS")?)
+    };
+    let (Some(plain), Some(longer)) = (poison(&["100% chance to Poison on Hit"]), poison(&["100% chance to Poison on Hit", "50% increased Poison Duration"])) else { return };
+    near(plain, 2.0);
+    near(longer, 3.0);
+}
+
+#[test]
+fn the_area_of_a_spell_that_repeats_stays_with_pob() {
+    let bomb = gem("FrostBomb", "FrostBombPlayer", 0);
+    let echoed = [bomb.clone(), gem("SupportSpellEcho", "SupportSpellEchoPlayer", 0).replace("SkillGemSupport", "SupportGem")].concat();
+    let area = |gems: &str| Sample { gems, ..Default::default() }.read(|engine| engine.sidebar_view().unwrap().outputs.player.get("AreaOfEffectMod"));
+    let (Some(plain), Some(echoed)) = (area(&bomb), area(&echoed)) else { return };
+    assert_eq!((plain, echoed), (Some(1.0), None));
 }

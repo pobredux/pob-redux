@@ -8768,7 +8768,7 @@ function M._compare.usesFullDps(output) return output.SkillDPS ~= nil and #outpu
 
 function M._compare.run(calcFunc, method, params, native)
 	local tab = build.calcsTab
-	local own = rawget(tab, "GetMiscCalculator")
+	local own, waits = rawget(tab, "GetMiscCalculator"), M._later.tab == tab
 	local output = tab.mainOutput
 	-- PoB's calculator leaves these out; only its own pass for the sidebar has them.
 	local minion = native and native.minion
@@ -8783,46 +8783,91 @@ function M._compare.run(calcFunc, method, params, native)
 	tab.GetMiscCalculator = function() return calcFunc, base end
 	M._compare.bases[base] = output
 	local ok, result = pcall(M[method], params)
-	if M._compare.finished then own = nil end
-	tab.GetMiscCalculator, M._compare.finished = own, nil
+	if waits and M._later.tab ~= tab then own = nil end
+	tab.GetMiscCalculator = own
 	if not ok then error(result, 0) end
 	return result
 end
 
 M._compare.bases = setmetatable({}, { __mode = "k" })
 
+-- PoB takes these from what it calculated before the change, so its calculator needs that first.
+function M._compare.readsOldOutput(env)
+	for _, skill in ipairs(env.player.activeSkillList) do
+		if skill.activeEffect.grantedEffect.name == "Reflection" or skill.skillData.triggeredByManaforged then return true end
+	end
+	return false
+end
+
+M._compare.only = setmetatable({}, { __mode = "k" })
+
+-- PoB's calculator without its calculation of the unchanged build, which only its own item tooltips read.
+function M._compare.calculatorOnly(tab)
+	local kept = M._compare.only[tab.mainEnv]
+	if kept then return kept end
+	local calcs, skills = tab.calcs, tab.mainOutput.SkillDPS or {}
+	if M._compare.readsOldOutput(tab.mainEnv) then
+		kept = calcs.getMiscCalculator(build)
+		M._compare.only[tab.mainEnv] = kept
+		return kept
+	end
+	local initEnv, perform, calcFullDPS = calcs.initEnv, calcs.perform, calcs.calcFullDPS
+	calcs.initEnv = function() return { player = { output = {} } } end
+	calcs.perform = function() end
+	calcs.calcFullDPS = function() return { skills = skills } end
+	local ok, calcFunc = pcall(calcs.getMiscCalculator, build)
+	calcs.initEnv, calcs.perform, calcs.calcFullDPS = initEnv, perform, calcFullDPS
+	if not ok then error(calcFunc, 0) end
+	M._compare.only[tab.mainEnv] = calcFunc
+	return calcFunc
+end
+
 function M._compare.pobCalculator()
 	local tab = build.calcsTab
 	local native = tab.GetMiscCalculator
-	if M._later.tab == tab then
-		M._later.calculate()
-		M._compare.finished = true
-	end
+	if M._later.tab == tab then return M._compare.calculatorOnly(tab) end
 	tab.GetMiscCalculator = nil
 	local calcFunc = tab:GetMiscCalculator()
 	tab.GetMiscCalculator = native
 	return calcFunc
 end
 
+-- The item of a text. The second reading of one question takes the items of the first.
+function M._compare.item(raw)
+	local read, items = M._compare.read, M._compare.items
+	if read and read[raw] and read[raw][1] then return table.remove(read[raw], 1) end
+	local item = new("Item"):Item(raw)
+	if items then
+		items[raw] = items[raw] or {}
+		table.insert(items[raw], item)
+	end
+	return item
+end
+
+function M._compare.reading(from, into, run)
+	M._compare.read, M._compare.items = from, into
+	local ok, answer = pcall(run)
+	M._compare.read, M._compare.items = nil, nil
+	if not ok then error(answer, 0) end
+	return answer
+end
+
 M.compare_requests = function(p)
 	ensureBuild()
-	local requests, base = array({}), build.calcsTab.mainOutput
+	local requests, base, items = array({}), build.calcsTab.mainOutput, {}
 	local usesFullDps = M._compare.usesFullDps(base)
-	local answer = M._compare.run(function(override, useFullDPS)
+	local answer = M._compare.reading(nil, items, function() return M._compare.run(function(override, useFullDPS)
 		local request = itemUtil.calcRequest(override or {})
 		request.fullDps = usesFullDps and useFullDPS ~= false
 		requests[#requests + 1] = request
 		return setmetatable({}, { __index = base })
-	end, p.method, p.params)
+	end, p.method, p.params) end)
+	M._compare.kept = #requests > 0 and items or nil
 	return { requests = requests, answer = #requests == 0 and answer or null }
 end
 
 
 M._compare.NET = { "TotalBuildDegen", "TotalNetRegen", "NetLifeRegen", "NetManaRegen", "NetEnergyShieldRegen", "NetWardRegen" }
-
-function M._compare.requirementFactor()
-	return math.max(1, calcLib.mod(build.calcsTab.mainEnv.modDB, nil, "GlobalAttributeRequirements", "GlobalItemAttributeRequirements", "GlobalWeaponAttributeRequirements"))
-end
 
 -- What the native engine may not read from an item, and the stats that PoB must calculate then.
 M._compare.UNREAD = {
@@ -8849,6 +8894,92 @@ function M._compare.unread(slotName, item, lists, summoned)
 	end
 end
 
+-- Whether PoB drops the off hand item when the main hand takes this one, or nil when a rule outside the items decides.
+function M._compare.dropsOffHand(slotName, item)
+	if not item or not slotName:find("^Weapon 1") then return false end
+	local type = item.base.type
+	if not IS_POE2 then return type == "Staff" or type == "Two Handed Sword" or type == "Two Handed Axe" or type == "Two Handed Mace" end
+	if slotName:find("Socket", 1, true) or (build.data.weaponTypeInfo[type] or {}).oneHand then return false end
+	local env = build.calcsTab.mainEnv
+	for _, flag in ipairs({ "GiantsBlood", "InstrumentsOfPower", "LordOfTheWilds", "ArcaneArchery" }) do
+		if env.modDB:Flag(nil, flag) then return nil end
+	end
+	for _, row in ipairs(env.requirementsTable) do
+		if row.sourceSlot == "Weapon 2" then return type ~= "Bow" or row.sourceItem.base.type ~= "Quiver" end
+	end
+	return false
+end
+
+-- Whether an item or passive keeps PoB from using what is worn in some slot.
+function M._compare.disablesItems(item)
+	local env = build.calcsTab.mainEnv
+	for name in pairs(env.modDB.mods) do
+		if type(name) == "string" and name:find("^CanNotUse") then return true end
+	end
+	for _, it in ipairs({ item }) do
+		for _, mods in ipairs({ it.modList or false, it.slotModList and it.slotModList[1] or false }) do
+			for _, mod in ipairs(mods or {}) do
+				if mod.name:find("^CanNotUse") then return true end
+			end
+		end
+	end
+	return false
+end
+
+-- What PoB requires of an attribute with another item in a slot, or false when a rule outside the items decides.
+function M._compare.required(attr, had, slotName, item, own, result)
+	local env = build.calcsTab.mainEnv
+	local modDB = env.modDB
+	if modDB:Flag(nil, "OmniscienceRequirements") then return false end
+	if slotName == "Gloves" and modDB:Flag(nil, "WayOfTheStonefist") or M._compare.disablesItems(item) then return false end
+	if IS_POE2 and item and item.type == "Wand" and slotName:find("^Weapon 2") then return false end
+	if modDB:Flag(nil, "IgnoreAttributeRequirements") then return had == nil, nil end
+	local slot = build.itemsTab.slots[slotName]
+	local active = IS_POE2 and env.weaponSet or build.itemsTab.activeItemSet.useSecondWeaponSet and 2 or 1
+	local worn = not (slot and slot.weaponSet) or slot.weaponSet == active
+	local drops = (worn or not IS_POE2) and M._compare.dropsOffHand(slotName, item)
+	if drops == nil then return false end
+	if slot and slot.weaponSet then slotName = slotName:gsub(" Swap", ""):gsub(" Set 3", "") end
+	local function scale(row)
+		if not IS_POE2 then
+			local skill = row.sourceSkill
+			return skill and calcLib.mod(skill.skillModList, skill.skillCfg, "GlobalAttributeRequirements") or calcLib.mod(modDB, nil, "GlobalAttributeRequirements")
+		end
+		if row.source == "Gem" then return calcLib.mod(modDB, nil, "GlobalAttributeRequirements", "GlobalGemAttributeRequirements") end
+		if row.source ~= "Item" then return 1 end
+		if row.sourceItem.base.weapon then return calcLib.mod(modDB, nil, "GlobalAttributeRequirements", "GlobalItemAttributeRequirements", "GlobalWeaponAttributeRequirements") end
+		return calcLib.mod(modDB, nil, "GlobalAttributeRequirements", "GlobalItemAttributeRequirements")
+	end
+	local strengthServes = modDB:Flag(nil, "StrengthSatisfiesMeleeWeaponsAndSkills") and attr ~= "Str"
+	local highestServes = modDB:Flag(nil, "GemAttributeRequirementsSatisfiedByHighestAttribute")
+	local strengthNotNeeded = modDB:Flag(nil, "IgnoreMainHandStrRequirement") and attr == "Str"
+	local function isMelee(row)
+		if row.source == "Gem" then return row.sourceGem.gemData.tags.melee end
+		local weapon = row.source == "Item" and row.sourceItem.base.weapon
+		return weapon and build.data.weaponTypeInfo[row.sourceItem.base.type].melee
+	end
+	local function most(before, row, stats)
+		local needs = tonumber(row[attr]) or 0
+		if needs <= 0 or strengthNotNeeded and row.sourceSlot == "Weapon 1" and row.sourceItem.base.weapon then return before end
+		needs = math.floor(needs * scale(row))
+		local covered = before
+		if highestServes and row.source == "Gem" then covered = math.max(stats.Str or 0, stats.Dex or 0, stats.Int or 0) end
+		if strengthServes and isMelee(row) then covered = math.max(covered, stats.Str or 0) end
+		return needs > covered and needs or before
+	end
+	local before, after = 0, 0
+	if worn and item and item.requirements then
+		after = most(after, { source = "Item", sourceItem = item, sourceSlot = slotName, [attr] = item.requirements[attr:lower() .. "Mod"] }, result)
+	end
+	for _, row in ipairs(env.requirementsTable) do
+		before = most(before, row, own)
+		local leaves = worn and row.sourceSlot == slotName or drops and row.sourceSlot == "Weapon 2"
+		if row.source ~= "Item" or not leaves then after = most(after, row, result) end
+	end
+	if before ~= (had or 0) then return false end
+	return true, after > 0 and after or nil
+end
+
 M._compare.ATTRIBUTES = { ReqStr = "Str", ReqDex = "Dex", ReqInt = "Int" }
 
 -- Uptimes of buffs move with stats the native engine does not list for the area.
@@ -8856,7 +8987,7 @@ function M._compare.areaFollowsUptime()
 	local skill = build.calcsTab.mainEnv.player.mainSkill
 	for _, entry in ipairs(skill.skillModList:Tabulate("INC", skill.skillCfg, "AreaOfEffect", "AreaOfEffectPrimary")) do
 		local source = tostring(entry.mod.source)
-		if source:find("Uptime", 1, true) or source:find("^Avg ") then return true end
+		if source:find("Uptime", 1, true) or source:find("^Avg") then return true end
 	end
 	return false
 end
@@ -8873,6 +9004,76 @@ function M._compare.grantsSkill(slotName, item)
 	return false
 end
 
+M._compare.LEECH = {}
+for _, pool in ipairs({ "Life", "Mana", "EnergyShield" }) do
+	for _, stat in ipairs({ "LeechAmountPerHit", "LeechAmountTotal", "LeechGainPerHit", "LeechGainRate", "LeechRateTotal" }) do
+		M._compare.LEECH[#M._compare.LEECH + 1] = pool .. stat
+	end
+end
+
+function M._compare.offHandCounts(slotName)
+	if slotName:find("^Weapon 2") then return true end
+	local slot = build.itemsTab.slots[(slotName:gsub("^Weapon 1", "Weapon 2"))]
+	local item = slot and build.itemsTab.items[slot.selItemId]
+	return item and item.base and item.base.weapon and true or false
+end
+
+-- The item can change the level of the area skill's gem, or of a buff that grows its area.
+function M._compare.holdsAreaGems(slotName)
+	local skill = build.calcsTab.mainEnv.player.mainSkill
+	if skill.socketGroup and skill.socketGroup.slot == slotName then return true end
+	local buffs = {}
+	for _, entry in ipairs(skill.skillModList:Tabulate("INC", skill.skillCfg, "AreaOfEffect", "AreaOfEffectPrimary")) do
+		local id = tostring(entry.mod.source):match("^Skill:(.+)")
+		if id then buffs[id] = true end
+	end
+	if next(buffs) == nil then return false end
+	for _, group in ipairs(build.skillsTab.socketGroupList) do
+		for _, gem in ipairs(group.slot == slotName and group.gemList or {}) do
+			local effect = gem.gemData and gem.gemData.grantedEffect or gem.grantedEffect
+			if effect and buffs[effect.id] then return true end
+		end
+	end
+	return false
+end
+
+-- Stats whose agreement on the open build proves too little about the changed one.
+function M._compare.unproven(own, from, changed, slotName)
+	local stats = {}
+	-- Each hand leeches by its own hits, and a change of the off hand changes how the two are weighed.
+	local reweighed = IS_POE2 and slotName:find("^Weapon") and M._compare.offHandCounts(slotName)
+	for _, stat in ipairs(M._compare.LEECH) do
+		local had, value = own[stat], tonumber(changed[stat])
+		if value and value ~= 0 and (reweighed or had == nil or had == 0 or M._compare.agrees(had, from[stat]) == "near") then stats[#stats + 1] = stat end
+	end
+	if IS_POE2 and own.TotemPlacementTime and (slotName:find("^Charm") or slotName == "Flask") then
+		stats[#stats + 1] = "TotemPlacementTime"
+		stats[#stats + 1] = "ManaPerSecondCost"
+	end
+	local group = build.calcsTab.mainEnv.player.mainSkill.socketGroup
+	if group and group.slot == slotName then stats[#stats + 1] = "HitSpeed" end
+	if own.AreaOfEffectRadiusMetres and (M._compare.areaFollowsUptime() or M._compare.holdsAreaGems(slotName)) then
+		stats[#stats + 1] = "AreaOfEffectRadiusMetres"
+	end
+	return stats
+end
+
+-- PoB ties the supports of a granted skill to the item that grants it, so another item with that skill arrives without them.
+function M._compare.losesSupports(slotName, item)
+	if not IS_POE2 or not item or not item.grantedSkills then return false end
+	local slot = build.itemsTab.slots[slotName]
+	local worn = slot and build.itemsTab.items[slot.selItemId]
+	if not worn or worn.id == item.id then return false end
+	for _, group in ipairs(build.skillsTab.socketGroupList) do
+		if group.slot == slotName and #group.gemList > 1 and tostring(group.source):find("Item:" .. worn.id .. ":", 1, true) == 1 then
+			for _, granted in ipairs(item.grantedSkills) do
+				if granted.skillId == group.gemList[1].skillId then return true end
+			end
+		end
+	end
+	return false
+end
+
 -- An output that reads as PoB's after the change; `ask` has PoB calculate it for a stat the native numbers cannot settle.
 function M._compare.output(own, from, to, ask, special, slotName, grants, item)
 	local lost, same, leftOut, gone = {}, {}, {}, {}
@@ -8880,14 +9081,20 @@ function M._compare.output(own, from, to, ask, special, slotName, grants, item)
 	for _, stat in ipairs(to.same) do same[stat] = true end
 	for _, stat in ipairs(to.leftOut) do leftOut[stat] = true end
 	for _, stat in ipairs(to.gone) do gone[stat] = true end
-	if same.AreaOfEffectRadiusMetres and M._compare.areaFollowsUptime() then same.AreaOfEffectRadiusMetres = nil end
 	if grants or slotName:find("Coin", 1, true) then
 		same.SpiritUnreserved, same.SpiritUnreservedPercent, same.SpiritReservations, leftOut.DecayInflictedTotal = nil, nil, nil, nil
 	end
-	if M._compare.unread(slotName, item, { same, leftOut }, own ~= build.calcsTab.mainOutput) then same, leftOut = {}, {} end
+	if M._compare.unread(slotName, item, { same, leftOut }, own ~= build.calcsTab.mainOutput) then
+		local kept = {}
+		for _, stat in ipairs(to.fixedOut or {}) do kept[stat] = leftOut[stat] end
+		same, leftOut = {}, kept
+	end
 	if slotName:find("^Flask") then leftOut.LifeRecovery, leftOut.ManaRecovery, leftOut.EnergyShieldRecovery = nil, nil, nil end
 	if own.TotalBuildDegen then
 		for _, stat in ipairs(M._compare.NET) do same[stat], leftOut[stat] = nil, nil end
+	end
+	for _, stat in ipairs(M._compare.unproven(own, from, to.changed, slotName)) do
+		lost[stat], same[stat], leftOut[stat], to.scaled[stat] = true, nil, nil, nil
 	end
 	return setmetatable({}, { __index = function(_, stat)
 		if gone[stat] then return nil end
@@ -8920,7 +9127,7 @@ function M._compare.after(override, useFullDPS, base, change)
 		end
 		return raw
 	end
-	local refused = type(change) ~= "table"
+	local refused = type(change) ~= "table" or M._compare.losesSupports(slotName, override.repItem)
 	if refused then change = { refused = true } end
 	local minion
 	local function asker(part, own, from)
@@ -8976,15 +9183,16 @@ function M._compare.after(override, useFullDPS, base, change)
 			return true, (had or 0) * result.AverageDamage / own.AverageDamage
 		end
 		if stat == "AverageBurstDamage" and had == 0 and own.AverageDamage == 0 and result.AverageDamage == 0 then return true, had end
+		if stat == "WithDotDPS" and had and own.TotalDot == 0 then
+			local dealt = result[change.showAverage and "AverageDamage" or "TotalDPS"]
+			if dealt then return true, dealt + (result.TotalDot or 0) end
+		end
 		if stat == "CombinedAvgToMonsterLife" and had and (own.CombinedAvg or 0) > 0 then return true, had * result.CombinedAvg / own.CombinedAvg end
 		if not change.sameRequirements then return false end
 		local attr = M._compare.ATTRIBUTES[stat]
 		if attr then
-			if grants then return false end
-			local item = override.repItem and override.repItem.requirements
-			local need = math.max(had or 0, (item and tonumber(item[attr:lower() .. "Mod"]) or 0) * M._compare.requirementFactor())
-			if (own[attr] or 0) >= (had or 0) and result[attr] >= need then return true, had end
-			return false
+			if grants and not IS_POE2 then return false end
+			return M._compare.required(attr, had, slotName, override.repItem, own, result)
 		end
 		if type(stat) == "string" and stat:find("RequirementsOn", 1, true) then return true, had end
 		return false
@@ -9012,12 +9220,13 @@ M._compare.results = setmetatable({}, { __mode = "k" })
 
 M.compare_with = function(p)
 	ensureBuild()
-	local count = 0
-	return M._compare.run(function(override, useFullDPS)
+	local count, kept = 0, M._compare.kept
+	M._compare.kept = nil
+	return M._compare.reading(kept, nil, function() return M._compare.run(function(override, useFullDPS)
 		count = count + 1
 		M._compare.changes = M._compare.changes + 1
 		return M._compare.after(override or {}, useFullDPS, p.base, p.changes[count])
-	end, p.method, p.params, p.base)
+	end, p.method, p.params, p.base) end)
 end
 
 -- For checks: an answer from the outputs in `__swaps`, one for each change in the order they are asked for.
@@ -9079,7 +9288,7 @@ M.item_outputs = function(p)
 	local outputs, skipped = array({}), array({})
 	for _, swap in ipairs(swaps) do
 		local slot = tab.slots[swap.slot]
-		local item = type(swap.raw) == "string" and new("Item"):Item(swap.raw) or nil
+		local item = type(swap.raw) == "string" and M._compare.item(swap.raw) or nil
 		if not slot or not itemUtil.slotAvailable(slot) or type(swap.raw) == "string" and not (item.base and tab:IsItemValidForSlot(item, swap.slot)) then
 			skipped[#skipped + 1] = swap.slot
 		else
@@ -9097,7 +9306,7 @@ M.preview_item = function(p)
 	p = p or {}
 	local item
 	if type(p.text) == "string" and p.text ~= "" then
-		item = new("Item"):Item(p.text)
+		item = M._compare.item(p.text)
 	elseif p.name then
 		itemUtil.ensureItemDb()
 		local dbItem = itemUtil.dbFor(p.db).list[p.name]
@@ -9244,7 +9453,7 @@ function itemUtil.resolveItem(p)
 		return item, true
 	end
 	if p.raw then
-		local item = new("Item"):Item(p.raw)
+		local item = M._compare.item(p.raw)
 		if not item.base then error("unrecognised item text", 0) end
 		return item, true
 	end

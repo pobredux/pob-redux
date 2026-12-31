@@ -421,6 +421,12 @@ fn combine_hands(main: CalcOutput, off: CalcOutput, both_hit: bool, off_sets_spe
         if off.burning_ground_dps > 0.0 { off.burning_ground_dps } else { main.burning_ground_dps };
     let poison_weights = [&main, &off].map(|o| o.poison_chance * o.hit_chance / 100.0);
     let weight_total = if both_hit { 1.0 } else { poison_weights[0] + poison_weights[1] };
+    let single_poison = match [&main, &off].map(|o| o.hit_source.single_poison) {
+        [Some(on), Some(with_off)] => Some([0, 1].map(|at| {
+            (on[at] * poison_weights[0] + with_off[at] * poison_weights[1]) / weight_total.max(1e-9)
+        })),
+        [on, with_off] => on.or(with_off),
+    };
     let caustic_ground_dps = (main.caustic_ground_dps * poison_weights[0]
         + off.caustic_ground_dps * poison_weights[1])
         / weight_total.max(1e-9);
@@ -466,6 +472,7 @@ fn combine_hands(main: CalcOutput, off: CalcOutput, both_hit: bool, off_sets_spe
             crit_damage: (main.hit_source.crit_damage + off.hit_source.crit_damage) * share,
             shock_chance: (main.hit_source.shock_chance + off.hit_source.shock_chance) / 2.0,
             poison_unmitigated: strongest(2, |o| o.hit_source.poison_unmitigated),
+            single_poison,
             uses_per_second: at_shared_speed(main.hit_source.uses_per_second, off.hit_source.uses_per_second),
             hit_speed: at_shared_speed(main.hit_source.hit_speed, off.hit_source.hit_speed),
             ..main.hit_source
@@ -1338,7 +1345,7 @@ fn calculate_hand<B: BreakdownSink>(
 
     let es_equal_life_pct = store.sum(ModType::Base, s.es_equal_to_life_pct, &ctx, sink);
     let energy_shield = if es_equal_life_pct > 0.0 {
-        (life * es_equal_life_pct / 100.0).round()
+        (life * (es_equal_life_pct / 100.0)).ceil()
     } else {
         raw_energy_shield
     };
@@ -2967,7 +2974,11 @@ fn calculate_hand<B: BreakdownSink>(
         let throwing_time = store.more(s.trap_throwing_time, &ctx, sink);
         let speed = (skill.base_speed / throwing_time * (1.0 + t_inc / 100.0).max(0.0) * t_more * action_speed_mult)
             .clamp(0.05, SERVER_TICK_RATE);
-        speed * thrown_per_use(&store, s.trap_throw_count, skill.cooldown, &ctx)
+        let count = thrown_per_use(&store, s.trap_throw_count, skill.cooldown, &ctx);
+        if B::RECORDS {
+            sink.outputs([("StepThrowTime", 1.0 / speed), ("StepThrowCount", count)]);
+        }
+        speed * count
     } else if throws_mines {
         let m_inc = store.sum(ModType::Inc, s.mine_laying_speed, &ctx, sink);
         let m_more = store.more(s.mine_laying_speed, &ctx, sink);
@@ -2976,7 +2987,11 @@ fn calculate_hand<B: BreakdownSink>(
         let laying_speed = (1.0 + m_inc / 100.0).max(0.0) * m_more * action_speed_mult;
         let traps = if throws_traps { thrown_per_use(&store, s.trap_throw_count, skill.cooldown, &ctx) } else { 1.0 };
         let speed = skill.base_speed / throwing_time * laying_speed;
-        speed.clamp(0.05, SERVER_TICK_RATE) * count * traps
+        let speed = speed.clamp(0.05, SERVER_TICK_RATE);
+        if B::RECORDS {
+            sink.outputs([("StepThrowTime", 1.0 / speed), ("StepThrowCount", count)]);
+        }
+        speed * count * traps
     } else if let Some(charge_time) = skill.charge_time {
         let moving = if skill.flags.contains(ModFlags::TOTEM) { 1.0 } else { movement_speed_mod };
         (own_action_speed * moving / charge_time).max(0.05)
@@ -3023,6 +3038,9 @@ fn calculate_hand<B: BreakdownSink>(
             cooldown = (cooldown * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE;
         }
         use_interval = cooldown;
+        if B::RECORDS {
+            sink.outputs([("StepCooldown", cooldown)]);
+        }
         let repeats = 1.0 + store.sum(ModType::Base, s.repeat_count, &ctx, sink).max(0.0);
         if store.override_val(s.cooldown_recovery, &ctx, sink) == Some(0.0) {
             raw_speed
@@ -3050,6 +3068,13 @@ fn calculate_hand<B: BreakdownSink>(
         } else {
             0.0
         };
+        if B::RECORDS && bolt_count > 0.0 {
+            sink.outputs([
+                ("StepFiringRate", base_eff_speed),
+                ("StepReloadTime", eff_reload),
+                ("StepReloadsPerSecond", bolts_per_second * consumed / bolt_count),
+            ]);
+        }
         for (stat, seconds) in [(s.bolts_past_four_seconds, 4.0), (s.bolts_past_eight_seconds, 8.0)] {
             if ctx.stat_value_opt(stat).is_none() {
                 ctx.set_stat_value(stat, bolts_per_second * seconds);
@@ -3226,6 +3251,9 @@ fn calculate_hand<B: BreakdownSink>(
             * store.more(s.speed, &ctx, sink)
             * if base.game == Game::Poe1 { action_speed_mult } else { 1.0 };
         let count = store.sum(ModType::Base, s.seal_count, &ctx, sink);
+        if B::RECORDS {
+            sink.outputs([("StepSealInterval", interval), ("StepSealCount", count)]);
+        }
         if store.flag(s.use_max_unleash, &ctx) {
             (1.0 + count * damage, Some((interval * count).max(casts)))
         } else {
@@ -5248,6 +5276,7 @@ fn calculate_hand<B: BreakdownSink>(
             cull_multiplier: 1.0,
             own_cull_multiplier: 1.0,
             poison_unmitigated: 0.0,
+            single_poison: None,
         }
     } else {
         HitSource { hit_speed: hit_rate_for_dps, unleashed: seals.map(|(mult, _)| mult), ..HitSource::default() }
@@ -6206,6 +6235,7 @@ fn calculate_hand<B: BreakdownSink>(
                 Game::Poe2 => [1.0, 1.0 / ignite_stacks_max.max(1.0), 1.0 / poison_stacks_max.max(1.0)],
             },
             poison_unmitigated,
+            single_poison: (poison_dps > 0.0).then_some(poe1_ailments.single_poison).filter(|_| base.game == Game::Poe1),
             cull_multiplier: cull_mult,
             own_cull_multiplier: 1.0 / (1.0 - cull_pct / 100.0),
             ..hit_source
@@ -6306,6 +6336,7 @@ struct Poe1AilmentDps {
     bleed: f64,
     bleed_share: f64,
     poison: f64,
+    single_poison: [f64; 2],
     poison_chance: f64,
     burning_ground: f64,
     caustic_ground: f64,
@@ -6712,8 +6743,8 @@ impl Poe1Ailments<'_> {
             (dps, active / max_stacks)
         };
 
-        let (poison, caustic_ground, poison_chance) = if store.flag(s.cannot_poison, ctx) {
-            (0.0, 0.0, 0.0)
+        let (poison, single_poison, caustic_ground, poison_chance) = if store.flag(s.cannot_poison, ctx) {
+            (0.0, [0.0; 2], 0.0, 0.0)
         } else {
             let chaos_chance = if self.sources[4].iter().any(|v| *v > 0.0) {
                 store.sum(ModType::Base, s.chaos_poison_chance, ctx, sink) / 100.0
@@ -6790,7 +6821,9 @@ impl Poe1Ailments<'_> {
                 sink.ailment_steps(DamagingAilment::Poison, steps);
             }
             let shown_stacks = if rules.single_poison { 1.0 } else { stacks };
-            (single.min(DOT_DPS_CAP) * shown_stacks, single * ground_share(s.poison_as_ground, sink), chance)
+            let capped = single.min(DOT_DPS_CAP);
+            let whole = capped * p.duration * rules.base_poison_duration;
+            (capped * shown_stacks, [capped, whole], single * ground_share(s.poison_as_ground, sink), chance)
         };
 
         Poe1AilmentDps {
@@ -6799,6 +6832,7 @@ impl Poe1Ailments<'_> {
             bleed: bleed.min(DOT_DPS_CAP),
             bleed_share,
             poison: poison.min(DOT_DPS_CAP),
+            single_poison,
             poison_chance,
             burning_ground: burning_ground.min(DOT_DPS_CAP),
             caustic_ground: caustic_ground.min(DOT_DPS_CAP),

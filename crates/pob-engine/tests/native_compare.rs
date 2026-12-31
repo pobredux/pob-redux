@@ -163,16 +163,43 @@ fn a_requirement_counts_what_the_item_adds_to_it() {
         .eval(
             "local C, tab = __bridge._compare, launch.main.modes.BUILD.calcsTab
             local kept, calculate = tab.mainOutput, C.pobCalculator
+            local rows = tab.mainEnv.requirementsTable
             tab.mainOutput = setmetatable({ Str = 100, ReqStr = 50 }, { __index = kept })
-            C.pobCalculator = function() return function() return { ReqStr = 750 } end end
+            tab.mainEnv.requirementsTable = { { source = 'Item', sourceSlot = 'Ring 2', Str = 50 }, { source = 'Item', sourceSlot = 'Ring 1', Str = 20 } }
+            C.pobCalculator = function() return function() return { ReqStr = 'asked' } end end
             local change = { player = { changed = {}, lost = {}, same = {}, gone = {}, leftOut = {}, scaled = {} }, sameRequirements = true }
             local function required(item) return C.after({ repSlotName = 'Ring 1', repItem = item }, false, { player = { Str = 100 } }, change).ReqStr end
-            local out = { required({ requirements = { str = 50, strMod = 750 } }), required({ requirements = { str = 50, strMod = 50 } }) }
-            tab.mainOutput, C.pobCalculator = kept, calculate
+            local out = { required({ requirements = { str = 50, strMod = 750 } }), required({ requirements = { str = 40, strMod = 40 } }) }
+            tab.mainEnv.requirementsTable = {}
+            out[3] = required({ requirements = { str = 40, strMod = 40 } })
+            tab.mainOutput, C.pobCalculator, tab.mainEnv.requirementsTable = kept, calculate, rows
             return out",
         )
         .unwrap();
-    assert_eq!(got, json!([750, 50]));
+    assert_eq!(got, json!([750, 50, "asked"]));
+}
+
+#[test]
+fn requirements_follow_the_weapons_pob_counts() {
+    let Some(engine) = boot("weapon-requirement", Game::Poe1) else { return };
+    let got = engine
+        .eval(
+            "local C, tab = __bridge._compare, launch.main.modes.BUILD.calcsTab
+            local rows, second = tab.mainEnv.requirementsTable, launch.main.modes.BUILD.itemsTab.activeItemSet.useSecondWeaponSet
+            local function row(slot, str) return { source = 'Item', sourceSlot = slot, Str = str } end
+            tab.mainEnv.requirementsTable = { row('Weapon 1', 40), row('Weapon 2', 70), row('Ring 1', 30) }
+            launch.main.modes.BUILD.itemsTab.activeItemSet.useSecondWeaponSet = false
+            local function required(slot, type)
+                local item = { base = { type = type, weapon = {} }, requirements = { strMod = 60 } }
+                local known, value = C.required('Str', 70, slot, item, {}, {})
+                return known and value
+            end
+            local out = { required('Weapon 1', 'Staff'), required('Weapon 1', 'Claw'), required('Weapon 1 Swap', 'Claw') }
+            tab.mainEnv.requirementsTable, launch.main.modes.BUILD.itemsTab.activeItemSet.useSecondWeaponSet = rows, second
+            return out",
+        )
+        .unwrap();
+    assert_eq!(got, json!([60, 70, 70]));
 }
 
 #[test]
@@ -197,4 +224,46 @@ fn a_combo_shows_no_change_on_an_item() {
         )
         .unwrap();
     assert_eq!(got, json!([true, true]));
+}
+
+#[test]
+fn a_stat_the_open_build_proves_too_little_about_is_left_to_pob() {
+    let Some(engine) = boot("unproven", Game::Poe1) else { return };
+    let got = engine
+        .eval(
+            "local C, player = __bridge._compare, launch.main.modes.BUILD.calcsTab.mainEnv.player
+            local kept = player.mainSkill
+            player.mainSkill = { socketGroup = { slot = 'Gloves' }, skillModList = new('ModList'):ModList() }
+            local own = { LifeLeechGainRate = 0, ManaLeechGainRate = 100, EnergyShieldLeechGainRate = 100, AreaOfEffectRadiusMetres = 2 }
+            local from = { LifeLeechGainRate = 0, ManaLeechGainRate = 100, EnergyShieldLeechGainRate = 100.5 }
+            local changed = { LifeLeechGainRate = 5, ManaLeechGainRate = 110, EnergyShieldLeechGainRate = 110 }
+            local out = { C.unproven(own, from, changed, 'Helmet'), C.unproven(own, from, {}, 'Gloves') }
+            player.mainSkill = kept
+            return out",
+        )
+        .unwrap();
+    assert_eq!(got, json!([["LifeLeechGainRate", "EnergyShieldLeechGainRate"], ["HitSpeed", "AreaOfEffectRadiusMetres"]]));
+}
+
+#[test]
+fn a_granted_skill_loses_its_supports_with_its_item() {
+    let Some(engine) = boot("granted-supports", Game::Poe2) else { return };
+    let got = engine
+        .eval(
+            "local C, build = __bridge._compare, launch.main.modes.BUILD
+            local tab, skills = build.itemsTab, build.skillsTab
+            local slot, groups = tab.slots['Weapon 1'], skills.socketGroupList
+            local worn = slot.selItemId
+            slot.selItemId, tab.items[9001] = 9001, { id = 9001 }
+            local granted = { skillId = 'PurityOfFirePlayer' }
+            local group = { slot = 'Weapon 1', source = 'Item:9001:Sceptre', gemList = { granted, {} } }
+            skills.socketGroupList = { group }
+            local out = { C.losesSupports('Weapon 1', { grantedSkills = { granted } }), C.losesSupports('Weapon 1', { grantedSkills = {} }) }
+            group.gemList[2] = nil
+            out[3] = C.losesSupports('Weapon 1', { grantedSkills = { granted } })
+            slot.selItemId, tab.items[9001], skills.socketGroupList = worn, nil, groups
+            return out",
+        )
+        .unwrap();
+    assert_eq!(got, json!([true, false, false]));
 }

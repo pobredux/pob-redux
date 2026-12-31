@@ -2971,7 +2971,7 @@ impl ReservationCost {
             ((inc + slot_efficiency).max(-99.0), more)
         };
         Self {
-            multiplier: (scope.mana_multiplier * slot_multiplier * 10_000.0 + 0.0001).floor() / 10_000.0,
+            multiplier: (scope.mana_multiplier * slot_multiplier * 10_000.0).floor() / 10_000.0,
             mana: pool(s.reservation_efficiency),
             life: pool(s.life_reservation_efficiency),
         }
@@ -2994,11 +2994,7 @@ fn socketed_item_reservation_mods(build: &Build, slot: Option<&str>) -> (bool, f
     let Some(slot_name) = slot.filter(|s| !s.is_empty()) else {
         return (false, 0.0, 1.0);
     };
-    let Some((_, item)) = build
-        .equipped_items()
-        .into_iter()
-        .find(|(s, _)| s.eq_ignore_ascii_case(slot_name))
-    else {
+    let Some(item) = build.equipped_in(slot_name) else {
         return (false, 0.0, 1.0);
     };
     let mut bm = false;
@@ -4809,6 +4805,8 @@ pub(crate) fn resolve_main_active_skill(
         sk.hit_interval = skill_data.get("hitTimeOverride").copied().unwrap_or(0.0);
     }
     let data_flag = |key: &str| skill_data.get(key).is_some_and(|v| *v > 0.0);
+    sk.radius_from_weapon = data_flag("radiusIsWeaponRange");
+    sk.radius = skill_data.get("radius").map(|radius| radius + skill_data.get("radiusExtra").unwrap_or(&0.0));
     sk.dot_is_area = data_flag("dotIsArea");
     sk.dot_is_projectile = data_flag("dotIsProjectile");
     if let (Some(sacrificed), Some(burned)) = (skill_data.get("percentSacrificed"), skill_data.get("RFMultiplier")) {
@@ -5387,11 +5385,7 @@ pub(crate) fn socketed_item_supported_by_gems<'a>(
     let Some(slot_name) = slot.filter(|s| !s.is_empty()) else {
         return out;
     };
-    let Some((_, item)) = build
-        .equipped_items()
-        .into_iter()
-        .find(|(s, _)| s.eq_ignore_ascii_case(slot_name))
-    else {
+    let Some(item) = build.equipped_in(slot_name) else {
         return out;
     };
     for line in item.all_mod_lines() {
@@ -5509,8 +5503,7 @@ fn socketed_gem_mods(line: &str, kinds: &[CondId], parser: &ModParser) -> Vec<Mo
 }
 
 pub(crate) fn mods_of_socketed_gem(build: &Build, slot: Option<&str>, gem: Option<&GemInfo>, parser: &ModParser) -> Vec<Modifier> {
-    let worn = build.equipped_items();
-    let Some((_, item)) = slot.and_then(|slot| worn.iter().find(|(s, _)| s.eq_ignore_ascii_case(slot))) else {
+    let Some(item) = slot.and_then(|slot| build.equipped_in(slot)) else {
         return Vec::new();
     };
     let kinds = socketed_gem_kinds(gem, parser);
@@ -5531,11 +5524,7 @@ fn apply_socketed_item_local_skill_mods(
     let Some(slot_name) = slot.filter(|s| !s.is_empty()) else {
         return;
     };
-    let Some((_, item)) = build
-        .equipped_items()
-        .into_iter()
-        .find(|(s, _)| s.eq_ignore_ascii_case(slot_name))
-    else {
+    let Some(item) = build.equipped_in(slot_name) else {
         return;
     };
     let s = parser.stats;

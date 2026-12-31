@@ -114,7 +114,8 @@ impl ActorOutputs {
         let hands = Hands { main, off, both_hit: base.skill.hits_with_both_weapons };
         let Some(leech) = leech(base, self, names, hands) else { return };
         let [main_hand, off_hand] = leech.of_hands();
-        self.own.extend(leech.numbers());
+        let has_mana = self.own.contains_key("Mana");
+        self.own.extend(leech.numbers().into_iter().filter(|(name, _)| has_mana || !name.contains("Mana")));
         if self.has_hands {
             self.main_hand.extend(main_hand);
         }
@@ -311,6 +312,14 @@ impl Outputs {
         let minion = recorded.minion.as_deref().filter(|_| out.minion.is_some()).map(|recorded| {
             let mut minion = ActorOutputs::new(recorded, false, names);
             add_missing(&mut minion.own, &saved.minion);
+            if let Some(own) = base.minion.as_deref() {
+                minion.add_leech(&own.base, recorded, names);
+                // PoB lowers what some minions leech by a share that is not known here.
+                if minion.own.iter().any(|(name, value)| name.contains("LeechGain") && *value != 0.0) {
+                    minion.own.retain(|name, _| !name.contains("Leech"));
+                    minion.leech = None;
+                }
+            }
             for name in WITHHELD_MINION {
                 minion.own.remove(name);
             }

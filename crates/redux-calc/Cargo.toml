@@ -6,6 +6,7 @@ license.workspace = true
 description = "Dual-game Path of Exile 1 and 2 calculation engine with zero-cost breakdown specialization."
 
 [dependencies]
+rayon = "1.12"
 redux-core = { path = "../redux-core" }
 redux-data = { path = "../redux-data" }
 redux-mods = { path = "../redux-mods" }
