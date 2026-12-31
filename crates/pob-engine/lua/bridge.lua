@@ -6936,6 +6936,41 @@ M.gem_tooltip = function(p)
 	return out
 end
 
+-- What the main skill deals as the build is set up now, and whether that is per hit rather than per second.
+function gemUtil.mainSkillDamage(calcFunc)
+	-- PoB's cache key leaves out the choice, so each one needs an empty cache.
+	GlobalCache.cachedData.CALCULATOR = {}
+	-- No fast options: they keep the main skill's weapon set, which this group may not use.
+	local output = withoutFullDPS(calcFunc, nil, false, nil, true)
+	local skill = itemUtil.calculatedSkill(output)
+	local shown = output.Minion and skill and skill.minion and skill.minion.mainSkill or skill
+	return num(gemUtil.dpsOf(output, "CombinedDPS")) or 0, shown and shown.skillData and shown.skillData.showAverage and true or false
+end
+
+-- The group and skill that deal the most among `indices`, or nil when none deals damage.
+function gemUtil.strongestSkill(indices)
+	local calcFunc = build.calcsTab:GetMiscCalculator(build)
+	local list = build.skillsTab.socketGroupList
+	local mainGroup, cache = build.mainSocketGroup, GlobalCache.cachedData.CALCULATOR
+	local best
+	for _, index in ipairs(indices) do
+		local group = list[index]
+		local picked = group.mainActiveSkill
+		build.mainSocketGroup = index
+		for active = 1, #(group.displaySkillList or {}) do
+			group.mainActiveSkill = active
+			local ok, damage, perHit = pcall(gemUtil.mainSkillDamage, calcFunc)
+			-- Damage per hit does not compare with DPS, so it only wins when no skill has DPS.
+			if ok and damage > 0 and (not best or (best.perHit and not perHit) or (best.perHit == perHit and damage > best.damage)) then
+				best = { group = index, active = active, damage = damage, perHit = perHit }
+			end
+		end
+		group.mainActiveSkill = picked
+	end
+	build.mainSocketGroup, GlobalCache.cachedData.CALCULATOR = mainGroup, cache
+	return best
+end
+
 -- What a group's skill deals on each of its stat sets and parts; the build keeps its own choices.
 M.skill_choice_damage = function(p)
 	ensureBuild()
@@ -6950,17 +6985,8 @@ M.skill_choice_damage = function(p)
 	local calcFunc = build.calcsTab:GetMiscCalculator(build)
 	local mainGroup, cache, pickedSet, pickedPart = build.mainSocketGroup, GlobalCache.cachedData.CALCULATOR, src.statSet, src.skillPart
 	local function measure(index)
-		-- PoB's cache key leaves out the choice, so each one needs an empty cache.
-		GlobalCache.cachedData.CALCULATOR = {}
-		-- No fast options: they keep the main skill's weapon set, which this group may not use.
-		local output = withoutFullDPS(calcFunc, nil, false, nil, true)
-		local skill = itemUtil.calculatedSkill(output)
-		local shown = output.Minion and skill and skill.minion and skill.minion.mainSkill or skill
-		return {
-			index = index,
-			damage = num(gemUtil.dpsOf(output, "CombinedDPS")) or 0,
-			perHit = shown and shown.skillData and shown.skillData.showAverage and true or false,
-		}
+		local damage, perHit = gemUtil.mainSkillDamage(calcFunc)
+		return { index = index, damage = damage, perHit = perHit }
 	end
 	build.mainSocketGroup = groupIndex
 	local ok, err = pcall(function()
@@ -11702,7 +11728,9 @@ end
 function cmpUtil.skillStates()
 	local states = {}
 	for i, group in ipairs(build.skillsTab.socketGroupList) do
-		states[i] = { group = group, main = i == build.mainSocketGroup, calcs = i == tonumber(build.calcsTab.input.skill_number) }
+		local picked = group.displaySkillList and group.displaySkillList[group.mainActiveSkill or 1]
+		local skillId = picked and picked.activeEffect.grantedEffect.id
+		states[i] = { group = group, skillId = skillId, main = i == build.mainSocketGroup, calcs = i == tonumber(build.calcsTab.input.skill_number) }
 	end
 	return states
 end
@@ -11786,17 +11814,36 @@ function cmpUtil.restoreSkills(states)
 	local function find(field)
 		for _, state in ipairs(states) do
 			if state[field] then
-				if state.index then return state.index end
+				if state.index then return state.index, state end
 				local active = state.group.mainActiveSkill or 1
 				local want = cmpUtil.activeKeys(state.group)
 				want = want[active] or want[1]
 				for i, group in ipairs(list) do
-					if want and isValueInArray(cmpUtil.activeKeys(group), want) then return i end
+					if want and isValueInArray(cmpUtil.activeKeys(group), want) then return i, state end
 				end
 			end
 		end
 	end
-	build.mainSocketGroup = find("main") or build.importTab:GuessMainSocketGroup() or 1
+	local index, old = find("main")
+	if not index or not old.index then
+		local active
+		for i, skill in ipairs(index and list[index].displaySkillList or {}) do
+			if skill.activeEffect.grantedEffect.id == old.skillId then active = i end
+		end
+		if not active then
+			-- PoB's guess is the group with the most gems, on its first skill: for a meta gem that deals no damage.
+			local candidates = { index }
+			if not index then
+				for i, group in ipairs(list) do
+					if group.enabled then candidates[#candidates + 1] = i end
+				end
+			end
+			local best = gemUtil.strongestSkill(candidates)
+			if best then index, active = best.group, best.active end
+		end
+		if active then calcsSelection.setMainActiveSkill(list[index], active) end
+	end
+	build.mainSocketGroup = index or build.importTab:GuessMainSocketGroup() or 1
 	build.calcsTab.input.skill_number = find("calcs") or build.mainSocketGroup
 	M._path.keep()
 	build.buildFlag = true
