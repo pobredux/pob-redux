@@ -177,6 +177,10 @@ impl Session {
 
     fn settle(&mut self, before: &Build) -> Result<()> {
         let level = self.build.level;
+        let shown = |build: &Build| (build.active_spec, build.active_item_set, build.active_spec_ref().and_then(|spec| spec.tree_version.clone()));
+        if self.refit != Refit::Opened && shown(before) != shown(&self.build) {
+            self.drop_misfits();
+        }
         self.follow_from(before);
         if self.level_is_auto() {
             self.build.level = self.progress().level;

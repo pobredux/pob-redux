@@ -137,7 +137,7 @@ impl Session {
             out.extend(POE1_WICKERMAN.map(|name| Slot { group: Some("wickerman"), ..Slot::plain(name) }));
         }
         let holds = |node: &&Node| node.kind == NodeKind::Socket || node.contains_jewel_socket;
-        let mut sockets: Vec<NodeId> = self.engine.tree().nodes().iter().filter(holds).map(|node| node.id).collect();
+        let mut sockets: Vec<NodeId> = self.tree().nodes().iter().filter(holds).map(|node| node.id).collect();
         sockets.sort_unstable();
         out.extend(sockets.into_iter().map(|id| Slot { name: format!("Jewel {id}"), label: "Socket".into(), node: Some(id), ..Slot::plain("") }));
         out
@@ -280,6 +280,9 @@ impl Session {
             let held = self.held(&slot.name);
             let Some(item) = self.build.items.get(&held) else { continue };
             let closed = self.game() == Game::Poe1 && slot.held_by.is_some() && self.is_inactive(&slot);
+            if self.engine.bases().for_item(item).is_none() {
+                continue;
+            }
             if closed || !self.fits(item, &slot.name) {
                 self.put(&slot.name, 0);
             }
