@@ -160,6 +160,9 @@ impl Shown<'_> {
         if let Some(element) = exposure {
             return uses(&format!("{element}ExposureChance")) || uses("InflictExposure");
         }
+        if let Some(ailment) = name.strip_prefix("inflict") {
+            return self.used.main_flags.contains("hit") && self.can_inflict(ailment);
+        }
         match name {
             "Condition:CreatesShades" if self.used.skill_types.contains("CreatesShades") => return true,
             "Condition:HaveMercenary" if self.used.skills.contains("Order: To me!") => return true,
@@ -176,6 +179,15 @@ impl Shown<'_> {
         let mut known = false;
         let is_on = stats.inspect(|_| known = true).any(|stat| store.flag(stat, &self.base.ctx));
         is_on || self.used.main_flags.contains(name) || !known && uses(name)
+    }
+
+    /// Hits of the main skill can inflict Scorch, Brittle or Sap.
+    fn can_inflict(&self, ailment: &str) -> bool {
+        let parser = self.read.engine.parser();
+        let (store, ctx) = (self.base.mod_db.overlay(&[]), &self.base.ctx);
+        let named = |name: &str| parser.resolve_pob_stat(name, None);
+        let is_on = |name: &str| named(name).into_iter().any(|stat| store.flag(stat, ctx));
+        self.uses_modifier(&format!("Enemy{ailment}Chance")) || is_on("CritAlwaysAltAilments") && !is_on("NeverCrit") || ailment == "Scorch" && is_on("IgniteCanScorch")
     }
 
     fn is_implied(&self, row: &Map<String, Value>) -> bool {
@@ -319,6 +331,8 @@ impl Read<'_> {
                 used.skill_types.extend(effect.skill_types.iter().chain(supports.iter().flat_map(|own| &own.add_skill_types)).cloned());
                 if index == main && place + 1 == group.main_active_skill.max(1) as usize {
                     used.main_flags.extend(flags());
+                    let hits = effect.skill_types.iter().any(|kind| ["Attack", "Damage", "Projectile"].contains(&kind.as_str()));
+                    used.main_flags.extend(hits.then(|| "hit".to_string()));
                     used.main_flags.extend(skill.minion.is_some().then(|| "haveMinion".to_string()));
                 }
             }
