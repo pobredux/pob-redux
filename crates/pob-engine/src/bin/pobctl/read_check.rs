@@ -384,6 +384,11 @@ fn cases(method: &str, build: &Build, native: &ReduxEngine, file: &Path) -> Vec<
             }
             calls
         }
+        "power_stat_values" => {
+            let listed = answer(native, &Session::default(), "power_stats", &json!({})).and_then(|own| own.ok()).unwrap_or_default();
+            let names: Vec<&Value> = listed["stats"].as_array().into_iter().flatten().map(|own| &own["stat"]).filter(|own| own.is_string()).collect();
+            names.chunks(4).map(|names| json!({ "stats": names })).chain([json!({ "stats": ["Life", "NoSuchStat"] }), json!({})]).collect()
+        }
         "calc_cell_breakdown" => {
             let tab = answer(native, &Session::default(), "calc_sections", &json!({})).and_then(|own| own.ok()).unwrap_or_default();
             crate::shown_cells(&tab, &Value::Null).into_iter().map(|(_, params)| params).collect()

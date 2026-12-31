@@ -289,7 +289,9 @@ impl CalcsTabNumbers {
         let is_type = |name: &str| c.names.skill_type_conds.get(name).is_some_and(|&id| c.context.condition(id));
         let (increased, more) = super::compared::area_growth(c, base);
         let area = super::skill::area_scale(increased, more);
-        self.put("AreaOfEffectMod", area);
+        if skill.flags.contains(ModFlags::AREA) || radius_metres.is_some() {
+            self.put("AreaOfEffectMod", area);
+        }
         if skill.is_strike && c.flag("StrikesSplash") && base.game == Game::Poe2 {
             let percent = ((100.0 * area.sqrt()).floor() * c.scale(&["AreaOfEffectRadius"])).floor();
             self.put("SplashRadiusMetres", (STRIKE_SPLASH_RADIUS * percent / 100.0).floor() / 10.0);
@@ -352,7 +354,7 @@ impl CalcsTabNumbers {
         for (name, ailment, source) in [("Bleed", DamagingAilment::Bleed, "Physical"), ("Ignite", DamagingAilment::Ignite, "Fire"), ("Poison", DamagingAilment::Poison, "")] {
             for (hand, prefix) in [(None, ""), (Some("MainHand"), "MainHand."), (Some("OffHand"), "OffHand.")] {
                 let Some(steps) = known.ailment_steps(hand, ailment) else { continue };
-                let crit = steps.crit_chance / 100.0;
+                let crit = steps.crit_chance;
                 let chance = steps.chance[0] * (1.0 - crit) + steps.chance[1] * crit;
                 self.put(format!("{prefix}{name}Chance"), chance);
                 self.numbers.entry(format!("{name}Chance")).or_insert(chance);

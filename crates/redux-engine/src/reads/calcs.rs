@@ -35,6 +35,10 @@ impl<'a> Tab<'a> {
         Ok(Self { panel: Panel::new(read, &build)?, build })
     }
 
+    pub(super) fn panel(&self) -> &Panel<'a> {
+        &self.panel
+    }
+
     pub(super) fn view(&self) -> &CalcedView {
         self.panel.view()
     }
@@ -100,7 +104,7 @@ impl<'a> Tab<'a> {
 }
 
 impl Tab<'_> {
-    fn own_numbers(&self, read: &Read, is_minion: bool, number: &dyn Fn(&str) -> Option<f64>) -> Result<CalcsTabNumbers> {
+    pub(super) fn own_numbers(&self, read: &Read, is_minion: bool, number: &dyn Fn(&str) -> Option<f64>) -> Result<CalcsTabNumbers> {
         let view = self.panel.view();
         let names = read.engine.parser();
         let minion = if is_minion { read.engine.minion_of(view) } else { None };
