@@ -43,6 +43,10 @@ impl StepNames {
     const TAKEN_HIT: [&'static str; 5] = ["StepPhysicalTakenHit", "StepLightningTakenHit", "StepColdTakenHit", "StepFireTakenHit", "StepChaosTakenHit"];
 }
 
+fn settled(value: f64) -> f64 {
+    (value * 1e9).round() / 1e9
+}
+
 fn worst_rolls(chance: f64, mut worst_of: f64) -> f64 {
     let mut p = chance / 100.0;
     while worst_of > 1.0 {
@@ -2374,6 +2378,7 @@ fn calculate_hand<B: BreakdownSink>(
             enemy_mult: enemy_mults[i],
             taken_as: taken_as[i],
             resist_mult: resist_mults[i],
+            own_resist_mult: if i == survival::CHAOS { resist_mult(chaos_resist, 0.0) } else { resist_mults[i] },
             reduction: reductions[i],
             reduction_max: reduction_caps[i],
             overwhelm: if i == survival::PHYSICAL { base.combat.enemy_phys_overwhelm / 100.0 } else { 0.0 },
@@ -2608,7 +2613,8 @@ fn calculate_hand<B: BreakdownSink>(
             let frozen = if base.game == Game::Poe1 && ctx.condition(conds.enemy_frozen) { 70.0 } else { 0.0 };
             sink.outputs([("StepEnemyChillSlow", slowed_by_ailments - frozen), ("StepEnemyFreezeSlow", frozen)]);
         }
-        let maddened = if base.combat.enemy_malignant_madness { 10.0 } else { 0.0 };
+        let maddened = [base.combat.enemy_malignant_madness, store.flag(s.enemy_maddening_presence, &ctx)];
+        let maddened = maddened.iter().filter(|&&on| on).count() as f64 * 10.0;
         chains + store.sum(ModType::Inc, s.enemy_action_speed, &ctx, sink) - slowed_by_ailments - maddened
     };
     let enemy_skill_time = base.enemy.skill_time / (1.0 + enemy_slow / 100.0).max(0.0);
@@ -5767,7 +5773,7 @@ fn calculate_hand<B: BreakdownSink>(
             ("DeflectionRating", deflection),
             ("DeflectChance", deflect_chance),
             ("DeflectEffect", deflect_effect),
-            ("EvadeChance", evade_frac * 100.0),
+            ("EvadeChance", settled(evade_frac * 100.0)),
             ("PhysicalDamageReduction", pools.configured_reduction(survival::PHYSICAL) * 100.0),
             ("LightningDamageReduction", pools.configured_reduction(survival::LIGHTNING) * 100.0),
             ("ColdDamageReduction", pools.configured_reduction(survival::COLD) * 100.0),
@@ -5794,7 +5800,7 @@ fn calculate_hand<B: BreakdownSink>(
             ("EnemyCritChance", enemy_crit_chance),
             ("EnemyCritEffect", enemy_crit_effect),
             ("NumberOfMitigatedDamagingHits", num_mitigated_hits),
-            ("ConfiguredNotHitChance", worst_rolls(hit_mix.blend(through.map(|p| 100.0 - p * (1.0 - avoid_all) * 100.0)), worst_of)),
+            ("ConfiguredNotHitChance", settled(worst_rolls(hit_mix.blend(through.map(|p| 100.0 - p * (1.0 - avoid_all) * 100.0)), worst_of))),
             ("TotalNumberOfHits", total_num_hits),
             ("TotalEHP", if hit_mix.over_time { 0.0 } else { total_num_hits * total_enemy_dmg_in }),
             ("sharedGuardAbsorb", guard_limit),

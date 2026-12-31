@@ -414,6 +414,13 @@ fn area(c: &mut Compared, read: &Character, base: &CalcedBase) {
         c.none.push("AreaOfEffectRadiusMetres");
         return;
     };
+    let (increased, more) = area_growth(read, base);
+    let grown = super::skill::area_scale(increased, more);
+    let percent = ((100.0 * grown.sqrt()).floor() * read.scale(&["AreaOfEffectRadius"])).floor();
+    c.put("AreaOfEffectRadiusMetres", ((radius + read.base("AreaOfEffect")) * percent / 100.0).floor() / 10.0);
+}
+
+pub(super) fn area_growth(read: &Character, base: &CalcedBase) -> (f64, f64) {
     let area = ["AreaOfEffect", "AreaOfEffectPrimary"];
     let step = |name: &str| read.known.get(name).unwrap_or(0.0);
     let mut context = read.context.clone();
@@ -425,9 +432,7 @@ fn area(c: &mut Compared, read: &Character, base: &CalcedBase) {
     let boosted = if base.game == Game::Poe2 { step("StepBoostedUptime") } else { 0.0 };
     let increased = read.inc(&area) + (read.base("FistOfWarIncAoE") * step("StepBoostedUptime") + 1e-9).floor() + repeated_area(read, base)
         + step("StepBoostedArea") + step("StepBoostedSkillArea") + step("StepTimeArea") + sealed_area(read, base) + read.inc(&["AncestralBoostAreaOfEffect"]) * boosted;
-    let grown = super::skill::area_scale(1.0 + increased / 100.0, read.more(&area) * (1.0 + step("StepExertedArea") / 100.0));
-    let percent = ((100.0 * grown.sqrt()).floor() * read.scale(&["AreaOfEffectRadius"])).floor();
-    c.put("AreaOfEffectRadiusMetres", ((radius + read.base("AreaOfEffect")) * percent / 100.0).floor() / 10.0);
+    (1.0 + increased / 100.0, read.more(&area) * (1.0 + step("StepExertedArea") / 100.0))
 }
 
 fn gains_seals(read: &Character) -> bool {

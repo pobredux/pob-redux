@@ -75,6 +75,7 @@ pub struct IncomingType {
     pub enemy_mult: f64,
     pub taken_as: PerType,
     pub resist_mult: f64,
+    pub own_resist_mult: f64,
     pub reduction: f64,
     pub reduction_max: f64,
     pub overwhelm: f64,
@@ -267,7 +268,7 @@ impl Survival {
     }
 
     fn total_reduction(&self, kind: &IncomingType, raw: f64, rounded: bool) -> f64 {
-        let hit = if self.game == Game::Poe1 { raw * kind.resist_mult } else { raw };
+        let hit = if self.game == Game::Poe1 { raw * kind.own_resist_mult } else { raw };
         let armour = self.armour_reduction(kind.armour, hit);
         let armour = if rounded { (armour * 100.0).round() / 100.0 } else { armour };
         ((armour.min(kind.reduction_max) + kind.reduction).min(kind.reduction_max) - kind.overwhelm).max(0.0)
@@ -290,7 +291,7 @@ impl Survival {
     /// What armour alone takes off the configured hit, as PoB rounds it.
     pub fn configured_armour_reduction(&self, kind: usize) -> f64 {
         let (own, raw) = (&self.types[kind], self.configured_raw()[kind]);
-        let hit = if self.game == Game::Poe1 { raw * own.resist_mult } else { raw };
+        let hit = if self.game == Game::Poe1 { raw * own.own_resist_mult } else { raw };
         ((self.armour_reduction(own.armour, hit) * 100.0).round() / 100.0).min(own.reduction_max)
     }
 
