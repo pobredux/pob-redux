@@ -88,10 +88,13 @@ fn uses_of(row: &LuaTable, side: Side, out: &mut BTreeSet<Use>) {
     if let Some(name) = name.filter(|_| side != Side::Enemy) {
         keep(out, Use::Modifier(name.to_string()));
     }
-    let inner = row.table("value").and_then(|value| value.table("mod"));
+    let value = row.table("value");
+    let inner = value.and_then(|value| value.table("mod"));
+    let is_for_others = || value.is_some_and(|value| value.fields.iter().any(|(name, _)| matches!(name.as_str(), "onlyAllies" | "fromAllies")));
     let on = match name {
         Some("MinionModifier") => Some(Side::Minion),
         Some("EnemyModifier") => Some(Side::Enemy),
+        Some("ExtraAura") if side == Side::Player && !is_for_others() => Some(Side::Player),
         _ => None,
     };
     if let Some((inner, on)) = inner.zip(on) {

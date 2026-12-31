@@ -483,6 +483,7 @@ pub struct SkillInput {
     pub used_on_death: bool,
     #[serde(skip)]
     pub meta_trigger: Option<Box<crate::meta_trigger::MetaTrigger>>,
+    pub trigger_sources: Vec<String>,
     #[serde(skip)]
     pub link_trigger: Option<Box<crate::link_trigger::LinkTrigger>>,
     #[serde(skip)]
@@ -694,6 +695,7 @@ impl Default for SkillInput {
             trigger_rate: None,
             used_on_death: false,
             meta_trigger: None,
+            trigger_sources: Vec::new(),
             link_trigger: None,
             event_trigger: None,
             lacks_channelling: false,
@@ -988,7 +990,9 @@ impl CalcedBase {
             }
         }
         if let (Some(meta), Some(skills)) = (base.skill.meta_trigger.take(), skills) {
-            base.skill.trigger_rate = meta.rate(&base, build, skills, |source| stage(source).ok());
+            let mut sources = Vec::new();
+            base.skill.trigger_rate = meta.rate(&base, build, skills, |source| stage(source).ok(), &mut sources);
+            base.skill.trigger_sources = sources;
         }
         if base.skill.lacks_channelling {
             base.mod_db.drop_source(base.stats.damage, redux_mods::store::TRIGGER_BONUS_SOURCE);
@@ -1054,13 +1058,16 @@ impl CalcedBase {
             let group = source.main_group_index();
             let active = source.active_skill_set_ref()?.groups.get(group)?.main_active_skill.saturating_sub(1) as usize;
             if let Some(meta) = compiled.skill.meta_trigger.take() {
-                compiled.skill.trigger_rate = meta.rate(&compiled, source, skills, stage);
+                compiled.skill.trigger_rate = meta.rate(&compiled, source, skills, stage, &mut Vec::new());
             }
             let nested: Vec<_> = waiting.iter().copied().chain([(group, active)]).collect();
             compiled.settle_event_trigger(source, skills, &nested, stage);
             Some(compiled)
         };
-        if let Some(rate) = event.rate(self, build, skills, waiting, compile) {
+        let mut sources = Vec::new();
+        let rate = event.rate(self, build, skills, waiting, compile, &mut sources);
+        self.skill.trigger_sources = sources;
+        if let Some(rate) = rate {
             self.skill.trigger_rate = Some(rate);
             self.skill.no_use_time = false;
             self.skill.show_average = false;
@@ -2479,7 +2486,7 @@ impl CalcedBase {
                 &mut link,
             );
             let mut resolved = resolve(build);
-            if resolved.is_none() && build.game == Game::Poe1 {
+            if resolved.is_none() {
                 resolved = resolve(&attacking_by_default(build));
             }
             if let Some(resolved) = resolved {
@@ -4471,14 +4478,15 @@ fn apply_party_effects(build: &Build, parser: &ModParser, ctx: &EvalContext, mod
 
 fn attacking_by_default(build: &Build) -> Build {
     let gem = redux_core::Gem {
-        skill_id: "Melee".to_string(),
+        skill_id: if build.game == Game::Poe1 { "Melee" } else { "MeleeUnarmedPlayer" }.to_string(),
         level: 1,
         count: 1,
         enabled: true,
         enable_global: [true, true],
         ..Default::default()
     };
-    let group = redux_core::SocketGroup { enabled: true, main_active_skill: 1, gems: vec![gem], ..Default::default() };
+    let own_group = build.main_group_ref().cloned().unwrap_or_default();
+    let group = redux_core::SocketGroup { enabled: true, main_active_skill: 1, gems: vec![gem], source: None, slot: None, ..own_group };
     let mut own = build.clone();
     let active = own.active_skill_set_ref().map_or(0, |set| set.id);
     if let Some(set) = own.skill_sets.iter_mut().find(|set| set.id == active) {
@@ -5022,12 +5030,14 @@ pub fn conquered_passives(build: &Build, tree: &PassiveTree, bases: &ItemBaseInd
     if build.game == Game::Poe2 {
         for (socket, item) in conquering_jewels(build) {
             let Some(change) = poe2_conqueror_keystone(item).and_then(|id| bases.timeless.turned_into(id)) else { continue };
-            let near = |node: &&redux_core::Node| {
-                node.kind == redux_core::NodeKind::Keystone
-                    && node.ascendancy.is_none()
-                    && tree.node_distance(node.id, socket).is_some_and(|d| d <= POE2_CONQUEST_RADIUS)
-            };
-            nodes.extend(tree.nodes().iter().filter(near).map(|node| (node.id, change.clone())));
+            for node in tree.nodes() {
+                let is_near = || node.ascendancy.is_none() && tree.node_distance(node.id, socket).is_some_and(|d| d <= POE2_CONQUEST_RADIUS);
+                match node.kind {
+                    redux_core::NodeKind::Keystone if is_near() => _ = nodes.insert(node.id, change.clone()),
+                    redux_core::NodeKind::OnlyImage if is_near() => _ = nodes.entry(node.id).or_default(),
+                    _ => {}
+                }
+            }
         }
     }
     nodes

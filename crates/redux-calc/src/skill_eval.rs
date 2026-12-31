@@ -1318,9 +1318,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                         loyalty_recoup = val;
                     }
                     for m in skills.stat_mappings(sup.eff, &stat_name).unwrap_or(&[]) {
-                        let lacks_shield = eff.has_skill_type("RequiresShield")
-                            && parser.cond_id("UsingShield").is_some_and(|c| !ctx.condition(c));
-                        if !lacks_shield && matches!(m, SkillModMapping::Flag { name, .. } if name == "Condition:Crushed") {
+                        if matches!(m, SkillModMapping::Flag { name, .. } if name == "Condition:Crushed") {
                             mod_db.add(Modifier::new(s.enemy_crushed, ModType::Flag, 1.0).with_source(350_000));
                         }
                         if let SkillModMapping::Flag { name, global_effect: Some(ge_type), tags } = m {

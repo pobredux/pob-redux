@@ -111,10 +111,12 @@ fn cluster(read: &Read, on: &ShownTree, part: &ClusterParts, words: &ClusterWord
     }
     let added = jewel.all_mod_lines().filter_map(|line| line.text.trim().strip_prefix("Added Small Passive Skills also grant: "));
     let added: Vec<String> = added.map(str::to_string).collect();
+    let stronger = |line: &str| line.strip_prefix("Added Small Passive Skills have ")?.strip_suffix("% increased Effect")?.parse().ok();
+    let added_effect = jewel.all_mod_lines().find_map(|line| stronger(line.text.trim()));
     for &at in &part.small {
         let lines = skill.map(|own| own.lines.clone()).unwrap_or_default().into_iter().chain(added.iter().cloned()).collect();
         let (name, icon) = skill.map_or(("Nothingness", Some(NOTHING_ICON)), |own| (own.name.as_str(), own.icon.as_deref()));
-        nodes.push((at, made(part.first_id + at, NodeType::Normal, name, icon, lines)));
+        nodes.push((at, Shown { added_effect, ..made(part.first_id + at, NodeType::Normal, name, icon, lines) }));
     }
     let mut order: Vec<(u32, NodeId)> = nodes.iter().map(|(at, shown)| (*at, shown.id)).collect();
     order.sort_unstable();

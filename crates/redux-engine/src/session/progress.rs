@@ -50,7 +50,7 @@ pub(super) struct Progress {
     required: String,
 }
 
-fn points_of_line(line: &str) -> Option<(i64, bool)> {
+pub(crate) fn points_of_line(line: &str) -> Option<(i64, bool)> {
     let line = line.trim().to_ascii_lowercase();
     if let Some(rest) = line.strip_prefix("grants ") {
         let (count, rest) = rest.split_once(' ')?;
@@ -60,6 +60,18 @@ fn points_of_line(line: &str) -> Option<(i64, bool)> {
     let (count, rest) = line.split_once(' ')?;
     (rest == "passive skill points become weapon set skill points").then_some(())?;
     Some((count.parse().ok()?, true))
+}
+
+/// The lines of the taken passives, the worn items and jewels, and the custom modifiers.
+pub(crate) fn lines_in_use(engine: &crate::ReduxEngine, build: &redux_core::Build) -> Vec<String> {
+    let tree = engine.tree_for_build(build);
+    let Some(spec) = build.active_spec_ref() else { return Vec::new() };
+    let from_tree = spec.resolved_stat_lines(tree, build.active_weapon_set(), &build.class_name, &build.ascend_class_name);
+    let worn = build.equipped_items().into_iter().map(|(_, item)| item).chain(build.active_jewels().into_iter().map(|(_, item)| item));
+    let from_items = worn.flat_map(|item| item.all_mod_lines()).map(|line| line.text.clone());
+    let blocks = build.active_config_set_ref().map_or(&[][..], |set| &set.custom_mods);
+    let custom = blocks.iter().filter(|block| block.enabled).flat_map(|block| block.text.lines()).map(str::to_string);
+    from_tree.into_iter().map(|(_, line)| line).chain(from_items).chain(custom).collect()
 }
 
 impl Session {
@@ -107,15 +119,7 @@ impl Session {
     }
 
     pub(super) fn granting_lines(&self) -> Vec<String> {
-        let build = &self.build;
-        let tree = self.engine.tree_for_build(build);
-        let Some(spec) = build.active_spec_ref() else { return Vec::new() };
-        let from_tree = spec.resolved_stat_lines(tree, build.active_weapon_set(), &build.class_name, &build.ascend_class_name);
-        let worn = build.equipped_items().into_iter().map(|(_, item)| item).chain(build.active_jewels().into_iter().map(|(_, item)| item));
-        let from_items = worn.flat_map(|item| item.all_mod_lines()).map(|line| line.text.clone());
-        let blocks = build.active_config_set_ref().map_or(&[][..], |set| &set.custom_mods);
-        let custom = blocks.iter().filter(|block| block.enabled).flat_map(|block| block.text.lines()).map(str::to_string);
-        from_tree.into_iter().map(|(_, line)| line).chain(from_items).chain(custom).collect()
+        lines_in_use(&self.engine, &self.build)
     }
 
     pub(super) fn extra_points(&self) -> ExtraPoints {

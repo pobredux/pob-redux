@@ -146,6 +146,7 @@ impl MetaTrigger {
         build: &Build,
         skills: &SkillDatabase,
         compile: impl Fn(&Build) -> Option<CalcedBase>,
+        sources: &mut Vec<String>,
     ) -> Option<f64> {
         let (energy, events_per_second) = match self.event {
             EnergyEvent::Block(energy) => {
@@ -158,7 +159,7 @@ impl MetaTrigger {
             EnergyEvent::CharmCharge { energy, used_per_second } => {
                 (self.gained(energy, 1.0), used_per_second.map_or(0.0, |stat| base.ctx.stat_value(stat)))
             }
-            _ => self.best_source(build, skills, compile)?,
+            _ => self.best_source(build, skills, compile, sources)?,
         };
         if energy * events_per_second <= 0.0 {
             let from_skills = !matches!(
@@ -221,45 +222,56 @@ impl MetaTrigger {
         build: &Build,
         skills: &SkillDatabase,
         compile: impl Fn(&Build) -> Option<CalcedBase>,
+        sources: &mut Vec<String>,
     ) -> Option<(f64, f64)> {
         let weapon_set = build.active_weapon_set();
         let groups = &build.active_skill_set_ref()?.groups;
-        let mut best: Option<(f64, (f64, f64))> = None;
+        let mut found: Vec<(&str, Option<ScoredEnergy>)> = Vec::new();
         for (index, group) in groups.iter().enumerate() {
-            if !group.enabled || build.group_weapon_set(Some(group)) != weapon_set {
+            if !group.enabled || is_triggered_group(group) || build.group_weapon_set(Some(group)) != weapon_set {
                 continue;
             }
             let (actives, _) = active_candidates(build, skills, group);
             for (active, candidate) in actives.iter().enumerate() {
-                if candidate.is_triggered || candidate.eff.cast_time == 0.0 || !self.accepts(candidate.eff) {
+                if candidate.is_triggered || !self.accepts(candidate.eff) {
                     continue;
                 }
                 let Some(source) = compile(&with_main_skill(build, index, active, build.group_weapon_set(None))) else {
                     continue;
                 };
-                let Some(found) = self.source_energy(&source) else {
+                if !self.can_be_triggered_by(&source) {
                     continue;
-                };
-                let (energy, rate) = found;
-                let score = match self.event {
-                    EnergyEvent::Cast { .. } => energy * rate,
-                    _ if energy > 0.0 => rate / (self.max_energy / energy - 1e-9).ceil(),
-                    _ => 0.0,
-                };
-                if best.is_none_or(|(top, _)| score > top) {
-                    best = Some((score, found));
                 }
+                let scored = self.source_energy(&source).filter(|_| candidate.eff.cast_time > 0.0).map(|(energy, rate)| {
+                    let score = match self.event {
+                        EnergyEvent::Cast { .. } => energy * rate,
+                        _ if energy > 0.0 => rate / (self.max_energy / energy - 1e-9).ceil(),
+                        _ => 0.0,
+                    };
+                    (score, (energy, rate))
+                });
+                found.push((&candidate.eff.id, scored));
             }
         }
-        best.map(|(_, found)| found)
+        let scored = picked_sources(build, found, sources);
+        let mut best: Option<ScoredEnergy> = None;
+        for (score, own) in scored {
+            if best.is_none_or(|(top, _)| score > top) {
+                best = Some((score, own));
+            }
+        }
+        best.map(|(_, own)| own)
+    }
+
+    fn can_be_triggered_by(&self, source: &CalcedBase) -> bool {
+        let skill = &source.skill;
+        let placed = redux_mods::ModFlags::TOTEM | redux_mods::ModFlags::TRAP | redux_mods::ModFlags::MINE;
+        let hits = !skill.no_hit_damage || skill.hits_for_nothing;
+        !skill.is_triggered && !skill.is_minion && !skill.flags.intersects(placed) && (hits || matches!(self.event, EnergyEvent::Cast { .. }))
     }
 
     fn source_energy(&self, source: &CalcedBase) -> Option<(f64, f64)> {
         let skill = &source.skill;
-        let placed = redux_mods::ModFlags::TOTEM | redux_mods::ModFlags::TRAP | redux_mods::ModFlags::MINE;
-        if skill.is_triggered || skill.is_minion || skill.flags.intersects(placed) {
-            return None;
-        }
         let out = calculate(source, &[], &mut NoopBreakdown);
         let hit = &out.hit_source;
         if let EnergyEvent::Cast { per_second } = self.event {
@@ -303,6 +315,26 @@ impl MetaTrigger {
         };
         Some((self.gained(energy, hit.energy_more), rate))
     }
+}
+
+type ScoredEnergy = (f64, (f64, f64));
+
+/// The groups PoB makes for explosions and Thorns, whose skills the player never uses.
+pub(crate) fn is_triggered_group(group: &redux_core::SocketGroup) -> bool {
+    matches!(group.source.as_deref(), Some("Explode" | "Thorns"))
+}
+
+/// Names every skill that can trigger the main one, and keeps the one its group asks for when that is among them.
+pub(crate) fn picked_sources<T>(build: &Build, found: Vec<(&str, Option<T>)>, names: &mut Vec<String>) -> Vec<T> {
+    for (id, _) in &found {
+        if !names.iter().any(|name| name == id) {
+            names.push(id.to_string());
+        }
+    }
+    let group = build.active_skill_set_ref().and_then(|set| set.groups.get(build.main_group_index()));
+    let picked = group.and_then(|group| group.unread.attrs.iter().find(|(name, _)| name == "triggerSource")).map(|(_, id)| id.as_str());
+    let picked = picked.filter(|picked| found.iter().any(|(id, _)| id == picked));
+    found.into_iter().filter(|(id, _)| picked.is_none_or(|picked| picked == *id)).filter_map(|(_, own)| own).collect()
 }
 
 fn metres_rolled_per_second(base: &CalcedBase, rolled_recently: Option<CondId>, cannot_roll: Option<StatId>) -> f64 {

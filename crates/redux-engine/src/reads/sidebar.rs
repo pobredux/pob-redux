@@ -10,7 +10,7 @@ use crate::bridge::number_text::push_grouped;
 use crate::derived::Shown;
 use crate::outputs::CalcedView;
 
-pub(super) const METHODS: &[(&str, Answer)] = &[("get_sidebar", get_sidebar)];
+pub(super) const METHODS: &[(&str, Answer)] = &[("get_sidebar", get_sidebar), ("build_warnings", build_warnings)];
 
 const DOT_CAP: f64 = 35_791_394.0;
 const SKILL_SLOTS: f64 = 9.0;
@@ -534,6 +534,29 @@ pub(super) fn warnings(read: &Read, build: &Build, panel: &Panel, groups: &Group
     panel.add(&mut out, false);
     add_warnings(read, build, panel, groups, &mut out)?;
     Ok(out.warnings)
+}
+
+fn plain(text: &str) -> String {
+    let mut parts = text.split('^');
+    let mut out = parts.next().unwrap_or_default().to_string();
+    for part in parts {
+        let colour = part.strip_prefix('x').and_then(|rest| rest.split_at_checked(6)).filter(|(code, _)| code.bytes().all(|c| c.is_ascii_hexdigit()));
+        match (colour, part.strip_prefix(|c: char| c.is_ascii_digit())) {
+            (Some((_, rest)), _) | (None, Some(rest)) => out += rest,
+            _ => out.extend(["^", part]),
+        }
+    }
+    out
+}
+
+fn build_warnings(read: &Read) -> Result<Value> {
+    let build = read.settled();
+    let panel = Panel::new(read, &build)?;
+    let warnings: Vec<String> = warnings(read, &build, &panel, &read.groups(&build)?)?.iter().map(|line| plain(line)).collect();
+    let index = build.main_group_index();
+    let group = build.active_skill_set_ref().and_then(|set| set.groups.get(index));
+    let main = group.and_then(|group| read.shown_skills(&build, index, group).into_iter().nth(group.main_active_skill.max(1) as usize - 1));
+    Ok(json!({ "warnings": warnings, "mainSkillDisabled": main.and_then(|own| own.why_disabled) }))
 }
 
 fn get_sidebar(read: &Read) -> Result<Value> {

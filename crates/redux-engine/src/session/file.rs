@@ -147,6 +147,10 @@ impl Session {
         let mut build = Build::empty(self.engine.game());
         build.player_stats.clear();
         fill_gaps(&mut build, self.engine.latest_tree_version());
+        if self.options.gem_quality != 0.0 {
+            let skills = build.unread.entry("Skills".into()).or_default();
+            skills.attrs.push(("defaultGemQuality".into(), self.options.gem_quality.to_string()));
+        }
         let tree = self.engine.tree();
         let class = tree.classes.first().map_or(0, |class| class.id);
         if let Some(spec) = build.specs.first_mut() {
@@ -238,8 +242,12 @@ fn new_build(session: &mut Session, params: &Value) -> Result<Value> {
     if class.is_some() || ascendancy.is_some() || secondary.is_some() {
         session.call("select_class", &json!({ "classId": class, "ascendClassId": ascendancy, "secondaryAscendClassId": secondary, "resetTree": true }))?;
     }
+    let usual = session.options.level.clamp(1.0, 100.0);
     if !params["level"].is_null() {
         session.call("set_level", params)?;
+    } else if usual != 1.0 {
+        session.call("set_level", &json!({ "level": usual }))?;
+        session.unsaved = false;
     }
     Ok(session.summary())
 }

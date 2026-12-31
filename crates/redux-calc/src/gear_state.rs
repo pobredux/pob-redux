@@ -252,15 +252,25 @@ impl Hands {
         eff: &'a GrantedEffectDef,
         supports: impl Iterator<Item = &'a GrantedEffectDef>,
     ) -> bool {
+        self.why_unusable(game, eff, supports).is_none()
+    }
+
+    /// What PoB says about a skill that the held weapons cannot use.
+    pub(crate) fn why_unusable<'a>(
+        &self,
+        game: Game,
+        eff: &'a GrantedEffectDef,
+        supports: impl Iterator<Item = &'a GrantedEffectDef>,
+    ) -> Option<&'static str> {
         let needs_shield = ["RequiresShield", "ShieldSkill"].iter().any(|ty| eff.has_skill_type(ty)) || eff.has_base_flag("shieldAttack");
         if needs_shield && !SHIELDS.contains(&self.off.as_str()) {
-            return false;
+            return Some("This skill requires a Shield");
         }
         if eff.has_skill_type("RequiresStaff") && self.main != "Staff" {
-            return false;
+            return Some("This skill requires a Staff");
         }
         if self.takes_no_ammunition && ["CrossbowSkill", "CrossbowAmmoSkill"].iter().any(|ty| eff.has_skill_type(ty)) {
-            return false;
+            return Some(UNFIT_MAIN_HAND);
         }
         let hits_with_shield = if game == Game::Poe1 { eff.has_base_flag("shieldAttack") } else { needs_shield };
         let own = std::iter::once(eff).filter(|_| !hits_with_shield);
@@ -272,11 +282,13 @@ impl Hands {
             || self.any_one_handed && ONE_HANDED_MELEE.into_iter().any(fits)
             || self.fights_as.is_some_and(fits);
         let off_is_weapon = weapon_type(game, held(&self.off)).is_some();
-        main_fits
-            && (eff.has_skill_type("MainHandOnly")
-                || (!off_is_weapon || fits(&self.off)) && (off_is_weapon || !eff.has_skill_type("DualWieldOnly")))
+        let off_fits = eff.has_skill_type("MainHandOnly")
+            || (!off_is_weapon || fits(&self.off)) && (off_is_weapon || !eff.has_skill_type("DualWieldOnly"));
+        (!main_fits).then_some(UNFIT_MAIN_HAND).or((!off_fits).then_some("Off Hand weapon is not usable with this skill"))
     }
 }
+
+const UNFIT_MAIN_HAND: &str = "Main Hand weapon is not usable with this skill";
 
 const DEALS_NO_WEAPON_DAMAGE: [&str; 3] = ["Wand", "Staff", "Sceptre"];
 

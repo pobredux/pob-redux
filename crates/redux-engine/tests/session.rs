@@ -85,3 +85,18 @@ fn a_tree_moves_to_another_version_and_keeps_the_old_one() {
     let versions: Vec<_> = build.specs.iter().map(|spec| spec.tree_version.as_deref().unwrap_or_default()).collect();
     assert_eq!((versions, build.active_spec), (vec!["1_0", "0_5"], 2));
 }
+
+#[test]
+fn app_options_shape_the_next_new_build() {
+    for game in [Game::Poe1, Game::Poe2] {
+        let Some(mut session) = session(game) else { return };
+        assert_eq!(session.call("get_app_options", &Value::Null).unwrap()["options"]["thousandsSeparator"], ",");
+        assert!(session.call("set_app_options", &json!({ "defaultCharLevel": "90" })).is_err());
+        let set = session.call("set_app_options", &json!({ "defaultCharLevel": 90, "defaultGemQuality": 20, "decimalSeparator": null })).unwrap();
+        assert_eq!((&set["options"]["defaultCharLevel"], &set["options"]["decimalSeparator"]), (&json!(90.0), &json!(".")));
+        assert_eq!(session.call("new_build", &json!({})).unwrap()["level"], 90);
+        assert!(!session.is_unsaved());
+        assert!(session.saved_xml().unwrap().contains("defaultGemQuality=\"20\""));
+        assert_eq!(session.call("new_build", &json!({ "level": 5 })).unwrap()["level"], 5);
+    }
+}

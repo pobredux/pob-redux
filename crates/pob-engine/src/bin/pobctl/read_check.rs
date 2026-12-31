@@ -35,6 +35,10 @@ struct Tally {
     native_ms: f64,
     pob_ms: f64,
     fields: BTreeMap<String, (usize, String)>,
+    /// Calls and builds that differ only for the reasons in `because`.
+    explained: usize,
+    builds_explained: usize,
+    because: BTreeMap<&'static str, usize>,
 }
 
 /// Compares the whole JSON of every reading command the native engine answers with PoB's. The native engine starts from our data files and reads no Lua.
@@ -89,6 +93,7 @@ fn row(own: Tally) -> Value {
     json!({
         "calls": own.calls, "alike": own.alike, "builds": own.builds, "buildsAlike": own.builds_alike,
         "nativeMs": own.native_ms / calls, "pobMs": own.pob_ms / calls, "differentFields": fields.len(), "differences": shown,
+        "alikeOrExplained": own.alike + own.explained, "buildsAlikeOrExplained": own.builds_explained, "because": own.because,
     })
 }
 
@@ -145,6 +150,7 @@ fn check<'a>(
             is_settled = true;
         }
         let mut build_alike = true;
+        let mut build_explained = true;
         for params in cases(method, &build, native, &build_file) {
             let session = session_of(&engine.call("get_build", Value::Null)?.result);
             let started = Instant::now();
@@ -176,12 +182,18 @@ fn check<'a>(
                 (Err(theirs), Some(Ok(_))) => found.push(("error".into(), format!("{theirs} / the native engine answers"))),
                 (_, None) => found.push(("error".into(), "not answered".into())),
             }
-            if let (Some(dir), Some(both), false) = (keep, both, found.is_empty()) {
+            let reasons = if found.is_empty() { None } else { explain(engine, native, &session, method, &params, &found)? };
+            if let (Some(dir), Some(both), false) = (keep, both, found.is_empty() || reasons.is_some()) {
                 let case = params.to_string().replace(|c: char| !c.is_ascii_alphanumeric(), "");
                 let _ = std::fs::write(dir.join(format!("{method}-{id}-{case}.json")), both.to_string());
             }
+            build_explained &= found.is_empty() || reasons.is_some();
             let mut tallies = tallies.lock().unwrap();
             let own = tallies.entry(method).or_default();
+            own.explained += usize::from(reasons.is_some());
+            for reason in reasons.into_iter().flatten() {
+                *own.because.entry(reason).or_default() += 1;
+            }
             own.calls += 1;
             own.alike += usize::from(found.is_empty());
             own.native_ms += native_ms;
@@ -198,9 +210,121 @@ fn check<'a>(
         let own = tallies.entry(method).or_default();
         own.builds += 1;
         own.builds_alike += usize::from(build_alike);
+        own.builds_explained += usize::from(build_explained);
         whole &= build_alike;
     }
     Ok(whole)
+}
+
+const ROUTED: &[&str] = &["node_info", "node_hover", "node_path", "node_compare", "path_plan", "search_tree", "alloc_cost"];
+
+const LEVELLED: &[&str] = &["gem_tooltip", "skill_info"];
+
+/// Why an answer differs although neither is wrong, or although PoB's is. None when any field has no such reason.
+fn explain(engine: &EngineHandle, native: &ReduxEngine, session: &Session, method: &str, params: &Value, found: &[(String, String)]) -> Result<Option<BTreeSet<&'static str>>, Error> {
+    let known = |found: &[(String, String)]| found.iter().map(|(field, sample)| reason(field, sample)).collect::<Option<BTreeSet<_>>>();
+    if let Some(reasons) = known(found) {
+        return Ok(Some(reasons));
+    }
+    if LEVELLED.contains(&method) {
+        let shown = |on: bool| engine.eval(&format!("return (function(...)\n{}\nend)({on})", include_str!("shown_levels.lua")));
+        shown(true)?;
+        let theirs = engine.call(method, params.clone());
+        shown(false)?;
+        let (Ok(theirs), Some(Ok(ours))) = (theirs, answer(native, session, method, params)) else { return Ok(None) };
+        let mut left = Vec::new();
+        compare(&mut String::new(), &theirs.result, &ours, &mut left);
+        return Ok(known(&left).map(|mut reasons| {
+            reasons.insert("PoB shows a gem at another level than it calculates with");
+            reasons
+        }));
+    }
+    if method == "gem_search" {
+        let (Ok(theirs), Some(Ok(ours))) = (engine.call(method, params.clone()), answer(native, session, method, params)) else { return Ok(None) };
+        return Ok(same_gems(theirs.result, ours));
+    }
+    if method == "build_warnings" {
+        let (Ok(theirs), Some(Ok(ours))) = (engine.call(method, params.clone()), answer(native, session, method, params)) else { return Ok(None) };
+        return Ok(same_warnings(theirs.result, ours));
+    }
+    if !ROUTED.contains(&method) {
+        return Ok(None);
+    }
+    engine.call("fixed_routes", json!({ "on": true }))?;
+    let theirs = engine.call(method, params.clone());
+    engine.call("fixed_routes", json!({ "on": false }))?;
+    let (Ok(theirs), Some(Ok(ours))) = (theirs, answer(native, session, method, params)) else { return Ok(None) };
+    if method == "path_plan" && same_worth(&theirs.result, &ours) {
+        return Ok(Some(BTreeSet::from(["PoB settles routes of the same length and score by the order of a Lua table"])));
+    }
+    let mut left = Vec::new();
+    compare(&mut String::new(), &theirs.result, &ours, &mut left);
+    Ok(known(&left).map(|mut reasons| {
+        reasons.insert("PoB settles equally short routes by the order of a Lua table");
+        reasons
+    }))
+}
+
+/// The same warnings, but for the explosion that PoB counts as one more gem group.
+fn same_warnings(mut theirs: Value, mut ours: Value) -> Option<BTreeSet<&'static str>> {
+    let counted = |answer: &mut Value| {
+        let lines = answer["warnings"].as_array_mut()?;
+        let at = lines.iter().position(|line| line.as_str().is_some_and(|line| line.starts_with("You have too many gem groups")))?;
+        let line = lines.remove(at).as_str()?.to_string();
+        let numbers: Vec<i64> = line.split(|c: char| !c.is_ascii_digit()).filter_map(|own| own.parse().ok()).collect();
+        Some((numbers[0], numbers[1]))
+    };
+    let (theirs_most, theirs_used) = counted(&mut theirs)?;
+    let is_one_more = counted(&mut ours).map_or(theirs_used == theirs_most + 1, |(most, used)| most == theirs_most && used + 1 == theirs_used);
+    (is_one_more && theirs == ours).then(|| BTreeSet::from(["PoB counts the explosion skill it adds itself as a gem group"]))
+}
+
+/// The same gems with the same numbers, in an order that only rounding or an unread global effect changes.
+fn same_gems(theirs: Value, ours: Value) -> Option<BTreeSet<&'static str>> {
+    let by_id = |mut answer: Value| {
+        let gems = answer["gems"].as_array_mut().map(std::mem::take).unwrap_or_default();
+        answer["gems"] = gems.into_iter().map(|gem| (gem["gemId"].as_str().unwrap_or_default().to_string(), gem)).collect::<serde_json::Map<_, _>>().into();
+        answer
+    };
+    let (mut theirs, ours) = (by_id(theirs), by_id(ours));
+    let mut reasons = BTreeSet::new();
+    for (id, gem) in theirs["gems"].as_object_mut()? {
+        if gem["support"] == false && gem["dps"].is_number() && ours["gems"].get(id).is_some_and(|own| own["dps"].is_null()) {
+            gem.as_object_mut()?.retain(|name, _| name != "dps" && name != "dpsDiff");
+            reasons.insert("PoB ranks some skill gems only after it has read their stats for an earlier build");
+        }
+    }
+    let mut left = Vec::new();
+    compare(&mut String::new(), &theirs, &ours, &mut left);
+    if reasons.is_empty() {
+        reasons.insert("the order of gems whose numbers are equal but for rounding");
+    }
+    left.is_empty().then_some(reasons)
+}
+
+/// Two plans of the same length and score, each with steps that add up to that score.
+fn same_worth(theirs: &Value, ours: &Value) -> bool {
+    let adds_up = |plan: &Value| {
+        let steps = plan["path"].as_array().map_or(&[][..], Vec::as_slice);
+        let ids: BTreeSet<Option<u64>> = steps.iter().map(|step| step["id"].as_u64()).collect();
+        let worth: f64 = steps.iter().filter_map(|step| step["value"].as_f64()).sum();
+        steps.len() as f64 == plan["points"].as_f64().unwrap_or(-1.0) && worth == plan["score"].as_f64().unwrap_or(-1.0) && ids.contains(&plan["id"].as_u64())
+    };
+    let same = |name: &str| theirs[name].is_number() && theirs[name].as_f64() == ours[name].as_f64();
+    ["id", "points", "shortest", "extra", "score"].iter().all(|name| same(name)) && adds_up(theirs) && adds_up(ours)
+}
+
+fn reason(field: &str, sample: &str) -> Option<&'static str> {
+    if sample.starts_with("\"table: 0x") && sample.ends_with("/ \"table\"") {
+        return Some("PoB gives the address of a Lua table");
+    }
+    if field.starts_with(".config.quest") && sample.ends_with(": false / no field") {
+        return Some("PoB's save leaves out a quest option that is off");
+    }
+    if field.ends_with(".reminder[] count") && sample.starts_with("0 / ") {
+        return Some("PoB empties the reminder text of a passive that a jewel changed once");
+    }
+    None
 }
 
 /// What the overview page asks for.
