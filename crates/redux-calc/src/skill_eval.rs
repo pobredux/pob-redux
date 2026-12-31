@@ -690,6 +690,9 @@ pub(crate) fn apply_global_auras_and_buffs(
         if grants_flag(build, skills, held, grp, "Condition:CanGainRage") {
             mod_db.add(Modifier::new(parser.stats.can_gain_rage, ModType::Flag, 1.0).with_source(350_000));
         }
+        if let Some(flag) = crate::env::gains_darkness(parser).filter(|_| grants_flag(build, skills, held, grp, "Condition:CanGainDarkness")) {
+            mod_db.add(Modifier::new(flag, ModType::Flag, 1.0).with_source(350_000));
+        }
         if grants_flag(build, skills, held, grp, "Condition:CanWither") {
             mod_db.add(Modifier::new(s.can_wither, ModType::Flag, 1.0).with_source(BUFF_SOURCES.start + (g_idx as u32) * 100));
         }
@@ -5182,6 +5185,7 @@ pub(crate) fn resolve_main_active_skill(
                 ctx.set_stat_value(stat, consumed);
             }
         }
+        sk.darkness_cost = s_stats.get("support_dark_torture_darkness_cost").copied().or(sk.darkness_cost);
         let crit_wait = |suffix: &str| s_stats.get(&format!("support_inevitable_criticals_critical_strike_chance_+%_{suffix}"));
         if let (Some(per_second), Some(cap)) = (crit_wait("per_second"), crit_wait("cap")) {
             if let Some(stat) = parser.named_multiplier("SecondsSinceInevitableCrit") {

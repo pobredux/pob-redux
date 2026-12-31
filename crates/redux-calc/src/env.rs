@@ -531,6 +531,7 @@ pub struct SkillInput {
     pub mirage_cooldown: Option<f64>,
     pub sequential_time_per_projectile: Option<f64>,
     pub fires_at_once: bool,
+    pub darkness_cost: Option<f64>,
     pub impale_stacks: Option<f64>,
     pub cooldown: f64,
     /// Kept when the skill's own cooldown does not limit it.
@@ -746,6 +747,7 @@ impl Default for SkillInput {
             mirage_cooldown: None,
             sequential_time_per_projectile: None,
             fires_at_once: false,
+            darkness_cost: None,
             impale_stacks: None,
             cooldown: 0.0,
             lists_cooldown: false,
@@ -2679,7 +2681,7 @@ impl CalcedBase {
             apply_poe1_buffs(build, parser, &mut ctx, &mut mod_db);
         } else {
             apply_poe2_buffs(build, parser, &mut ctx, &mut mod_db);
-            spend_darkness(build, parser, &mut ctx, &mut mod_db);
+            spend_darkness(build, parser, &weapon_skill, &mut ctx, &mut mod_db);
         }
         if let Some(can_be_elusive) = parser.condition_flag("Condition:CanBeElusive") {
             let from_gem = skills.is_some_and(|skills| {
@@ -3708,7 +3710,7 @@ fn max_flask_charges(flask: &Item, base: &ItemBaseDef) -> f64 {
         let amount = nums.first().copied().unwrap_or(0.0);
         match norm.as_str() {
             "#% increased charges" | "#% increased maximum charges" => increased += amount,
-            "#% reduced charges" => increased -= amount,
+            "#% reduced charges" | "#% reduced maximum charges" => increased -= amount,
             "# to maximum charges" => flat += amount,
             _ => {}
         }
@@ -3863,34 +3865,51 @@ pub fn engulfs_in_darkness(build: &Build) -> bool {
     })
 }
 
-fn spend_darkness(build: &Build, parser: &ModParser, ctx: &mut EvalContext, mod_db: &mut ModDb) {
+/// The flag has one name among the calculated stats and another among those kept for display.
+pub(crate) fn gains_darkness(parser: &ModParser) -> Option<redux_mods::StatId> {
+    let name = "Condition:CanGainDarkness";
+    parser.condition_flag(name).or_else(|| parser.resolve_pob_stat(name, None).first().copied())
+}
+
+fn spend_darkness(build: &Build, parser: &ModParser, skill: &SkillInput, ctx: &mut EvalContext, mod_db: &mut ModDb) {
     use crate::skill_eval::config_checked;
     let is = |name: &str, ctx: &EvalContext| parser.skill_type_conds.get(name).is_some_and(|&id| ctx.condition(id));
     let from_stealth = ["conditionInStealth", "conditionEclipseActive"].iter().any(|option| config_checked(build, option));
     let keeps_stealth = ["Triggered", "ThrowsTrap", "DoesNotBreakStealth"].iter().any(|name| is(name, ctx));
-    if !(from_stealth && is("Attack", ctx) && !keeps_stealth) {
-        return;
-    }
-    if let Some(ambushing) = parser.cond_id("Ambushing") {
+    let ambushes = from_stealth && is("Attack", ctx) && !keeps_stealth;
+    let ambushing = parser.cond_id("Ambushing");
+    if let Some(ambushing) = ambushing.filter(|_| ambushes) {
         ctx.set_condition(ambushing, true);
     }
     let store = mod_db.overlay(&[]);
-    let scaled = |stat: redux_mods::StatId, ctx: &EvalContext| {
-        (1.0 + store.sum(ModType::Inc, stat, ctx, &mut NoopBreakdown) / 100.0) * store.more(stat, ctx, &mut NoopBreakdown)
-    };
     let capacity = parser.extra_stat("MaximumDarkness");
-    let maximum = ((30.0 + store.sum(ModType::Base, capacity, ctx, &mut NoopBreakdown)) * scaled(capacity, ctx)).floor();
-    let gains = parser.condition_flag("Condition:CanGainDarkness").is_some_and(|flag| store.flag(flag, ctx));
+    let base = 30.0 + store.sum(ModType::Base, capacity, ctx, &mut NoopBreakdown);
+    let maximum = (base * scaled(&store, capacity, ctx)).floor();
+    let gains = gains_darkness(parser).is_some_and(|flag| store.flag(flag, ctx));
     if !(gains || engulfs_in_darkness(build) || maximum > 30.0) {
         return;
     }
     let held = crate::skill_eval::config_number(build, "multiplierDarkness").filter(|_| !config_checked(build, "conditionEclipseActive"));
-    let spent = (held.unwrap_or(maximum).clamp(0.0, maximum) * scaled(parser.extra_stat("DarknessEffect"), ctx)).round();
-    for stat in ["DarknessExpended", "DarknessConsumedByAmbush"].iter().filter_map(|var| parser.named_multiplier(var)) {
-        ctx.set_stat_value(stat, spent);
+    let held = held.unwrap_or(maximum).clamp(0.0, maximum);
+    let with_support = skill.darkness_cost.is_some_and(|cost| held >= cost);
+    if !(ambushes || with_support) {
+        return;
+    }
+    if let Some(ambushing) = ambushing {
+        ctx.set_condition(ambushing, true);
+    }
+    let spent = (held * scaled(&store, parser.extra_stat("DarknessEffect"), ctx)).round();
+    for (var, given) in [("DarknessExpended", true), ("DarknessConsumedByAmbush", from_stealth)] {
+        if let Some(stat) = parser.named_multiplier(var).filter(|_| given) {
+            ctx.set_stat_value(stat, spent);
+        }
     }
     let bonus = Modifier::new(parser.stats.damage, ModType::More, 2.0 * spent);
     mod_db.add(bonus.with_flags(ModFlags::ATTACK, KeywordFlags::empty()).with_source(900_002));
+}
+
+fn scaled(store: &redux_mods::LayeredModStore, stat: redux_mods::StatId, ctx: &EvalContext) -> f64 {
+    (1.0 + store.sum(ModType::Inc, stat, ctx, &mut NoopBreakdown) / 100.0) * store.more(stat, ctx, &mut NoopBreakdown)
 }
 
 fn archon_buff(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &ModDb) -> Vec<Modifier> {
