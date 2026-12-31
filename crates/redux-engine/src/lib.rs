@@ -8,6 +8,7 @@ mod leech;
 mod outputs;
 pub mod session;
 pub mod reads;
+mod trade_ids;
 #[cfg(test)]
 mod shown_tests;
 mod saved_numbers;

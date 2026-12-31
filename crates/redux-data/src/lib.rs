@@ -24,6 +24,7 @@ pub mod schema;
 pub mod sidebar_words;
 pub mod skills;
 pub mod timeless;
+pub mod trade_words;
 pub mod words;
 
 pub use bases::{BaseParts, ItemBaseIndex};

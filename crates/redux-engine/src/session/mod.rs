@@ -21,6 +21,7 @@ pub(crate) mod progress;
 mod restore;
 mod sets;
 mod skills;
+mod trade;
 mod tree;
 mod tree_version;
 
@@ -38,7 +39,7 @@ const UNDO_STEPS: usize = 50;
 type Method = fn(&mut Session, &Value) -> Result<Value>;
 
 const AREAS: &[&[(&str, Method)]] =
-    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS, import_character::METHODS, import_planner::METHODS, export_planner::METHODS];
+    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS, import_character::METHODS, import_planner::METHODS, export_planner::METHODS, trade::METHODS, trade::search::METHODS, trade::similar::METHODS, trade::results::METHODS, trade::online::METHODS];
 
 pub struct Session {
     engine: ReduxEngine,
@@ -63,6 +64,7 @@ pub struct Session {
     /// The charm slots each item set last had.
     charm_limits: rustc_hash::FxHashMap<u32, u32>,
     options: options::AppOptions,
+    trader: trade::Trader,
     undo: Vec<Build>,
     redo: Vec<Build>,
 }
@@ -110,6 +112,7 @@ impl Session {
             charm_limits: Default::default(),
             companion: Default::default(),
             options: Default::default(),
+            trader: Default::default(),
             undo: Vec::new(),
             redo: Vec::new(),
         };

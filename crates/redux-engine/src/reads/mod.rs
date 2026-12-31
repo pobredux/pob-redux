@@ -46,14 +46,17 @@ use redux_data::describe::{SkillTexts, StatWords};
 use redux_data::line_uses::LineUses;
 use redux_data::monster_words::MonsterWords;
 use redux_data::sidebar_words::SidebarWords;
+use redux_data::trade_words::TradeWords;
 use redux_items::data::ItemData;
 use redux_data::words::{ChangedPassives, ClusterWords, ConfigWords, PassiveMods, UnreadLines};
 use rustc_hash::FxHashMap;
 use serde_json::Value;
 
 use crate::data_files::WordsSource;
+use crate::trade_ids::SiteIds;
 use crate::ReduxEngine;
 use tree_words::TreeWords;
+pub(crate) use sidebar::Tally;
 
 /// What the session knows about the open build and the build's file does not hold.
 #[derive(Clone, Debug, Default)]
@@ -117,6 +120,8 @@ pub(crate) struct Words {
     line_uses: OnceLock<LineUses>,
     skill_texts: OnceLock<SkillTexts>,
     item_stats: OnceLock<StatWords>,
+    trade: OnceLock<TradeWords>,
+    site_ids: OnceLock<SiteIds>,
     monsters: OnceLock<MonsterWords>,
     sidebar: OnceLock<SidebarWords>,
     items: OnceLock<ItemData>,
@@ -174,7 +179,16 @@ impl Words {
         Ok(self.items.get_or_init(|| own))
     }
 
-    fn sidebar(&self) -> Result<&SidebarWords> {
+    pub(crate) fn trade(&self) -> Result<&TradeWords> {
+        filled(&self.trade, self.source.as_ref(), WordsSource::trade)
+    }
+
+    pub(crate) fn site_ids(&self, game: Game) -> Result<&SiteIds> {
+        let words = self.trade()?;
+        Ok(self.site_ids.get_or_init(|| SiteIds::new(game, words)))
+    }
+
+    pub(crate) fn sidebar(&self) -> Result<&SidebarWords> {
         filled(&self.sidebar, self.source.as_ref(), WordsSource::sidebar)
     }
 

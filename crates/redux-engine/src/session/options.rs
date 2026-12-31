@@ -12,7 +12,7 @@ pub(super) struct AppOptions {
     decimal: String,
     pub gem_quality: f64,
     pub level: f64,
-    affix_quality: f64,
+    pub affix_quality: f64,
 }
 
 impl Default for AppOptions {
