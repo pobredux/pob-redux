@@ -46,6 +46,8 @@ pub struct Session {
     trees: Vec<TreeHistory>,
     name: String,
     file: Option<PathBuf>,
+    /// When the file was last changed, as far as this session knows.
+    file_stamp: Option<u64>,
     revision: u64,
     generation: u64,
     /// The build the user picked, which the ones opened by a tool belong to.
@@ -96,6 +98,7 @@ impl Session {
             trees: Vec::new(),
             name: "Unnamed build".into(),
             file: None,
+            file_stamp: None,
             revision: 0,
             generation: 0,
             root: 0,

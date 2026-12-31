@@ -120,3 +120,30 @@ fn a_two_handed_weapon_takes_the_off_hand_out() {
         assert_eq!(worn(&session), json!(0));
     }
 }
+
+#[test]
+fn auto_save_leaves_a_file_that_something_else_changed() {
+    let Some(mut session) = session(Game::Poe2) else { return };
+    let file = std::env::temp_dir().join(format!("redux-auto-save-{}.xml", std::process::id()));
+    call(&mut session, "set_level", json!({ "level": 20 }));
+    call(&mut session, "save_build_file", json!({ "path": file }));
+    let old = std::fs::read_to_string(&file).unwrap();
+    let auto = |session: &mut Session, level: u32| {
+        let generation = call(session, "set_level", json!({ "level": level }))["generation"].clone();
+        let generation = if generation.is_null() { call(session, "get_build", json!({}))["generation"].clone() } else { generation };
+        call(session, "save_build_file", json!({ "auto": true, "generation": generation }))
+    };
+    assert_eq!(auto(&mut session, 30)["ok"], true);
+    let mine = call(&mut session, "save_build_xml", json!({}));
+    let later = std::time::SystemTime::now() + std::time::Duration::from_secs(5);
+    std::fs::write(&file, old).unwrap();
+    std::fs::File::options().write(true).open(&file).unwrap().set_modified(later).unwrap();
+    assert_eq!(auto(&mut session, 40), json!({ "skipped": "changed" }));
+
+    let snapshot = |unsaved: bool| json!({ "xml": mine["xml"], "path": file, "fileModified": mine["fileModified"], "unsaved": unsaved });
+    assert_eq!(call(&mut session, "load_build_xml", snapshot(false))["level"], 20);
+    let kept = call(&mut session, "load_build_xml", snapshot(true));
+    assert_eq!((&kept["level"], &kept["unsaved"]), (&json!(30), &json!(true)));
+    assert_eq!(auto(&mut session, 41), json!({ "skipped": "changed" }));
+    std::fs::remove_file(&file).unwrap();
+}

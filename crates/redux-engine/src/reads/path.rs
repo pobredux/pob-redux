@@ -19,6 +19,10 @@ struct Step {
     remove: bool,
 }
 
+pub(super) fn plain(text: &str) -> String {
+    [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&apos;", "'"), ("&amp;", "&")].iter().fold(text.to_string(), |text, (escaped, own)| text.replace(escaped, own))
+}
+
 pub(super) fn attribute<'x>(element: &'x str, name: &str) -> Option<&'x str> {
     let open = format!(" {name}=\"");
     let from = element.find(&open)? + open.len();

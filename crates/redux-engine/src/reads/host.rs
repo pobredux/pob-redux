@@ -50,7 +50,7 @@ fn linked_character(read: &Read) -> Result<Value> {
     Ok(json!({
         "linked": true,
         "realm": saved("lastRealm").map(str::to_lowercase),
-        "league": saved("lastLeague"),
+        "league": saved("lastLeague").map(path::plain),
         "name": names.into_iter().find(|name| hidden_name(name) == hash),
     }))
 }

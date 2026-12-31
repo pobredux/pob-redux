@@ -11,13 +11,13 @@ use super::{failed, whole, Method, Session};
 
 pub(super) const METHODS: &[(&str, Method)] = &[
     ("new_build", new_build),
-    ("load_build_xml", |s, p| s.open(text(p, "xml")?, p["name"].as_str().unwrap_or("Imported build"), p["path"].as_str().map(PathBuf::from))),
+    ("load_build_xml", load_xml),
     ("load_build_code", |s, p| s.open(&share_code::decode(text(p, "code")?)?, p["name"].as_str().unwrap_or("Imported build"), None)),
     ("load_build_file", |s, p| {
         let path = Path::new(text(p, "path")?);
         s.open(&std::fs::read_to_string(path)?, &name_of(path), Some(path.into()))
     }),
-    ("save_build_xml", |s, _| Ok(json!({ "xml": s.saved_xml()?, "fileModified": s.file.as_deref().and_then(modified), "unsaved": s.unsaved }))),
+    ("save_build_xml", |s, _| Ok(json!({ "xml": s.saved_xml()?, "fileModified": s.file_stamp, "unsaved": s.unsaved }))),
     ("save_build_code", |s, _| Ok(json!({ "code": share_code::encode(&s.saved_xml()?)? }))),
     ("save_build_file", save_file),
     ("set_build_name", set_name),
@@ -190,6 +190,7 @@ impl Session {
         self.refit = Refit::InUse;
         settled?;
         self.trees = self.build.specs.iter().map(TreeHistory::new).collect();
+        self.file_stamp = file.as_deref().and_then(modified);
         (self.name, self.file) = (name.into(), file);
         self.attribute = redux_core::spec::AttributeChoice::Str;
         self.unsaved = false;
@@ -225,6 +226,28 @@ impl Session {
         put_mains(&mut build);
         write_build_xml(&build, &numbers)
     }
+}
+
+/// Unsaved work wins over the file; a saved copy gives way to a file that changed after it.
+fn load_xml(session: &mut Session, params: &Value) -> Result<Value> {
+    let path = params["path"].as_str().map(PathBuf::from);
+    let (stamp, unsaved) = (params["fileModified"].as_u64(), params["unsaved"].as_bool());
+    if let Some(path) = path.as_deref().filter(|own| unsaved != Some(true) && stamp.is_some() && modified(own).is_some_and(|own| Some(own) != stamp)) {
+        let newer = std::fs::read_to_string(path).map_err(Into::into).and_then(|xml| session.open(&xml, &name_of(path), Some(path.into())));
+        if newer.is_ok() {
+            return newer;
+        }
+    }
+    let is_file = path.is_some();
+    let answer = session.open(text(params, "xml")?, params["name"].as_str().unwrap_or("Imported build"), path)?;
+    if unsaved != Some(true) {
+        return Ok(answer);
+    }
+    session.unsaved = true;
+    if is_file && stamp.is_some() {
+        session.file_stamp = stamp;
+    }
+    session.answer("get_build")
 }
 
 fn new_build(session: &mut Session, params: &Value) -> Result<Value> {
@@ -278,16 +301,20 @@ fn save_file(session: &mut Session, params: &Value) -> Result<Value> {
     if params["auto"] == true && (params["generation"].as_u64() != Some(session.generation) || !session.unsaved) {
         return Ok(json!({ "skipped": "current" }));
     }
+    if params["auto"] == true && modified(&path) != session.file_stamp {
+        return Ok(json!({ "skipped": "changed" }));
+    }
     let xml = session.saved_xml()?;
     write_file(&path, &xml)?;
     if asked.is_some() {
         (session.name, session.file) = (name_of(&path), Some(path.clone()));
     }
     session.unsaved = false;
+    session.file_stamp = modified(&path);
     session.saves += 1;
     let mut answer = json!({ "ok": true, "path": session.file.as_ref().map(|path| path.to_string_lossy()), "unsaved": false });
     if params["snapshot"] == true {
-        answer["snapshot"] = json!({ "xml": xml, "fileModified": modified(&path), "unsaved": false });
+        answer["snapshot"] = json!({ "xml": xml, "fileModified": session.file_stamp, "unsaved": false });
         answer["generation"] = json!(session.generation);
         answer["rev"] = json!(session.revision);
     }
