@@ -287,17 +287,17 @@ fn level_in_table(effect: &GrantedEffectDef, level: u32) -> u32 {
 fn matching(build: &Build, set: &SkillSet, grant: &Grant, taken: &[bool], (sets, opened): (u32, bool), skills: &SkillDatabase) -> (Option<usize>, Option<usize>) {
     let same_skill = |group: &SocketGroup| group.gems.first().is_some_and(|gem| gem.skill_id == grant.skill_id);
     let owned = |group: &SocketGroup| group.source.as_deref() == Some(&grant.source) && group.slot == grant.slot && same_skill(group);
+    let effect = skills.effects.get(&grant.skill_id);
+    let same_level = |group: &SocketGroup| group.gems[0].level == grant.level;
     if build.game == Game::Poe1 {
-        return (set.groups.iter().position(|group| owned(group) && group.gems[0].level == grant.level), None);
+        return (set.groups.iter().position(|group| owned(group) && same_level(group)), None);
     }
     let default = grant.source == DEFAULT_ATTACK;
-    let effect = skills.effects.get(&grant.skill_id);
     let from_here = effect.is_some_and(|effect| if grant.slot.is_some() { effect.from_item } else { effect.from_tree });
     let adopts = |group: &SocketGroup| {
         let in_all = (1..=sets).all(|set| !group.excluded_weapon_sets[set as usize - 1]);
         let own_set = Some(group.weapon_set(build.active_weapon_set())) == grant.weapon_set;
-        let same_level = |level: u32| level == grant.level || effect.is_some_and(|effect| level == level_in_table(effect, grant.level));
-        group.source.is_none() && same_skill(group) && if default { in_all || own_set } else { from_here && same_level(group.gems[0].level) }
+        group.source.is_none() && same_skill(group) && if default { in_all || own_set } else { from_here && same_level(group) }
     };
     // Older builds keep a default attack under the weapon that grants it.
     let older = |group: &SocketGroup| default && same_skill(group) && group.slot == grant.slot && group.source.is_some() && group.source == grant.held;
@@ -343,7 +343,12 @@ fn chosen_form<'a>(build: &Build, set: &SkillSet, slot: &str, (weapon_set, sets)
 fn regrant(build: &mut Build, calcs_group: &mut usize, opened: bool, tree: &PassiveTree, bases: Option<&ItemBaseIndex>, skills: &SkillDatabase) {
     let mut usable = Cow::Borrowed(&*build);
     drop_items_the_tree_forbids(&mut usable, Some(tree));
-    let granted = grants(&usable, tree, bases, skills);
+    let mut granted = grants(&usable, tree, bases, skills);
+    for grant in &mut granted {
+        if let Some(effect) = skills.effects.get(&grant.skill_id) {
+            grant.level = level_in_table(effect, grant.level);
+        }
+    }
     let worn: Vec<(String, u32)> = worn_items(&usable).into_iter().map(|(slot, item)| (slot, item.id)).collect();
     let mut passives = passives_from_gear(&usable, tree);
     passives.extend(build.active_spec_ref().into_iter().flat_map(|spec| spec.allocated.iter().copied()));

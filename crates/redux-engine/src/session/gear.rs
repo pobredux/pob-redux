@@ -280,7 +280,7 @@ impl Session {
             let held = self.held(&slot.name);
             let Some(item) = self.build.items.get(&held) else { continue };
             let closed = self.game() == Game::Poe1 && slot.held_by.is_some() && self.is_inactive(&slot);
-            if closed || !self.fits(item, &slot.name) {eprintln!("DBG {} closed {closed} base {:?}", slot.name, self.engine.bases().for_item(item).map(|b| (b.name.clone(), b.item_class.clone())));
+            if closed || !self.fits(item, &slot.name) {
                 self.put(&slot.name, 0);
             }
         }
