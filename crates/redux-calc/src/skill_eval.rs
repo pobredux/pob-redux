@@ -4717,6 +4717,7 @@ pub(crate) fn resolve_main_active_skill(
             if hollow_palm && main_eff.weapon_types.iter().any(|t| t == "Quarterstaff") {
                 let (min, max) = rules.hollow_palm_damage(eff_level);
                 palm_damage = [min, max];
+                sk.blade_added[0] = [sk.blade_added[0][0] + min, sk.blade_added[0][1] + max];
                 w.phys_min += min;
                 w.phys_max += max;
             }
