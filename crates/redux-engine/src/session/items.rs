@@ -17,6 +17,8 @@ pub(super) const COMMANDS: [&str; 34] = [
     "item_variants", "item_shape", "item_enchants", "item_crucible", "catalyst_info", "item_modifier_options", "item_anoints", "item_corruptions",
 ];
 
+const FITS_EVERY_GROUP: [&str; 5] = ["item_edit", "equip_item_raw", "item_db_equip", "craft_item", "craft_rare"];
+
 const DIFFERENCES: &str = "showStatDifferences";
 
 /// The item as a build file holds it.
@@ -45,7 +47,8 @@ impl Session {
             Change::Item(item) => (item, None),
             Change::Equip { item, slot } => (item, Some(slot)),
         };
-        self.keep_item(saved(&item, data)?, slot)?;
+        let refit = if FITS_EVERY_GROUP.contains(&method) { Refit::Every } else { Refit::InUse };
+        self.keep_item(saved(&item, data)?, slot, refit)?;
         let mut value = own.value;
         let warned = match method {
             "equip_item_raw" | "item_db_equip" => Some(true),
@@ -61,7 +64,7 @@ impl Session {
         Ok(value)
     }
 
-    fn keep_item(&mut self, item: redux_core::Item, slot: Option<String>) -> Result<()> {
+    fn keep_item(&mut self, item: redux_core::Item, slot: Option<String>, refit: Refit) -> Result<()> {
         self.edit(|own| {
             let id = item.id;
             if own.build.items.insert(id, item).is_none() {
@@ -71,7 +74,7 @@ impl Session {
                 own.put(&slot, id);
             }
             own.drop_misfits();
-            own.refit = Refit::Every;
+            own.refit = refit;
             Ok(())
         })
     }
