@@ -317,6 +317,7 @@ impl ModDb {
 pub const BUFF_SOURCES: std::ops::Range<u32> = 300_000..350_000;
 pub const SKILL_SOURCES: std::ops::Range<u32> = 400_000..450_000;
 pub const TRIGGER_BONUS_SOURCE: u32 = 440_000;
+pub const BONUS_EFFECT_SOURCE: u32 = 960_000;
 
 fn nearest_percent(multiplier: f64) -> f64 {
     (multiplier * 100.0 + 0.5).floor() / 100.0

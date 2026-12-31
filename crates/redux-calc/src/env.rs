@@ -2247,6 +2247,9 @@ impl CalcedBase {
                     } else {
                         scale_mod_value(parser, &m, effect / 100.0)
                     };
+                    if build.game == Game::Poe2 {
+                        m.source_id = redux_mods::store::BONUS_EFFECT_SOURCE;
+                    }
                     mod_db.add(m);
                 }
             }
