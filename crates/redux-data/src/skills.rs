@@ -171,6 +171,26 @@ pub enum GemPropertyGate {
     SupportCount { count: usize, exact: bool },
 }
 
+pub const COSTS: [&str; 17] = [
+    "Mana",
+    "Life",
+    "ES",
+    "Ward",
+    "Soul",
+    "Rage",
+    "ManaPercent",
+    "LifePercent",
+    "ESPercent",
+    "WardPercent",
+    "ManaPerMinute",
+    "LifePerMinute",
+    "ESPerMinute",
+    "WardPerMinute",
+    "ManaPercentPerMinute",
+    "LifePercentPerMinute",
+    "ESPercentPerMinute",
+];
+
 #[derive(Clone, Debug, Default)]
 pub struct SkillLevelDef {
     pub values: Vec<f64>,
@@ -195,6 +215,8 @@ pub struct SkillLevelDef {
     pub mana_cost: Option<f64>,
     pub life_cost: Option<f64>,
     pub mana_cost_per_minute: Option<f64>,
+    /// Every cost by its place in `COSTS`.
+    pub costs: [f64; COSTS.len()],
     pub has_cost: bool,
 }
 
@@ -905,6 +927,7 @@ impl SkillDatabase {
                 mana_cost: s.mana_cost.or(g.mana_cost),
                 life_cost: s.life_cost.or(g.life_cost),
                 mana_cost_per_minute: s.mana_cost_per_minute.or(g.mana_cost_per_minute),
+                costs: if s.has_cost { s.costs } else { g.costs },
                 has_cost: s.has_cost || g.has_cost,
             }),
             (Some(g), None) => Some(g.clone()),
@@ -1001,6 +1024,7 @@ impl SkillDatabase {
                 mana_cost: s.mana_cost.or(g.mana_cost),
                 life_cost: s.life_cost.or(g.life_cost),
                 mana_cost_per_minute: s.mana_cost_per_minute.or(g.mana_cost_per_minute),
+                costs: if s.has_cost { s.costs } else { g.costs },
                 has_cost: s.has_cost || g.has_cost,
             }),
             (Some(g), None) => Some(g.clone()),
@@ -1683,6 +1707,10 @@ fn parse_level_line(line: &str) -> Option<(u32, SkillLevelDef)> {
     row.mana_cost = extract_num_field(costs, "Mana = ");
     row.life_cost = extract_num_field(costs, "Life = ");
     row.mana_cost_per_minute = extract_num_field(body, "ManaPerMinute = ");
+    row.costs = COSTS.map(|name| {
+        let named = |cost: &&str| cost.trim().split_once(" = ").is_some_and(|(key, _)| key == name);
+        costs.split(',').find(named).and_then(|cost| cost.split_once('=')?.1.trim().parse().ok()).unwrap_or(0.0)
+    });
     row.has_cost = body.contains("cost = { ");
 
     if let Some(si_idx) = body.find("statInterpolation = {") {
@@ -1948,7 +1976,16 @@ fn part_and_condition_tags(inner: &str) -> Vec<SkillModTag> {
         .iter()
         .map(|arg| arg.trim())
         .filter(|arg| arg.starts_with('{'))
-        .filter_map(|arg| match extract_str_field(arg, "type = \"")?.as_str() {
+        .flat_map(|arg| {
+            let limits = ["limitTotal = true", "limitVar = \""].iter().all(|field| arg.contains(field));
+            let limit = extract_str_field(arg, "limitVar = \"").filter(|_| limits).map(|var| SkillModTag::LimitVar { var, total: true });
+            [part_or_condition_tag(arg), limit].into_iter().flatten()
+        })
+        .collect()
+}
+
+fn part_or_condition_tag(arg: &str) -> Option<SkillModTag> {
+    match extract_str_field(arg, "type = \"")?.as_str() {
             "SkillPart" => parse_skill_part(arg),
             "Condition" if !arg.contains("AffectedByVaal") => Some(SkillModTag::Condition {
                 var: extract_str_field(arg, "var = \"")?,
@@ -1985,8 +2022,7 @@ fn part_and_condition_tags(inner: &str) -> Vec<SkillModTag> {
             }),
             "Skill" => parse_skill_part(arg),
             _ => None,
-        })
-        .collect()
+    }
 }
 
 fn parse_skill_part(arg: &str) -> Option<SkillModTag> {

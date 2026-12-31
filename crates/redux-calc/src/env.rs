@@ -497,6 +497,8 @@ pub struct SkillInput {
     pub base_mana_cost: f64,
     pub base_life_cost: f64,
     pub costs_mana_per_second: bool,
+    /// Every cost of one use or minute, by its place in `redux_data::skills::COSTS`.
+    pub costs: [f64; redux_data::skills::COSTS.len()],
     pub cost_multiplier: f64,
     pub rf_life_mult: f64,
     pub rf_mana_mult: f64,
@@ -703,6 +705,7 @@ impl Default for SkillInput {
             base_mana_cost: 0.0,
             base_life_cost: 0.0,
             costs_mana_per_second: false,
+            costs: Default::default(),
             cost_multiplier: 1.0,
             rf_life_mult: 0.0,
             rf_mana_mult: 0.0,

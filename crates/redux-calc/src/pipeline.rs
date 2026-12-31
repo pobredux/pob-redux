@@ -3904,8 +3904,15 @@ fn calculate_hand<B: BreakdownSink>(
         .map_or(1.0, |w| 1.0 + base.combat.nearby_allies.min(5.0) * w.rallying_pct_per_ally / 100.0 * exert_uptime(w));
     let fist_of_war_pct = store.sum(ModType::Base, s.fist_of_war_more, &ctx, sink);
     let fist_of_war_cooldown = store.sum(ModType::Base, s.fist_of_war_cooldown, &ctx, sink);
+    if B::RECORDS && base.game == Game::Poe1 && skill.is_slam {
+        let more = warcries.iter().map(|w| (w.area_more * exert_uptime(w) + 1e-9).floor()).fold(0.0, f64::max);
+        sink.outputs([("StepExertedArea", more)]);
+    }
     let fist_of_war_more = if base.game == Game::Poe1 && skill.is_slam && fist_of_war_cooldown > 0.0 {
         let uptime = if skill.warcry_max { 1.0 } else { (1.0 / speed.max(0.05) / fist_of_war_cooldown).min(1.0) };
+        if B::RECORDS {
+            sink.outputs([("StepBoostedUptime", uptime)]);
+        }
         1.0 + fist_of_war_pct / 100.0 * uptime
     } else {
         1.0

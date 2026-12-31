@@ -1,6 +1,6 @@
 use std::hash::{Hash, Hasher};
 
-use redux_calc::{CalcOutput, CalcedBase, FullDps, SkillInput};
+use redux_calc::{CalcOutput, CalcedBase, FullDps, RepeatMode, SkillInput};
 use redux_core::Game;
 use redux_mods::parser::is_minion_limit;
 use redux_mods::{KeywordFlags, ModFlags, ModParser, ModTag, Modifier};
@@ -28,6 +28,7 @@ pub(super) const SHOWN: &[&str] = &[
     "ExtraSpirit",
     "ExtraSpiritReserved",
     "FireDegen",
+    "FistOfWarIncAoE",
     "LifeCanOverflow",
     "LifeDegen",
     "LifeRecovery",
@@ -37,6 +38,8 @@ pub(super) const SHOWN: &[&str] = &[
     "ManaRecovery",
     "MeleeEvadeChance",
     "MeleeEvasion",
+    "MeleeWeaponRange",
+    "MeleeWeaponRangeMetre",
     "MineLayingSpeed",
     "MineThrowCount",
     "Nightguard",
@@ -46,6 +49,8 @@ pub(super) const SHOWN: &[&str] = &[
     "ReloadSpeed",
     "CannotRepeat",
     "RepeatCount",
+    "RepeatFinalAreaOfEffect",
+    "RepeatPerRepeatAreaOfEffect",
     "SealRepeatPenalty",
     "ReservedNightguard",
     "SpellBlockChanceIsLucky",
@@ -65,6 +70,8 @@ pub(super) const SHOWN: &[&str] = &[
     "TrapThrowCount",
     "TrapThrowingSpeed",
     "Tribute",
+    "UnarmedRange",
+    "UnarmedRangeMetre",
     "UseMaxUnleash",
     "WardRecovery",
 ];
@@ -248,10 +255,10 @@ fn repeats(read: &Character, skill: &SkillInput) -> f64 {
 fn uses_per_second(read: &Character, base: &CalcedBase, out: &CalcOutput) -> Option<f64> {
     let skill = &base.skill;
     let step = |name: &str| read.known.get(name);
-    if skill.costs_mana_per_second || skill.flags.contains(ModFlags::TOTEM) {
+    let cooldown = step("StepCooldown").filter(|&cooldown| cooldown > 0.0);
+    if skill.flags.contains(ModFlags::TOTEM) {
         return None;
     }
-    let cooldown = step("StepCooldown").filter(|&cooldown| cooldown > 0.0);
     if out.speed <= 0.0 && cooldown.is_none() {
         return Some(0.0);
     }
@@ -324,7 +331,7 @@ fn costs(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput
     if SHIELD_COSTS.iter().any(|name| read.base(name) != 0.0 || read.flag(name)) {
         return;
     }
-    let rate = uses_per_second(read, base, out);
+    let rate = uses_per_second(read, base, out).filter(|_| !base.skill.costs_mana_per_second);
     let unsure = rate.is_none();
     let refunded = if base.game == Game::Poe1 && !shield_pays && read.flag("Every2UseManaCostRefund") { 0.5 } else { 1.0 };
     let (mana, life) = (out.mana_cost * rate.unwrap_or(1.0) * refunded, out.life_cost * rate.unwrap_or(1.0));
@@ -334,7 +341,7 @@ fn costs(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput
         ("LifePerSecondCost", "LifePerSecondHasCost", life),
         ("ESPerSecondCost", "ESPerSecondHasCost", from_shield),
     ] {
-        if value == 0.0 || !unsure {
+        if !unsure || value == 0.0 && !base.skill.costs_mana_per_second {
             c.put(cost, value);
         }
         c.flag(has, value > 0.0);
@@ -391,9 +398,28 @@ fn area(c: &mut Compared, read: &Character, base: &CalcedBase) {
         return;
     }
     let area = ["AreaOfEffect", "AreaOfEffectPrimary"];
-    let grown = super::skill::area_scale(1.0 + read.inc(&area) / 100.0, read.more(&area));
+    let step = |name: &str| read.known.get(name).unwrap_or(0.0);
+    let mut context = read.context.clone();
+    if let Some(added) = read.names.named_multiplier("AdditionalMeleeRange") {
+        let [paces, metres] = if !base.skill.flags.contains(ModFlags::UNARMED) { ["MeleeWeaponRange", "MeleeWeaponRangeMetre"] } else { ["UnarmedRange", "UnarmedRangeMetre"] };
+        context.set_stat_value(added, (read.base(paces) + 10.0 * read.base(metres)).round());
+    }
+    let read = &Character { context, ..*read };
+    let increased = read.inc(&area) + (read.base("FistOfWarIncAoE") * step("StepBoostedUptime") + 1e-9).floor() + repeated_area(read, base);
+    let grown = super::skill::area_scale(1.0 + increased / 100.0, read.more(&area) * (1.0 + step("StepExertedArea") / 100.0));
     let percent = ((100.0 * grown.sqrt()).floor() * read.scale(&["AreaOfEffectRadius"])).floor();
     c.put("AreaOfEffectRadiusMetres", ((radius + read.base("AreaOfEffect")) * percent / 100.0).floor() / 10.0);
+}
+
+fn repeated_area(read: &Character, base: &CalcedBase) -> f64 {
+    let repeats = repeats(read, &base.skill);
+    let [each, last] = [read.inc(&["RepeatPerRepeatAreaOfEffect"]) * repeats, read.inc(&["RepeatFinalAreaOfEffect"])];
+    match base.combat.options.repeats {
+        RepeatMode::None => 0.0,
+        _ if repeats <= 0.0 => 0.0,
+        RepeatMode::Average => each / 2.0 + last / (1.0 + repeats),
+        _ => each + last,
+    }
 }
 
 fn whole(value: f64) -> f64 {
@@ -1193,6 +1219,7 @@ pub(crate) struct Shown {
     inputs: Inputs,
     summoned: Inputs,
     show_average: bool,
+    costs: Vec<(&'static str, f64)>,
 }
 
 impl Shown {
@@ -1218,6 +1245,7 @@ impl Shown {
             summoned: summoned.unwrap_or_default(),
             inputs: Inputs::new(&read, gems, base, out),
             show_average: base.skill.show_average,
+            costs: super::costs::costs(&read, base, out, uses_per_second(&read, base, out)),
         })
     }
 
@@ -1232,7 +1260,8 @@ impl Shown {
 
     pub(crate) fn number(&self, of_minion: bool, name: &str) -> Option<f64> {
         let actor = if of_minion { self.minion.as_ref()? } else { &self.player };
-        actor.values.get(name).copied()
+        let cost = self.costs.iter().find(|(cost, _)| !of_minion && *cost == name).map(|(_, value)| *value);
+        cost.or_else(|| actor.values.get(name).copied())
     }
 
     /// Everything by name: a number, `true` for a flag that is set, or `false` for what PoB leaves out.

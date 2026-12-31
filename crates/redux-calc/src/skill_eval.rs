@@ -369,6 +369,7 @@ pub struct ExertingWarcry {
     pub stored_uses: f64,
     pub intimidating: bool,
     pub rallying_pct_per_ally: f64,
+    pub area_more: f64,
     pub duration: f64,
     pub triggers: Option<CryTrigger>,
 }
@@ -2778,6 +2779,7 @@ fn exerting_warcry(
             .copied()
             .filter(|_| !instant)
             .unwrap_or(0.0),
+        area_more: stats.get("seismic_cry_base_slam_skill_area_+%_final").copied().unwrap_or(0.0),
         duration: (stats.get("base_skill_effect_duration").copied().unwrap_or(0.0) / 1000.0
             * scope.effect(mod_db, &[s.duration])
             * SERVER_TICK_RATE)
@@ -3860,11 +3862,6 @@ pub(crate) fn resolve_main_active_skill(
         if sup_eff.id == "SupportTrinity" && link.summoner.is_none() && combat.resonance_count <= 0.0 {
             combat.resonance_count = 50.0;
         }
-        if matches!(sup_eff.id.as_str(), "SupportIntensify" | "SupportPinpoint")
-            && combat.intensity_stacks.is_none()
-        {
-            combat.intensity_stacks = Some(3.0);
-        }
         if sup_eff.add_flags.iter().any(|f| f == "mine") {
             sup_adds_mine = true;
         }
@@ -4242,7 +4239,8 @@ pub(crate) fn resolve_main_active_skill(
         ("Movement", KeywordFlags::MOVEMENT),
         ("Vaal", KeywordFlags::VAAL),
     ] {
-        if main_eff.has_skill_type(ty) {
+        let added = |sup: &&GrantedEffectDef| sup.add_skill_types.iter().any(|added| added == ty);
+        if main_eff.has_skill_type(ty) || linked_supports.iter().any(added) {
             kw |= keyword;
         }
     }
@@ -4514,6 +4512,7 @@ pub(crate) fn resolve_main_active_skill(
         has_cost: lvl_row.as_ref().is_some_and(|l| l.has_cost) && !(build.game == Game::Poe1 && takes_no_supports(build, grp)),
         base_mana_cost: lvl_row.as_ref().and_then(|l| l.mana_cost).unwrap_or(0.0),
         base_life_cost: lvl_row.as_ref().and_then(|l| l.life_cost).unwrap_or(0.0),
+        costs: lvl_row.as_ref().map(|l| l.costs).filter(|_| !(build.game == Game::Poe1 && takes_no_supports(build, grp))).unwrap_or_default(),
         costs_mana_per_second: lvl_row.as_ref().is_some_and(|l| l.mana_cost_per_minute.is_some()),
         cost_multiplier: 1.0,
         rf_life_mult: 0.0,
@@ -4816,7 +4815,11 @@ pub(crate) fn resolve_main_active_skill(
                         sk.charge_damage.push(damage);
                         continue;
                     }
-                    let v = value.unwrap_or(val) / (*div).max(1e-9) * multiplied(parser, ctx, tags);
+                    let v = tags.iter().fold(value.unwrap_or(val) / (*div).max(1e-9) * multiplied(parser, ctx, tags), |v, tag| match tag {
+                        SkillModTag::TotalLimit(limit) => v.min(*limit),
+                        SkillModTag::LimitVar { var, total: true } => v.min(multiplier_from_stats(skills, main_eff, &stat_vals, var).unwrap_or(0.0)),
+                        _ => v,
+                    });
                     let grows = sk.mana_as_base_lightning <= 0.0
                         && tags.iter().any(|tag| matches!(tag, SkillModTag::PerStat { .. } | SkillModTag::PercentStat { .. }));
                     if grows && (key.ends_with("Min") || key.ends_with("Max")) {

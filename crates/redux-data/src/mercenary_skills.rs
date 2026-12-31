@@ -114,6 +114,7 @@ fn level(row: &Table<'_>) -> SkillLevelDef {
         mana_cost: cost.and_then(|cost| cost.number("Mana")),
         life_cost: cost.and_then(|cost| cost.number("Life")),
         mana_cost_per_minute: cost.and_then(|cost| cost.number("ManaPerMinute")),
+        costs: crate::skills::COSTS.map(|name| cost.and_then(|cost| cost.number(name)).unwrap_or(0.0)),
         has_cost: cost.is_some(),
         ..Default::default()
     }

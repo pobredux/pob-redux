@@ -31,7 +31,7 @@ pub use cache_bridge::{ingest_config_options, ingest_mod_cache, register_multipl
 mod mercenary;
 mod minion;
 pub use gem_level::GemParts;
-pub use env::{engulfs_in_darkness, CalcedBase, EnemyConfig, SkillInput};
+pub use env::{engulfs_in_darkness, CalcedBase, EnemyConfig, RepeatMode, SkillInput};
 pub use full_dps::{full_dps, FullDps, FullDpsLine};
 pub use item_swap::{ItemChange, SwapBase};
 pub use mercenary::uncalculated_mercenary;
