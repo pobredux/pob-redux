@@ -1,5 +1,6 @@
 //! A build the native engine owns: opened, edited, undone and saved without PoB. One file per area.
 
+mod calcs;
 mod config;
 mod file;
 mod gear;
@@ -171,6 +172,8 @@ impl Session {
         let mut calcs_group = calcs_input(build, "skill_number").map_or(0, |n| (n as usize).saturating_sub(1));
         redux_calc::after_edit(build, &mut calcs_group, self.refit, tree, bases, self.engine.skills());
         set_calcs_group(build, calcs_group);
+        calcs::follow_main_view(build);
+        calcs::show_gods(build);
         tree::drop_lost_choices(build, before, tree);
         tree::name_class(build, tree);
     }

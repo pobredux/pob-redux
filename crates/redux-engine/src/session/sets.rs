@@ -1,4 +1,4 @@
-use redux_core::{ConfigSet, ConfigValue, ItemSet, PassiveSpec, Result, SkillSet};
+use redux_core::{ConfigSet, ConfigValue, Game, ItemSet, PassiveSpec, Result, SkillSet};
 use rustc_hash::FxHashMap;
 use serde_json::{json, Map, Value};
 
@@ -798,12 +798,21 @@ impl Session {
         let links = self.links();
         let whole = |index: usize| links[index].iter().all(Option::is_some);
         let mut names: Vec<(String, usize)> = Vec::new();
-        let mut tagged = Vec::new();
+        let (mut tagged, mut older) = (Vec::new(), Vec::new());
+        let latest = self.engine.latest_tree_version();
+        let current = |index: usize| self.build.specs[index].tree_version.as_deref().is_none_or(|version| Some(version) == latest);
         for index in 0..self.build.specs.len() {
             let title = self.tree_title(index);
             let own = tags(title);
-            if own.is_empty() && whole(index) && !names.iter().any(|(name, _)| name == title) {
-                names.push((title.to_string(), index));
+            if own.is_empty() && whole(index) {
+                let named = |title: &str| KINDS.into_iter().all(|kind| self.ids(kind).len() == 1 || self.ids(kind).iter().any(|&id| self.title(kind, id) == title));
+                let label = self.build.specs[index].tree_version.as_deref().map(|version| format!("[{}] {title}", self.version_label(version)));
+                let listed = if current(index) { Some(title.to_string()) } else { label.filter(|label| named(label)) };
+                let list = if listed.is_some() { &mut names } else { &mut older };
+                let name = listed.unwrap_or_else(|| title.to_string());
+                if !list.iter().any(|(own, _)| *own == name) {
+                    list.push((name, index));
+                }
             }
             let name = Some(bare(Some(title))).filter(|name| !name.is_empty()).unwrap_or_else(|| "Default".into());
             for tag in own {
@@ -816,8 +825,19 @@ impl Session {
                 }
             }
         }
+        older.retain(|(name, _)| !names.iter().any(|(own, index)| own == name && current(*index)));
         names.extend(tagged);
+        names.extend(older);
         names
+    }
+
+    fn version_label(&self, version: &str) -> String {
+        if self.game() == Game::Poe2 {
+            return version.into();
+        }
+        let mut parts = version.splitn(3, '_');
+        let number = format!("{}.{}", parts.next().unwrap_or_default(), parts.next().unwrap_or_default());
+        parts.next().map_or(number.clone(), |kind| format!("{number} ({})", kind.replace('_', " ")))
     }
 
     fn loadouts(&self) -> Value {

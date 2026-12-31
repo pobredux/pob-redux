@@ -1,0 +1,70 @@
+use redux_core::{Build, ConfigValue, Game, Gem};
+
+use super::set_calcs_group;
+
+const TWINS: [&str; 6] = ["skillPartCalcs", "skillStageCountCalcs", "skillMineCountCalcs", "skillMinionCalcs", "skillMinionItemSetCalcs", "skillMinionSkillCalcs"];
+pub(super) const CALCS_SKILL: &str = "mainActiveSkillCalcs";
+const GODS: [&str; 3] = ["bandit", "pantheonMajorGod", "pantheonMinorGod"];
+
+fn follow_gem(gem: &mut Gem) {
+    let text = |value: Option<u32>| value.map(|value| value.to_string());
+    let own = [
+        text(gem.skill_part),
+        text(gem.skill_stage_count),
+        text(gem.skill_mine_count),
+        gem.skill_minion.clone(),
+        text(gem.skill_minion_item_set),
+        text(gem.skill_minion_skill),
+    ];
+    let base = gem.unread.attrs.iter().find(|(name, _)| name == "statSetIndex").map(|(_, value)| value.clone());
+    gem.unread.attrs.retain(|(name, _)| !TWINS.contains(&name.as_str()) && name != "statSetIndexCalcs");
+    gem.unread.attrs.extend(TWINS.iter().zip(own).filter_map(|(name, value)| Some((name.to_string(), value?))));
+    gem.unread.attrs.extend(base.map(|value| ("statSetIndexCalcs".into(), value)));
+    let lookups: Vec<String> = gem.unread.xml.iter().filter(|xml| xml.starts_with("<MinionSkillIndexLookup ")).map(|xml| xml.replace("MinionSkillIndexLookup", "MinionSkillIndexLookupCalcs")).collect();
+    gem.unread.xml.retain(|xml| !xml.starts_with("<StatSetCalcsIndex") && !xml.starts_with("<MinionSkillIndexLookupCalcs"));
+    let sets = gem.stat_sets.iter().map(|(effect, index)| format!("<StatSetCalcsIndex grantedEffect=\"{effect}\" index=\"{index}\"/>"));
+    gem.unread.xml.extend(sets.chain(lookups));
+}
+
+/// The Calcs tab shows the choices of the main view. Only its group and skill can differ.
+pub(super) fn follow_main_view(build: &mut Build) {
+    let active = build.active_skill_set;
+    for gem in build.skill_sets.iter_mut().filter(|set| set.id == active).flat_map(|set| &mut set.groups).flat_map(|group| &mut group.gems) {
+        follow_gem(gem);
+    }
+}
+
+pub(super) fn start_on_main_skill(build: &mut Build) {
+    let (active, main) = (build.active_skill_set, build.main_group_index());
+    set_calcs_group(build, main);
+    for group in build.skill_sets.iter_mut().filter(|set| set.id == active).flat_map(|set| &mut set.groups) {
+        group.unread.attrs.retain(|(name, _)| name != CALCS_SKILL);
+        group.unread.attrs.push((CALCS_SKILL.into(), group.main_active_skill.to_string()));
+    }
+}
+
+/// Older PoE1 builds keep the bandit and the gods outside the options.
+pub(super) fn take_gods(build: &mut Build) {
+    if build.game != Game::Poe1 || build.config_sets.len() > 1 {
+        return;
+    }
+    let saved = [&build.bandit, &build.pantheon_major, &build.pantheon_minor].map(|own| own.clone().filter(|own| own != "None"));
+    let Some(set) = build.config_sets.first_mut() else { return };
+    for (name, value) in GODS.iter().zip(saved) {
+        if let Some(value) = value.filter(|_| !set.inputs.contains_key(*name)) {
+            set.inputs.insert(name.to_string(), ConfigValue::String(value));
+        }
+    }
+}
+
+pub(super) fn show_gods(build: &mut Build) {
+    if build.game != Game::Poe1 {
+        return;
+    }
+    let set = build.active_config_set_ref();
+    let chosen = GODS.map(|name| match set.and_then(|set| set.inputs.get(name)) {
+        Some(ConfigValue::String(value)) => Some(value.clone()),
+        _ => Some("None".into()),
+    });
+    [build.bandit, build.pantheon_major, build.pantheon_minor] = chosen;
+}

@@ -1,0 +1,206 @@
+use std::cell::RefCell;
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use pob_engine::{EngineConfig, EngineHandle, Error};
+use redux_core::Game;
+use redux_engine::session::Session;
+use redux_engine::ReduxEngine;
+use serde_json::{json, Value};
+
+use crate::edit_check::without_mechanics;
+use crate::save_check::{chosen_stages, each_stage, failed, stage_file, stat_differences, stats};
+use crate::saved_xml::{entries, entry_differences};
+
+const RANDOM_LUA: &str = include_str!("random_edit.lua");
+
+pub struct Opts {
+    pub stages: crate::save_check::Opts,
+    pub steps: usize,
+    pub seed: u64,
+    pub answers: bool,
+    pub only: Vec<String>,
+    pub keep: Option<std::path::PathBuf>,
+}
+
+/// PoB and a build that the native engine owns, given the same edits.
+struct Pair {
+    pob: EngineHandle,
+    session: RefCell<Session>,
+    keep: Option<std::path::PathBuf>,
+}
+
+fn saved(what: &str, xml: &str) -> Result<BTreeMap<String, String>, Error> {
+    let mut all = entries(&without_mechanics(xml)).map_err(|e| Error::Other(format!("{what}: {e}")))?;
+    // Group ids are the engine's own, and an empty slot says nothing.
+    let unset = |key: &str, all: &BTreeMap<String, String>| key.contains("/Slot[") && all.get(&format!("{key}.itemId")).is_none_or(|id| id == "0");
+    let ours = |key: &str| {
+        let own = key.rsplit('/').next().unwrap_or_default();
+        own.starts_with("Skill#") && own.ends_with(".id")
+    };
+    // Placeholders are the defaults that PoB works out each time it opens a build.
+    all.retain(|key, _| !key.contains("/Placeholder["));
+    let preset = [("Items.weaponSet", "1"), ("Items.useSecondWeaponSet", "false")];
+    all.retain(|key, value| {
+        let folded = key.contains("/Calcs/Section[") || key.contains("/SocketIdURL[") && !value.starts_with("http");
+        !folded && !(key.ends_with("].title") && value == "Default") && !preset.iter().any(|(own, usual)| key.ends_with(own) && value == usual)
+    });
+    // Taking a default choice away says the same as keeping it.
+    let usual = |key: &str, value: &str| key.contains("/Input[") && matches!((key.rsplit('.').next(), value), (Some("boolean"), "false") | (Some("number"), "0") | (Some("string"), ""));
+    let unsaid: Vec<String> = all.iter().filter(|(key, value)| usual(key, value)).filter_map(|(key, _)| Some(key.rsplit_once('.')?.0.to_string())).collect();
+    all.retain(|key, _| !unsaid.iter().any(|own| key == own || key.starts_with(&format!("{own}."))));
+    // PoB works out the defences of armour again when it reads an item.
+    for text in all.iter_mut().filter(|(key, _)| key.contains("/Items/Item[")).map(|(_, text)| text) {
+        let kept: Vec<&str> = text.lines().filter(|line| !["Armour: ", "Evasion: ", "Energy Shield: ", "Ward: "].iter().any(|own| line.starts_with(own))).collect();
+        *text = kept.join("\n");
+    }
+    // An item can hold its own skill below its level, and PoB works that out again each time.
+    let from_items: Vec<String> = all.iter().filter(|(key, source)| key.ends_with(".source") && source.starts_with("Item:")).map(|(key, _)| key.replace(".source", "/Gem#1.level")).collect();
+    all.retain(|key, _| !from_items.contains(key));
+    let middle: Vec<String> = all.iter().filter(|(key, range)| key.contains("/ModRange[") && key.ends_with(".range") && *range == "0.5").map(|(key, _)| key.trim_end_matches(".range").to_string()).collect();
+    all.retain(|key, _| !middle.iter().any(|own| key == own || key.starts_with(&format!("{own}."))));
+    let empty: Vec<String> = all.keys().filter(|key| !key.contains('.') && unset(key, &all)).cloned().collect();
+    all.retain(|key, _| !ours(key) && !empty.iter().any(|slot| key == slot || key.starts_with(&format!("{slot}."))));
+    Ok(all)
+}
+
+/// One line for each part of the build that differs. A part only one side has is shown with what it holds.
+fn by_element(pob: &BTreeMap<String, String>, native: &BTreeMap<String, String>) -> Vec<String> {
+    let element = |key: &str| key.rsplit_once('.').filter(|(_, name)| !name.contains(['/', ']'])).map_or(key, |(own, _)| own).to_string();
+    let short = |own: &str| own.split('/').skip(2).collect::<Vec<_>>().join("/");
+    let mut out = Vec::new();
+    let mut alone: Vec<String> = Vec::new();
+    for (key, text) in pob.iter().map(|entry| (entry, native)).chain(native.iter().map(|entry| (entry, pob))).filter(|((key, _), other)| !other.contains_key(*key)).map(|(entry, _)| entry) {
+        let own = element(key);
+        let (side, held, other) = if pob.contains_key(key) { ("PoB", pob, native) } else { ("native", native, pob) };
+        if own != *key && other.contains_key(&own) {
+            out.push(format!("{}: only {side} has {} = {text}", short(&own), &key[own.len()..]));
+        } else if own == *key && !alone.iter().any(|above| own.starts_with(&format!("{above}/"))) {
+            let inside = held.range(own.clone()..).take_while(|(key, _)| key.starts_with(&own)).filter(|(_, text)| !text.is_empty());
+            let inside: Vec<String> = inside.map(|(key, text)| format!("{}={text}", &key[own.len()..])).collect();
+            out.push(format!("{}: only {side} has it: {}", short(&own), inside.join(" ").chars().take(260).collect::<String>()));
+            alone.push(own);
+        }
+    }
+    let shared = pob.iter().filter(|(key, text)| native.get(*key).is_some_and(|own| own != *text)).map(|(key, text)| (key.clone(), text.clone()));
+    let shared: BTreeMap<String, String> = shared.collect();
+    let theirs = shared.keys().filter_map(|key| Some((key.clone(), native.get(key)?.clone()))).collect();
+    out.extend(entry_differences("", &shared, &theirs));
+    out
+}
+
+fn answer_paths(at: &str, a: &Value, b: &Value, out: &mut BTreeMap<String, String>) {
+    match (a, b) {
+        (Value::Object(a), Value::Object(b)) => {
+            for key in a.keys().chain(b.keys().filter(|key| !a.contains_key(*key))) {
+                answer_paths(&format!("{at}.{key}"), a.get(key).unwrap_or(&Value::Null), b.get(key).unwrap_or(&Value::Null), out);
+            }
+        }
+        (Value::Array(a), Value::Array(b)) if a.len() == b.len() => a.iter().zip(b).for_each(|(a, b)| answer_paths(&format!("{at}[]"), a, b, out)),
+        _ if a == b || a.as_f64().zip(b.as_f64()).is_some_and(|(a, b)| (a - b).abs() < 1e-9) => {}
+        _ => {
+            let short = |value: &Value| value.to_string().chars().take(160).collect::<String>();
+            out.entry(at.into()).or_insert_with(|| format!("{} / {}", short(a), short(b)));
+        }
+    }
+}
+
+impl Pair {
+    fn pob_xml(&self) -> Result<String, Error> {
+        let answer = self.pob.call("save_build_xml", json!({ "native": true }))?.result;
+        Ok(answer["xml"].as_str().unwrap_or_default().into())
+    }
+
+    fn open(&self, xml: &str) -> Result<(), Error> {
+        self.pob.call("load_build_xml", json!({ "xml": xml }))?;
+        self.pob.call("load_build_xml", json!({ "xml": xml }))?;
+        self.session.borrow_mut().call("load_build_xml", &json!({ "xml": xml })).map_err(failed)?;
+        Ok(())
+    }
+
+    fn difference(&self) -> Result<Vec<String>, Error> {
+        let (pob, native) = (self.pob_xml()?, self.session.borrow().saved_xml().map_err(failed)?);
+        if let Some(folder) = &self.keep {
+            std::fs::write(folder.join("pob.xml"), &pob)?;
+            std::fs::write(folder.join("native.xml"), &native)?;
+        }
+        let (pob, native) = (saved("PoB", &pob)?, saved("native", &native)?);
+        Ok(by_element(&pob, &native))
+    }
+
+    /// The numbers PoB gives for the native save, against those for its own.
+    fn numbers(&self) -> Result<Vec<String>, Error> {
+        let (pob, native) = (self.pob_xml()?, self.session.borrow().saved_xml().map_err(failed)?);
+        let of = |xml: &str| {
+            self.pob.call("load_build_xml", json!({ "xml": xml }))?;
+            self.pob.call("load_build_xml", json!({ "xml": xml }))?;
+            stats(&self.pob)
+        };
+        let (a, b) = (of(&pob)?, of(&native)?);
+        Ok(stat_differences("PoB calculates", &a, &b).into_iter().take(5).collect())
+    }
+
+    fn next_edit(&self, seed: u64, only: &[String]) -> Result<Option<Value>, Error> {
+        for turn in 0..200 {
+            let seed = (seed + turn * 7919) % (1 << 31);
+            let call = self.pob.eval(&format!("return (function(...)\n{RANDOM_LUA}\nend)({seed})"))?;
+            let method = call[0].as_str().unwrap_or_default();
+            if (only.is_empty() || only.iter().any(|own| own == method)) && Session::methods().any(|own| own == method) {
+                return Ok(Some(call));
+            }
+        }
+        Ok(None)
+    }
+
+    fn check(&self, stage: &Value, corpus_dir: &Path, o: &Opts) -> Result<Vec<String>, Error> {
+        let file = std::fs::read_to_string(stage_file(stage, corpus_dir))?;
+        self.open(&file)?;
+        let mut out: Vec<String> = self.difference()?.into_iter().take(6).map(|at| format!("open: {at}")).collect();
+        if !out.is_empty() {
+            self.open(&self.pob_xml()?)?;
+        }
+        let id = stage["id"].as_str().unwrap_or_default();
+        let own = id.bytes().fold(o.seed, |seed, byte| seed.wrapping_mul(31).wrapping_add(u64::from(byte)));
+        for step in 0..o.steps {
+            let roll = own.wrapping_add(step as u64 * 104_729).wrapping_mul(6_364_136_223_846_793_005) >> 34;
+            let Some(call) = self.next_edit(roll, &o.only)? else { break };
+            let method = call[0].as_str().unwrap_or_default();
+            let params = if call[1].is_array() { json!({}) } else { call[1].clone() };
+            let theirs = self.pob.call(method, params.clone());
+            let ours = self.session.borrow_mut().call(method, &params);
+            let mut found = Vec::new();
+            match (&theirs, &ours) {
+                (Ok(theirs), Ok(ours)) if o.answers => {
+                    let mut paths = BTreeMap::new();
+                    answer_paths("", &theirs.result, ours, &mut paths);
+                    found.extend(paths.into_iter().map(|(at, values)| format!("answer {method}{at}: {values}")));
+                }
+                (Ok(_), Err(e)) => found.push(format!("only the native engine refuses: {e}")),
+                (Err(e), Ok(_)) => found.push(format!("only PoB refuses: {e}")),
+                _ => {}
+            }
+            out.extend(found.into_iter().map(|at| format!("{step} {method}: {at}")));
+            let differing = self.difference()?;
+            if !differing.is_empty() {
+                out.extend(differing.into_iter().take(6).map(|at| format!("{step} {method} {params}: {at}")));
+                self.open(&self.pob_xml()?)?;
+            }
+        }
+        out.extend(self.numbers()?);
+        Ok(out)
+    }
+}
+
+pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
+    let (stages, corpus_dir) = chosen_stages(&o.stages)?;
+    let boot = || {
+        let pob = EngineHandle::spawn(cfg.clone());
+        pob.wait_ready()?;
+        pob.call("idle_step", json!({ "hold": true }))?;
+        pob.call("fixed_routes", json!({ "on": true }))?;
+        let game = if pob.call("build_rev", Value::Null)?.result["game"] == "poe2" { Game::Poe2 } else { Game::Poe1 };
+        let engine = ReduxEngine::boot_from_pob_root(game, &cfg.pob_root).map_err(failed)?;
+        Ok(Pair { keep: o.keep.clone(), pob, session: RefCell::new(Session::new(engine).map_err(failed)?) })
+    };
+    each_stage(&stages, o.stages.jobs, boot, |pair, stage| pair.check(stage, &corpus_dir, &o))
+}

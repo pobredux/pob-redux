@@ -93,7 +93,7 @@ fn settled(mut answer: Value) -> Value {
         warnings.sort_by_key(Value::to_string);
     }
     if let Some(xml) = answer.get("xml").and_then(Value::as_str) {
-        let xml = without_thorns(xml);
+        let xml = without_mechanics(xml);
         // PoB numbers a skill group it adds again after each calculation, and reads a missing choice as the first.
         let kept = xml.lines().map(|line| {
             let line = line.replace("mainActiveSkill=\"nil\"", "mainActiveSkill=\"1\"");
@@ -109,19 +109,19 @@ fn attribute<'a>(line: &'a str, name: &str) -> Option<&'a str> {
     line.split_once(&format!(" {name}=\""))?.1.split('"').next()
 }
 
-/// A saved build without the Thorns group PoB drops and adds again, and with the main skill counted without it.
-fn without_thorns(xml: &str) -> String {
+/// A saved build without the groups PoB drops and adds again to show a mechanic, and with the main skill counted without them.
+pub fn without_mechanics(xml: &str) -> String {
     let active = xml.lines().find(|line| line.contains("<Skills ")).and_then(|line| attribute(line, "activeSkillSet"));
-    let (mut kept, mut in_active, mut dropping, mut groups, mut thorns) = (Vec::new(), false, false, 0, None);
+    let (mut kept, mut in_active, mut dropping, mut groups, mut left_out) = (Vec::new(), false, false, 0, Vec::new());
     for line in xml.lines() {
         if line.contains("<SkillSet ") {
             in_active = attribute(line, "id") == active;
         }
         if line.trim_start().starts_with("<Skill ") {
-            dropping = attribute(line, "source") == Some("Thorns");
+            dropping = matches!(attribute(line, "source"), Some("Thorns" | "Explode"));
             groups += usize::from(in_active);
             if dropping && in_active {
-                thorns = Some(groups);
+                left_out.push(groups);
             }
         }
         if !dropping {
@@ -129,10 +129,10 @@ fn without_thorns(xml: &str) -> String {
         }
         dropping &= !(line.contains("</Skill>") || line.ends_with("/>") && line.trim_start().starts_with("<Skill "));
     }
-    let Some(thorns) = thorns else { return kept.join("\n") };
     let counted = |line: &str, name: &str| {
-        let Some(index) = attribute(line, name).and_then(|n| n.parse::<usize>().ok()).filter(|n| *n > thorns) else { return line.to_string() };
-        line.replace(&format!(" {name}=\"{index}\""), &format!(" {name}=\"{}\"", index - 1))
+        let Some(index) = attribute(line, name).and_then(|n| n.parse::<usize>().ok()) else { return line.to_string() };
+        let before = left_out.iter().filter(|&&own| own < index).count();
+        line.replace(&format!(" {name}=\"{index}\""), &format!(" {name}=\"{}\"", index - before))
     };
     let counted = kept.into_iter().map(|line| {
         if line.contains("<Build ") {

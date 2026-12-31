@@ -3,6 +3,7 @@ use redux_core::{Game, Gem, Result, SocketGroup};
 use redux_data::{GemInfo, GrantedEffectDef};
 use serde_json::{json, Map, Value};
 
+use super::calcs::CALCS_SKILL;
 use super::sets::listed;
 use super::{calcs_input, failed, number, or_null, place, set_calcs_group, whole, Method, Session};
 
@@ -64,7 +65,7 @@ const SLOTS_WITH_GEMS: [(&str, &str); 13] = [
     ("Belt", "Belt"),
 ];
 const FORM_ERROR: &str = "only a Talisman's default attack has forms to choose";
-const CALCS_SKILL: &str = "mainActiveSkillCalcs";
+
 
 /// The gems of a group with their places. An imbued support is no gem in a socket.
 fn socketed(gems: &[Gem]) -> impl Iterator<Item = (usize, &Gem)> {
@@ -105,6 +106,20 @@ impl Session {
     fn info_of(&self, gem: &Gem) -> Option<&GemInfo> {
         let skills = self.engine.skills();
         skills.gem_for_variant(gem.variant_id.as_deref(), &gem.skill_id).or_else(|| skills.gem_for_effect(&gem.gem_id, &self.effect_of(gem)?.id))
+    }
+
+    /// A gem saved under an older name takes the name it has in the game data.
+    pub(super) fn name_gems(&mut self) {
+        let mut sets = std::mem::take(&mut self.build.skill_sets);
+        for gem in sets.iter_mut().flat_map(|set| &mut set.groups).flat_map(|group| &mut group.gems).filter(|gem| !gem.gem_id.is_empty()) {
+            if gem.name_spec.starts_with("Companion:") || gem.name_spec.starts_with("Spectre:") {
+                continue;
+            }
+            if let Some(name) = self.info_of(gem).map(|own| own.name.clone()) {
+                gem.name_spec = name;
+            }
+        }
+        self.build.skill_sets = sets;
     }
 
     pub(super) fn set_main_group(&mut self, index: usize) {
@@ -680,8 +695,6 @@ fn set_skill_options(session: &mut Session, params: &Value) -> Result<Value> {
             }
             if let Some(minion) = params["minionId"].as_str() {
                 gem.skill_minion = Some(minion.into());
-                gem.unread.attrs.retain(|(name, _)| name != "skillMinionCalcs");
-                gem.unread.attrs.push(("skillMinionCalcs".into(), minion.into()));
             }
             if let Some(skill) = whole(&params["minionSkill"]) {
                 gem.skill_minion_skill = Some(skill);

@@ -1715,7 +1715,13 @@ pub fn write_build_xml(build: &Build, numbers: &SavedNumbers) -> Result<String> 
 
     w.tag("Items");
     w.attr("activeItemSet", build.active_item_set);
-    w.attrs(&unread("Items").attrs);
+    match (build.game, build.active_item_set_ref()) {
+        (Game::Poe1, Some(set)) => w.attr("useSecondWeaponSet", set.weapon_set == 2),
+        (Game::Poe2, Some(set)) => w.attr("weaponSet", set.weapon_set),
+        _ => {}
+    }
+    let of_set = |name: &str| matches!(name, "weaponSet" | "useSecondWeaponSet");
+    unread("Items").attrs.iter().filter(|(name, _)| !of_set(name)).for_each(|(name, value)| w.attr(name, value));
     w.enter();
     let mut unordered: Vec<u32> = build.items.keys().copied().filter(|id| !build.item_order.contains(id)).collect();
     unordered.sort_unstable();

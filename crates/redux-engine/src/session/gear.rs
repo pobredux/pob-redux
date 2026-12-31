@@ -220,11 +220,9 @@ impl Session {
             let belt = self.build.items.get(&self.held("Belt"));
             return own || (life || mana) && belt.is_some_and(|belt| belt.all_mod_lines().any(|line| either(line.text.trim())));
         }
-        if class == kind || poe2 && class.strip_prefix("Transcendent ") == Some(kind) {
+        let sub_type = base.sub_type.as_deref().unwrap_or_default();
+        if class == kind || poe2 && sub_type.strip_prefix("Transcendent ") == Some(kind) {
             return true;
-        }
-        if poe2 && matches!(kind, "Arm" | "Leg") {
-            return base.name.contains("Transcendent") && base.name.contains(kind);
         }
         if let Some((holder, _)) = slot.split_once(" Jewel Socket ") {
             let holder = self.build.items.get(&self.held(holder));
@@ -234,7 +232,7 @@ impl Session {
             });
         }
         if slot.contains("Abyssal Socket") {
-            return class == "Jewel" && base.name.ends_with("Eye Jewel");
+            return class == "Jewel" && sub_type == "Abyss";
         }
         if class == "Viscera" {
             return base.tags.iter().any(|tag| *tag == format!("viscera_{}", slot.to_ascii_lowercase()));
@@ -260,16 +258,16 @@ impl Session {
     fn jewel_fits(&self, item: &Item, base: &ItemBaseDef, node: NodeId) -> bool {
         let Some(socket) = self.tree().node_by_id(node) else { return false };
         let special = item.rarity.is_unique();
-        let (charm, for_charms) = (base.name.ends_with("Charm"), socket.name == "Charm Socket");
+        let sub_type = base.sub_type.as_deref().unwrap_or_default();
+        let (charm, for_charms) = (sub_type == "Charm", socket.name == "Charm Socket");
         if self.game() == Game::Poe2 {
-            let kept_apart = base.name.starts_with("Time-Lost") || base.name == "Timeless Jewel";
-            return !(special && ITEM_GRANTED_SOCKETS.contains(&node)) && !(socket.contains_jewel_socket && (special || kept_apart));
+            return !(special && ITEM_GRANTED_SOCKETS.contains(&node)) && !(socket.contains_jewel_socket && (special || !sub_type.is_empty()));
         }
         if charm || for_charms {
             return charm && for_charms;
         }
         let size = socket.expansion_jewel.map(|own| own.size);
-        if base.name == "Putrid Seed" || base.item_class == "Blightcore" {
+        if sub_type == "Blightcore" {
             return size == Some(2);
         }
         let cluster = ["Small", "Medium", "Large"].iter().position(|own| base.name == format!("{own} Cluster Jewel"));

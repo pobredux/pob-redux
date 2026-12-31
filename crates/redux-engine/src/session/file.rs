@@ -111,7 +111,10 @@ fn fill_gaps(build: &mut Build, version: Option<&str>) {
     drop_repeats(&mut build.skill_sets, |set| set.id);
     drop_repeats(&mut build.config_sets, |set| set.id);
     if build.item_sets.is_empty() {
-        build.item_sets.push(ItemSet { id: 1, weapon_set: 1, ..Default::default() });
+        let saved = |name: &str| build.unread.get("Items")?.attrs.iter().find(|(own, _)| own == name).map(|(_, value)| value.as_str());
+        let second = if saved("useSecondWeaponSet") == Some("true") { 2 } else { 1 };
+        let weapon_set = saved("weaponSet").and_then(|set| set.parse().ok()).unwrap_or(second);
+        build.item_sets.push(ItemSet { id: 1, weapon_set, ..Default::default() });
     }
     if build.skill_sets.is_empty() {
         build.skill_sets.push(SkillSet { id: 1, ..Default::default() });
@@ -166,6 +169,9 @@ impl Session {
         take_mains(&mut self.build);
         self.undo.clear();
         self.redo.clear();
+        self.name_gems();
+        super::calcs::take_gods(&mut self.build);
+        super::calcs::start_on_main_skill(&mut self.build);
         let before = self.build.clone();
         self.settle(&before)?;
         self.trees = self.build.specs.iter().map(TreeHistory::new).collect();

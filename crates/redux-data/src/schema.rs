@@ -36,6 +36,8 @@ pub struct ItemBaseDef {
     pub id: String,
     pub name: String,
     pub item_class: String,
+    #[serde(default)]
+    pub sub_type: Option<String>,
     pub req_level: u32,
     pub req_str: u32,
     pub req_dex: u32,
