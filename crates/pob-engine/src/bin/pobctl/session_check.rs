@@ -19,6 +19,7 @@ pub struct Opts {
     pub steps: usize,
     pub seed: u64,
     pub answers: bool,
+    pub sidebar: bool,
     pub only: Vec<String>,
     pub keep: Option<std::path::PathBuf>,
 }
@@ -55,6 +56,8 @@ fn saved(what: &str, xml: &str) -> Result<BTreeMap<String, String>, Error> {
         let kept: Vec<&str> = text.lines().filter(|line| !["Armour: ", "Evasion: ", "Energy Shield: ", "Ward: "].iter().any(|own| line.starts_with(own))).collect();
         *text = kept.join("\n");
     }
+    // PoB names the skill that calls a Mercenary only after a calculation with one.
+    all.iter_mut().filter(|(key, name)| key.ends_with(".nameSpec") && name.starts_with("Order: ")).for_each(|(_, name)| name.clear());
     // An item can hold its own skill below its level, and PoB works that out again each time.
     let from_items: Vec<String> = all.iter().filter(|(key, source)| key.ends_with(".source") && source.starts_with("Item:")).map(|(key, _)| key.replace(".source", "/Gem#1.level")).collect();
     all.retain(|key, _| !from_items.contains(key));
@@ -145,6 +148,20 @@ impl Pair {
         Ok(stat_differences("PoB calculates", &a, &b).into_iter().take(5).collect())
     }
 
+    /// Sidebar numbers of the native session that are not PoB's, by name.
+    fn sidebar(&self) -> Result<BTreeMap<String, String>, Error> {
+        let theirs = stats(&self.pob)?;
+        let session = self.session.borrow();
+        let outputs = session.engine().outputs().map_err(failed)?;
+        let number = |name: &str| match name.strip_prefix("Minion.") {
+            Some(name) => outputs.minion.as_ref().and_then(|minion| minion.get(name)),
+            None => outputs.player.get(name),
+        };
+        let pairs = theirs.as_object().into_iter().flatten().filter_map(|(name, value)| Some((name, value.as_f64()?, number(name)?)));
+        let differing = pairs.filter(|(_, a, b)| (a - b).abs() > (1e-6 * a.abs().max(b.abs())).max(0.01));
+        Ok(differing.map(|(name, a, b)| (name.clone(), format!("{a} / {b}"))).collect())
+    }
+
     fn steps_back(&self) -> Result<Option<String>, Error> {
         let mut session = self.session.borrow_mut();
         let before = session.saved_xml().map_err(failed)?;
@@ -180,6 +197,8 @@ impl Pair {
         out.retain(|at| !at.contains("/Items/Item["));
         out.truncate(6);
         let id = stage["id"].as_str().unwrap_or_default();
+        let mut known = if o.sidebar { self.sidebar()? } else { BTreeMap::new() };
+        out.extend(known.iter().take(4).map(|(name, values)| format!("open: sidebar {name}: {values}")));
         let own = id.bytes().fold(o.seed, |seed, byte| seed.wrapping_mul(31).wrapping_add(u64::from(byte)));
         for step in 0..o.steps {
             let roll = own.wrapping_add(step as u64 * 104_729).wrapping_mul(6_364_136_223_846_793_005) >> 34;
@@ -204,8 +223,16 @@ impl Pair {
             out.extend(found.into_iter().map(|at| format!("{step} {method}: {at}")));
             let differing = self.difference()?;
             if !differing.is_empty() {
-                out.extend(differing.into_iter().take(6).map(|at| format!("{step} {method} {params}: {at}")));
+                out.extend(differing.iter().take(6).map(|at| format!("{step} {method} {params}: {at}")));
                 self.open(&self.pob_xml()?)?;
+            }
+            if o.sidebar {
+                let now = self.sidebar()?;
+                if differing.is_empty() {
+                    let new = now.iter().filter(|(name, _)| !known.contains_key(*name));
+                    out.extend(new.take(4).map(|(name, values)| format!("{step} {method} {params}: sidebar {name}: {values}")));
+                }
+                known = now;
             }
         }
         out.extend(self.steps_back()?);

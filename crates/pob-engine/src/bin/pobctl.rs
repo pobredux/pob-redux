@@ -295,6 +295,9 @@ enum Cmd {
         /// Compares what each edit answers too.
         #[arg(long)]
         answers: bool,
+        /// Compares the native engine's own sidebar numbers with PoB's after each edit.
+        #[arg(long)]
+        sidebar: bool,
         /// Keeps the last save of each engine in this folder.
         #[arg(long)]
         keep: Option<PathBuf>,
@@ -2023,10 +2026,10 @@ fn main() {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             Some(save_check::run(cfg, save_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, full: *full }))
         }
-        Cmd::SessionCheck { index, ids, limit, jobs, full, steps, seed, answers, keep, only } => {
+        Cmd::SessionCheck { index, ids, limit, jobs, full, steps, seed, answers, sidebar, keep, only } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             let stages = save_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, full: *full };
-            Some(session_check::run(cfg, session_check::Opts { stages, steps: *steps, seed: *seed, answers: *answers, only: only.clone(), keep: keep.clone() }))
+            Some(session_check::run(cfg, session_check::Opts { stages, steps: *steps, seed: *seed, answers: *answers, sidebar: *sidebar, only: only.clone(), keep: keep.clone() }))
         }
         Cmd::RouteCheck { index, ids, limit, jobs } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
