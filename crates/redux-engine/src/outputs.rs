@@ -20,6 +20,8 @@ pub struct Outputs {
 #[derive(Clone, Debug, Default)]
 pub struct ActorOutputs {
     pub(crate) own: FxHashMap<&'static str, f64>,
+    /// Numbers that only the Calcs tab may show.
+    pub(crate) withheld: Vec<(&'static str, f64)>,
     main_hand: FxHashMap<&'static str, f64>,
     off_hand: FxHashMap<&'static str, f64>,
     /// The state of the character once every buff and condition is settled.
@@ -300,7 +302,7 @@ impl Outputs {
             Game::Poe1 => &[],
         };
         for name in withheld {
-            player.own.remove(name);
+            player.withheld.extend(player.own.remove(name).map(|own| (*name, own)));
         }
         let ailments: Vec<_> = [&player.off_ailments, &player.main_ailments]
             .into_iter()

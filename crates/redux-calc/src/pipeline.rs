@@ -5766,6 +5766,9 @@ fn calculate_hand<B: BreakdownSink>(
         let inc = store.sum(ModType::Inc, s.cull_percent, &ctx, sink);
         (regular_cull.max(critical_cull) * (1.0 + inc / 100.0)).clamp(0.0, 99.0)
     };
+    if B::RECORDS {
+        sink.outputs([("StepCull", cull_pct)]);
+    }
     let life_reserved = store.sum(ModType::Base, s.enemy_life_reserved, &unscoped, sink).clamp(0.0, 99.0);
     let cull_mult = 1.0 / (1.0 - cull_pct / 100.0) / (1.0 - life_reserved / 100.0);
     let eff_hit_dps = if skill.no_hit_damage { 0.0 } else { hit_dps };

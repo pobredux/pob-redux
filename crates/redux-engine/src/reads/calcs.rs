@@ -14,6 +14,8 @@ use crate::derived::CalcsTabNumbers;
 
 pub(super) const METHODS: &[(&str, Answer)] = &[("calc_sections", calc_sections)];
 
+const SERVER_TICK_RATE: f64 = 1.0 / 0.033;
+
 struct Tab<'a> {
     panel: Panel<'a>,
     build: Build,
@@ -58,7 +60,7 @@ impl<'a> Tab<'a> {
             ("ignite", inflicts("Ignite")),
             ("shock", applies("Shock")),
             ("chill", applies("Chill")),
-            ("freeze", number("FreezeChance") + number("FreezeBuildupAvg") > 0.0 && number("ColdMax").max(number("MainHand.ColdMax")).max(number("OffHand.ColdMax")) > 0.0),
+            ("freeze", number("FreezeChance") > 0.0 && number("ColdMax").max(number("MainHand.ColdMax")).max(number("OffHand.ColdMax")) > 0.0),
             ("scorch", applies("Scorch")),
             ("sap", applies("Sap")),
             ("brittle", applies("Brittle")),
@@ -81,10 +83,9 @@ impl Tab<'_> {
         let view = self.panel.view();
         let names = read.engine.parser();
         let minion = if is_minion { read.engine.minion_of(view) } else { None };
-        let radius = number("AreaOfEffectRadiusMetres");
         let mut own = match &minion {
-            Some((base, known)) => CalcsTabNumbers::new(base, known, names, radius),
-            None => CalcsTabNumbers::new(&view.base, &view.outputs.player, names, radius),
+            Some((base, known)) => CalcsTabNumbers::new(base, known, names, number),
+            None => CalcsTabNumbers::new(&view.base, &view.outputs.player, names, number),
         };
         if !is_minion {
             let numbers = super::items::Numbers::new(read.engine, view, &self.build);
@@ -95,7 +96,7 @@ impl Tab<'_> {
             own.numbers.insert("SpiritReservedPercent".into(), (reserved / spirit * 100.0).min(100.0));
         }
         if let Some(scale) = own.numbers.get("DurationScale").copied().or_else(|| number("DurationMod")).filter(|_| view.base.skill.base_duration > 0.0) {
-            own.numbers.insert("Duration".into(), view.base.skill.base_duration * scale);
+            own.numbers.insert("Duration".into(), (view.base.skill.base_duration * scale * SERVER_TICK_RATE - 1e-9).ceil() / SERVER_TICK_RATE);
         }
         Ok(own)
     }

@@ -1,12 +1,18 @@
 use redux_calc::CalcedBase;
 use redux_core::Game;
-use redux_mods::{ModFlags, ModParser};
+use redux_mods::{DamagingAilment, ModFlags, ModParser, ModType};
 use rustc_hash::FxHashMap;
 
 use super::Character;
 use crate::ActorOutputs;
 
 pub(super) const SHOWN: &[&str] = &[
+    "Enemy:BlindEffect",
+    "ArmourDefense",
+    "InherentRageLossIsPrevented",
+    "InherentRageLoss",
+    "SelfFreezeEffect",
+    "AvoidInterruptStun",
     "AdditionalFissureChance",
     "AdditionalFissureCount",
     "AdditionalStrikeTarget",
@@ -97,6 +103,13 @@ const BASE_SHADES: f64 = 3.0;
 const STUN_DURATION: f64 = 0.35;
 const STRIKE_SPLASH_RADIUS: f64 = 15.0;
 
+/// The store keeps PoB's `MAX` modifiers with the overrides.
+fn highest(c: &Character, name: &str) -> Option<f64> {
+    let mut found: Option<f64> = None;
+    c.each(ModType::Override, name, |value| found = Some(found.map_or(value, |best| best.max(value))));
+    found
+}
+
 /// What only the Calcs tab shows, under PoB's output names.
 #[derive(Default)]
 pub(crate) struct CalcsTabNumbers {
@@ -121,18 +134,20 @@ impl CalcsTabNumbers {
         }
     }
 
-    pub(crate) fn new(base: &CalcedBase, known: &ActorOutputs, names: &ModParser, radius_metres: Option<f64>) -> Self {
+    pub(crate) fn new(base: &CalcedBase, known: &ActorOutputs, names: &ModParser, shown: &dyn Fn(&str) -> Option<f64>) -> Self {
         let mut out = Self::default();
         let (Some(context), Some(own)) = (&known.context, &known.character_context) else { return out };
         let skill = Character { names, store: base.mod_db.overlay(&[]), context: context.clone(), known, for_skill: true };
         let character = Character { names, store: base.mod_db.overlay(&[]), context: own.clone(), known, for_skill: false };
         out.defences(&character, base.game);
         out.pools(&character, base.game);
-        out.uses(&skill, base);
-        out.reach(&skill, base, radius_metres);
+        out.uses(&skill, base, shown);
+        out.reach(&skill, base, shown("AreaOfEffectRadiusMetres"));
         out.projectiles(&skill, base);
         out.gains(&skill, base);
         out.over_time(&skill, base);
+        out.ailments(known);
+        out.numbers.extend(known.withheld.iter().map(|(name, value)| (name.to_string(), *value)));
         if base.game == Game::Poe2 {
             out.empowered(&skill, base);
         }
@@ -148,6 +163,20 @@ impl CalcsTabNumbers {
     fn defences(&mut self, c: &Character, game: Game) {
         self.set("ShowBlockEffect", c.base("BlockEffect") != 100.0);
         self.set("EnergyShieldRechargeAppliesToEnergyShield", !c.flag("NoEnergyShieldRecharge") && !c.flag("CannotGainEnergyShield"));
+        self.put("SelfFreezeEffect", c.scale(&["SelfFreezeEffect"]) * 100.0);
+        self.put_if_any("InterruptStunAvoidChance", c.base("AvoidInterruptStun").min(100.0));
+        if c.known("MaximumRage") > 0.0 && game == Game::Poe1 && !c.flag("InherentRageLossIsPrevented") {
+            self.put("InherentRageLoss", 10.0 * (1.0 + c.inc(&["InherentRageLoss"]) / 100.0));
+        }
+        if c.condition("EnemyBlinded") {
+            let effect = 100.0 + c.inc(&["Enemy:BlindEffect"]);
+            self.put("BlindEffectMod", c.fixed("Enemy:BlindEffect").map_or(effect, |chosen| effect.min(chosen)));
+        }
+        let armour = highest(c, "ArmourDefense").unwrap_or(0.0);
+        self.put_if_any("RawArmourDefense", if armour > 0.0 { 100.0 + armour } else { 0.0 });
+        if c.condition("LowLife") && c.known("LifeRecoverable") < c.known("LifeUnreserved") {
+            self.set("CappingLife", true);
+        }
         self.set("CorruptedBloodImmunity", c.flag("CorruptedBloodImmune"));
         self.set("MaimImmunity", c.flag("MaimImmune"));
         self.words.insert("CorruptedBloodImmunity", "True".into());
@@ -206,18 +235,18 @@ impl CalcsTabNumbers {
                 Game::Poe1 => c.base("GuardAbsorbLimit") * c.scale(&["GuardAbsorbLimit"]),
                 Game::Poe2 => {
                     let of = if c.flag("GuardMaximumBasedOnEnergyShield") { "EnergyShield" } else { "Life" };
-                    c.highest("GuardAbsorbLimit").unwrap_or(0.0).min(2.0 * c.known(of))
+                    highest(c, "GuardAbsorbLimit").unwrap_or(0.0).min(2.0 * c.known(of))
                 }
             };
             self.put("sharedGuardAbsorb", limit);
         }
-        let [aegis, elemental] = ["AegisValue", "ElementalAegisValue"].map(|name| c.highest(name).unwrap_or(0.0));
+        let [aegis, elemental] = ["AegisValue", "ElementalAegisValue"].map(|name| highest(c, name).unwrap_or(0.0));
         let mut has_aegis = aegis > 0.0 || elemental > 0.0;
         specific |= elemental > 0.0;
         self.put("sharedAegis", aegis);
         self.put("sharedElementalAegis", elemental);
         for kind in TYPES {
-            let own = c.highest(&format!("{kind}AegisValue")).unwrap_or(0.0);
+            let own = highest(c, &format!("{kind}AegisValue")).unwrap_or(0.0);
             has_aegis |= own > 0.0;
             specific |= own > 0.0;
             let is_elemental = ["Lightning", "Cold", "Fire"].contains(&kind);
@@ -230,14 +259,20 @@ impl CalcsTabNumbers {
         self.set("ehpSectionAnySpecificTypes", specific);
     }
 
-    fn uses(&mut self, c: &Character, base: &CalcedBase) {
+    fn uses(&mut self, c: &Character, base: &CalcedBase, shown: &dyn Fn(&str) -> Option<f64>) {
         let skill = &base.skill;
         self.set("GemHasLevel", skill.gem_level > 0);
         if skill.own_cooldown.is_some() || c.known.get("StepCooldown").is_some() {
             self.put("StoredUses", skill.stored_uses + if skill.stored_uses > 0.0 { 0.0 } else { 1.0 });
         }
-        let burst = c.known("AverageBurstHits");
-        self.set("ShowBurst", burst > 1.0);
+        self.set("GemHasQuality", skill.gem_level > 0);
+        self.set("ShowBurst", shown("AverageBurstHits").is_some_and(|hits| hits > 1.0));
+        let repeats = super::compared::repeats(c, skill);
+        if repeats > 0.0 {
+            self.put("RepeatCount", 1.0 + repeats);
+            self.words.insert("Repeats", (1.0 + repeats).to_string());
+        }
+        self.put_if_any("CullPercent", c.known("StepCull"));
         let is_type = |name: &str| c.names.skill_type_conds.get(name).is_some_and(|&id| c.context.condition(id));
         if base.game == Game::Poe2 && is_type("CreatesFissure") {
             let count = c.base("FissureCount").max(1.0) + c.base("AdditionalFissureCount");
@@ -311,8 +346,23 @@ impl CalcsTabNumbers {
         if !c.flag("CannotGainMana") {
             self.put_if_any("ManaOnKill", c.base("ManaOnKill").floor());
         }
-        if base.game == Game::Poe1 {
-            self.put_if_any("CullPercent", ["CullPercent", "CriticalCullPercent"].iter().filter_map(|name| c.highest(name)).fold(0.0, f64::max));
+    }
+
+    fn ailments(&mut self, known: &ActorOutputs) {
+        for (name, ailment, source) in [("Bleed", DamagingAilment::Bleed, "Physical"), ("Ignite", DamagingAilment::Ignite, "Fire"), ("Poison", DamagingAilment::Poison, "")] {
+            for (hand, prefix) in [(None, ""), (Some("MainHand"), "MainHand."), (Some("OffHand"), "OffHand.")] {
+                let Some(steps) = known.ailment_steps(hand, ailment) else { continue };
+                let crit = steps.crit_chance / 100.0;
+                let chance = steps.chance[0] * (1.0 - crit) + steps.chance[1] * crit;
+                self.put(format!("{prefix}{name}Chance"), chance);
+                self.numbers.entry(format!("{name}Chance")).or_insert(chance);
+                let weight = if chance > 0.0 { steps.chance[1] * crit / chance } else { 0.0 };
+                self.put(format!("{prefix}{name}DotMulti"), steps.dot_multi[0] * (1.0 - weight) + steps.dot_multi[1] * weight);
+                if !source.is_empty() {
+                    self.put(format!("{prefix}{name}{source}Min"), steps.ranges[0][0]);
+                    self.put(format!("{prefix}{name}{source}Max"), steps.ranges[0][1]);
+                }
+            }
         }
     }
 
