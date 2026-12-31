@@ -11,6 +11,7 @@ use serde_json::{json, Value};
 use super::sidebar::Panel;
 use super::{wrong, Answer, Read};
 use crate::bridge::calcs::CellTexts;
+use crate::derived::CalcsTabNumbers;
 
 pub(super) const METHODS: &[(&str, Answer)] = &[("calc_sections", calc_sections)];
 
@@ -36,7 +37,8 @@ impl<'a> Tab<'a> {
         let is_kind = |flag: ModFlags, keyword: KeywordFlags| skill.flags.contains(flag) || skill.keyword_flags.contains(keyword);
         let from_shield = flags.contains("shieldAttack");
         let has_off_hand = skill.off_hand.is_some() || from_shield;
-        let ailment = |name: &str| number(&format!("{name}ChanceOnHit")) + number(&format!("{name}ChanceOnCrit")) > 0.0;
+        let ailment = |name: &str| ["Chance", "ChancePerHit"].iter().any(|kind| number(&format!("{name}{kind}")) > 0.0);
+        let leech = |pool: &str| ["Rate", "RateTotal", "AmountPerHit"].iter().any(|kind| number(&format!("{pool}Leech{kind}")) > 0.0);
         for (flag, is_on) in [
             ("effective", true),
             ("buffs", true),
@@ -55,14 +57,14 @@ impl<'a> Tab<'a> {
             ("poison", ailment("Poison")),
             ("ignite", ailment("Ignite")),
             ("shock", ailment("Shock")),
-            ("chill", number("CurrentChill") > 0.0 || ailment("Chill")),
+            ("chill", ailment("Chill")),
             ("freeze", ailment("Freeze")),
             ("scorch", ailment("Scorch")),
             ("sap", ailment("Sap")),
             ("brittle", ailment("Brittle")),
-            ("leechLife", number("LifeLeechRate") > 0.0),
-            ("leechMana", number("ManaLeechRate") > 0.0),
-            ("leechES", number("EnergyShieldLeechRate") > 0.0),
+            ("leechLife", leech("Life")),
+            ("leechMana", leech("Mana")),
+            ("leechES", leech("EnergyShield")),
             ("impale", number("ImpaleChance") > 0.0),
             ("decay", number("DecayDPS") > 0.0),
         ] {
@@ -71,6 +73,31 @@ impl<'a> Tab<'a> {
             }
         }
         flags
+    }
+}
+
+impl Tab<'_> {
+    fn own_numbers(&self, read: &Read, is_minion: bool, number: &dyn Fn(&str) -> Option<f64>) -> Result<CalcsTabNumbers> {
+        let view = self.panel.view();
+        let names = read.engine.parser();
+        let minion = if is_minion { read.engine.minion_of(view) } else { None };
+        let radius = number("AreaOfEffectRadiusMetres");
+        let mut own = match &minion {
+            Some((base, known)) => CalcsTabNumbers::new(base, known, names, radius),
+            None => CalcsTabNumbers::new(&view.base, &view.outputs.player, names, radius),
+        };
+        if !is_minion {
+            let numbers = super::items::Numbers::new(read.engine, view, &self.build);
+            let needs = read.attribute_needs(&self.build, &numbers)?;
+            own.add_needs(needs.iter().map(|need| need.need()).map(|(attribute, need)| (attribute, need, number(attribute).unwrap_or(0.0))));
+        }
+        if let Some((reserved, spirit)) = number("SpiritReserved").zip(number("Spirit")).filter(|(_, spirit)| *spirit > 0.0) {
+            own.numbers.insert("SpiritReservedPercent".into(), (reserved / spirit * 100.0).min(100.0));
+        }
+        if let Some(scale) = own.numbers.get("DurationScale").copied().or_else(|| number("DurationMod")).filter(|_| view.base.skill.base_duration > 0.0) {
+            own.numbers.insert("Duration".into(), view.base.skill.base_duration * scale);
+        }
+        Ok(own)
     }
 }
 
@@ -89,12 +116,14 @@ fn calc_sections(read: &Read) -> Result<Value> {
     let grid = read.engine.calc_grid().ok_or_else(|| wrong("no Calcs tab layout was loaded"))?;
     let tab = Tab::open(read)?;
     let is_minion = read.param_text("actor") == Some("minion") && tab.panel.has_minion();
-    let other = |name: &str| match tab.panel.number(is_minion, name) {
+    let from_panel = |name: &str| match tab.panel.number(is_minion, name) {
         Answered::Number(own) => Some(own),
         Answered::Is(true) => Some(1.0),
         _ => None,
     };
-    let texts = CellTexts::new(read.engine, &tab.build, tab.panel.view(), is_minion, &other).ok_or_else(|| wrong("the calculation has no numbers for that actor"))?;
+    let own = tab.own_numbers(read, is_minion, &from_panel)?;
+    let other = |name: &str| from_panel(name).or_else(|| own.numbers.get(name).copied());
+    let texts = CellTexts::new(read.engine, &tab.build, tab.panel.view(), is_minion, tab.panel.flags().contains("shieldAttack"), &other, &own.words).ok_or_else(|| wrong("the calculation has no numbers for that actor"))?;
     let number = |name: &str| texts.number(name);
     let flags = tab.flags();
     let mut sections = Vec::new();

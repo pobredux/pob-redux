@@ -40,6 +40,10 @@ pub(super) struct Highest {
 }
 
 impl Highest {
+    pub(super) fn need(&self) -> (&'static str, f64) {
+        (self.attribute, self.need)
+    }
+
     /// The names under which the sidebar looks for this need.
     pub(super) fn answers(&self) -> Vec<(&'static str, Answered)> {
         let Some(by) = &self.by else { return Vec::new() };

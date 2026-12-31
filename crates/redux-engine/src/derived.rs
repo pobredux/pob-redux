@@ -8,6 +8,7 @@ use redux_mods::{BonusScope, EvalContext, ModFlags, ModParser, ModType, StatId};
 use crate::leech::{poe1, poe2, Hands, Leech, Pools};
 use crate::ActorOutputs;
 
+mod calcs_tab;
 mod compared;
 mod costs;
 mod degen;
@@ -18,6 +19,7 @@ mod recoup;
 mod skill;
 mod status;
 
+pub(crate) use calcs_tab::CalcsTabNumbers;
 pub(crate) use compared::Shown;
 pub(crate) use status::{numbers as status_numbers, statuses, Status};
 
@@ -176,7 +178,7 @@ const SHOWN: &[&str] = &[
 ];
 
 pub(crate) fn shown_stats() -> impl Iterator<Item = &'static str> {
-    SHOWN.iter().chain(pools::SHOWN).chain(general::SHOWN).chain(recoup::SHOWN).chain(skill::SHOWN).chain(degen::SHOWN).chain(status::SHOWN).chain(costs::SHOWN).chain(crate::bridge::calcs::SHOWN).copied().chain(compared::names())
+    SHOWN.iter().chain(pools::SHOWN).chain(general::SHOWN).chain(recoup::SHOWN).chain(skill::SHOWN).chain(degen::SHOWN).chain(status::SHOWN).chain(costs::SHOWN).chain(crate::bridge::calcs::SHOWN).chain(calcs_tab::SHOWN).copied().chain(compared::names())
 }
 
 /// Reads the character's own modifiers by PoB name, without what counts for one skill only.
