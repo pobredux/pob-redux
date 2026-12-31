@@ -392,13 +392,13 @@ impl Session {
         let only = KINDS.map(|kind| <[u32; 1]>::try_from(&ids[kind as usize][..]).ok().map(|[id]| id));
         let mut uses: Vec<Uses> = Vec::new();
         let mut queue: Vec<usize> = Vec::new();
-        for index in 0..count {
+        for (index, linked) in links.iter().enumerate() {
             let own = KINDS.map(|kind| {
                 let at = kind as usize;
                 let wanted = want.get(index).and_then(|row| row[at]).map(|id| if ids[at].contains(&id) { id } else { self.active(kind) });
-                only[at].or(wanted).or(links[index][at])
+                only[at].or(wanted).or(linked[at])
             });
-            if own != links[index] {
+            if own != *linked {
                 queue.push(index);
             }
             uses.push(own);
@@ -740,7 +740,7 @@ impl Session {
         let mut target = plan.open;
         if plan.trees[target].gone != Gone::No {
             let live = || (0..plan.trees.len()).filter(|&at| places[at].is_some());
-            target = live().filter(|&at| at < plan.open).last().or_else(|| live().next()).unwrap_or(0);
+            target = live().rfind(|&at| at < plan.open).or_else(|| live().next()).unwrap_or(0);
         }
         let id_of = |tree: &PlannedTree, kind: Kind| tree.uses[kind as usize].and_then(|set| plan.sets[kind as usize][set].id);
         self.open_tree(places[target].unwrap_or(0));

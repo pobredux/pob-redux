@@ -145,6 +145,18 @@ impl Pair {
         Ok(stat_differences("PoB calculates", &a, &b).into_iter().take(5).collect())
     }
 
+    fn steps_back(&self) -> Result<Option<String>, Error> {
+        let mut session = self.session.borrow_mut();
+        let before = session.saved_xml().map_err(failed)?;
+        for method in ["undo", "redo"] {
+            for _ in 0..5 {
+                session.call(method, &Value::Null).map_err(failed)?;
+            }
+        }
+        let after = session.saved_xml().map_err(failed)?;
+        Ok((after != before).then(|| "undo and redo do not come back to the same build".into()))
+    }
+
     fn next_edit(&self, seed: u64, only: &[String]) -> Result<Option<Value>, Error> {
         for turn in 0..200 {
             let seed = (seed + turn * 7919) % (1 << 31);
@@ -196,6 +208,7 @@ impl Pair {
                 self.open(&self.pob_xml()?)?;
             }
         }
+        out.extend(self.steps_back()?);
         out.extend(self.numbers()?);
         Ok(out)
     }
