@@ -483,6 +483,8 @@ pub struct SkillInput {
     pub used_on_death: bool,
     #[serde(skip)]
     pub meta_trigger: Option<Box<crate::meta_trigger::MetaTrigger>>,
+    /// The skills that can trigger this one, by id.
+    pub trigger_sources: Vec<String>,
     #[serde(skip)]
     pub link_trigger: Option<Box<crate::link_trigger::LinkTrigger>>,
     #[serde(skip)]
@@ -691,6 +693,7 @@ impl Default for SkillInput {
             trigger_rate: None,
             used_on_death: false,
             meta_trigger: None,
+            trigger_sources: Vec::new(),
             link_trigger: None,
             event_trigger: None,
             lacks_channelling: false,
@@ -973,7 +976,9 @@ impl CalcedBase {
             }
         }
         if let (Some(meta), Some(skills)) = (base.skill.meta_trigger.take(), skills) {
-            base.skill.trigger_rate = meta.rate(&base, build, skills, |source| stage(source).ok());
+            let mut sources = Vec::new();
+            base.skill.trigger_rate = meta.rate(&base, build, skills, |source| stage(source).ok(), &mut sources);
+            base.skill.trigger_sources = sources;
         }
         if base.skill.lacks_channelling {
             base.mod_db.drop_source(base.stats.damage, redux_mods::store::TRIGGER_BONUS_SOURCE);
@@ -1039,13 +1044,16 @@ impl CalcedBase {
             let group = source.main_group_index();
             let active = source.active_skill_set_ref()?.groups.get(group)?.main_active_skill.saturating_sub(1) as usize;
             if let Some(meta) = compiled.skill.meta_trigger.take() {
-                compiled.skill.trigger_rate = meta.rate(&compiled, source, skills, stage);
+                compiled.skill.trigger_rate = meta.rate(&compiled, source, skills, stage, &mut Vec::new());
             }
             let nested: Vec<_> = waiting.iter().copied().chain([(group, active)]).collect();
             compiled.settle_event_trigger(source, skills, &nested, stage);
             Some(compiled)
         };
-        if let Some(rate) = event.rate(self, build, skills, waiting, compile) {
+        let mut sources = Vec::new();
+        let rate = event.rate(self, build, skills, waiting, compile, &mut sources);
+        self.skill.trigger_sources = sources;
+        if let Some(rate) = rate {
             self.skill.trigger_rate = Some(rate);
             self.skill.no_use_time = false;
             self.skill.show_average = false;

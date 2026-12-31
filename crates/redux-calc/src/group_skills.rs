@@ -2,7 +2,8 @@
 
 use redux_core::{Build, Game, PassiveTree, SocketGroup};
 use redux_data::bases::ItemBaseIndex;
-use redux_data::skills::{GrantedEffectDef, SkillDatabase};
+use redux_data::skills::{GrantedEffectDef, SkillDatabase, SkillModMapping};
+use rustc_hash::FxHashMap;
 
 use crate::gear_state::Hands;
 use crate::skill_eval::{active_candidates, stage_limit, with_slot_supports};
@@ -81,7 +82,7 @@ impl GroupReader<'_> {
                 effect: eff.id.clone(),
                 is_from_item: eff.from_item || group.source.as_deref().is_some_and(|own| own.starts_with("Item:")),
                 is_disabled: !hands.can_use(self.build.game, eff, supports.iter().copied()),
-                has_stages: stage_limit(self.skills, eff, &stats, part) > 0.0,
+                has_stages: stage_limit(self.skills, eff, &stats, part) > 0.0 || has_buff_stages(self.skills, eff, &stats),
                 uses_mines: eff.has_base_flag("mine") || supports.iter().any(|support| support.add_flags.iter().any(|flag| flag == "mine")),
                 ..GroupSkill::default()
             };
@@ -164,6 +165,14 @@ impl GroupReader<'_> {
             crate::reservation::has_skill_data(self.skills, effect, &stats, "reservesInAllWeaponSets")
         })
     }
+}
+
+/// PoB joins the skill's name without its spaces, so "Sigil of Power" never finds "SigilOfPowerMaxStages".
+fn has_buff_stages(skills: &SkillDatabase, eff: &GrantedEffectDef, stats: &FxHashMap<String, f64>) -> bool {
+    let wanted = format!("Multiplier:{}MaxStages", eff.name.split_whitespace().collect::<String>());
+    stats.iter().filter(|(_, value)| **value > 0.0).filter_map(|(stat, _)| skills.stat_mappings(eff, stat)).flatten().any(|own| {
+        matches!(own, SkillModMapping::Mod { name, global_effect: Some(_), .. } if *name == wanted)
+    })
 }
 
 /// The level at which an item grants the skill of a group.

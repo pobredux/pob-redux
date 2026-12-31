@@ -293,6 +293,9 @@ impl<'a> Read<'a> {
             let own = stats.iter().flat_map(|&stat| base.mod_db.slice(stat)).filter(|m| m.ty == ModType::Base);
             own.filter(|m| explodes || m.flags.contains(ModFlags::THORNS)).map(|m| m.source_id).collect()
         })?;
+        let of_skill = |name: Option<String>| name.map(|name| json!({ "name": name, "kind": "skill", "rarity": null }));
+        let book = self.gem_book()?;
+        let gives_thorns = |gem: &redux_core::Gem| book.skills.get(&gem.skill_id).is_some_and(|words| words.grants_thorns);
         let mut found: Vec<Value> = Vec::new();
         for id in ids {
             let named = |id: u32| groups.on.words.nodes.get(&id).map(|node| node.name.clone());
@@ -307,14 +310,25 @@ impl<'a> Read<'a> {
                 }),
                 300_000..350_000 => {
                     let (group, gem) = ((id - 300_000) / 100, (id - 300_000) % 100);
-                    let gem = groups.build.active_skill_set_ref().and_then(|set| set.groups.get(group as usize)).and_then(|group| group.gems.get(gem as usize));
-                    let name = gem.and_then(|gem| self.engine.skills().effects.get(&gem.skill_id)).map(|effect| effect.name.clone());
-                    name.map(|name| json!({ "name": name, "kind": "skill", "rarity": null }))
+                    let group = groups.build.active_skill_set_ref().and_then(|set| set.groups.get(group as usize));
+                    let own = group.and_then(|group| group.gems.get(gem as usize));
+                    let giver = group.filter(|_| !explodes).and_then(|group| group.gems.iter().filter(|gem| gem.enabled).find(|gem| gives_thorns(gem)));
+                    let effects = &self.engine.skills().effects;
+                    let granted = giver.and_then(|gem| self.engine.skills().granted_effects(&gem.gem_id, gem.variant_id.as_deref(), &gem.skill_id).find(|effect| !effect.support));
+                    of_skill(granted.or_else(|| effects.get(&own?.skill_id)).map(|effect| effect.name.clone()))
                 }
                 _ => None,
             };
             found.extend(row.filter(|row| !found.iter().any(|known| known["name"] == row["name"])));
         }
+        if !explodes {
+            let gems = groups.list.iter().filter(|shown| shown.group.enabled).flat_map(|shown| &shown.group.gems);
+            for gem in gems.filter(|gem| gem.enabled && gives_thorns(gem)) {
+                let row = of_skill(self.engine.skills().effects.get(&gem.skill_id).map(|effect| effect.name.clone()));
+                found.extend(row.filter(|row| !found.iter().any(|known| known["name"] == row["name"])));
+            }
+        }
+        found.sort_by(|a, b| a["name"].as_str().cmp(&b["name"].as_str()));
         Ok(found.into())
     }
 
@@ -500,6 +514,14 @@ impl<'a> Read<'a> {
             let names = skill.minion_skills.iter().filter_map(|id| self.engine.skills().effects.get(id)).map(|own| plain_name(&own.name));
             row["minionSkills"] = names.collect();
             row["minionSkill"] = gem.skill_minion_skill.unwrap_or(1).clamp(1, skill.minion_skills.len() as u32).into();
+        }
+        if self.is_poe2() && shown.index == groups.main {
+            let sources = self.engine.base_of(groups.build).skill.trigger_sources;
+            if !sources.is_empty() {
+                let name = |id: &String| self.engine.skills().effects.get(id).map(|own| plain_name(&own.name));
+                row["triggerSources"] = sources.iter().map(|id| json!({ "id": id, "name": name(id) })).collect();
+                row["triggerSource"] = json!(shown.group.unread.attrs.iter().find(|(name, _)| name == "triggerSource").map(|(_, id)| id));
+            }
         }
         Ok(())
     }

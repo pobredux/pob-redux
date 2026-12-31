@@ -4,7 +4,7 @@ use redux_mods::{EvalContext, ModDb, ModFlags, ModType, NoopBreakdown};
 
 use crate::env::CalcedBase;
 use crate::gem_level::GemRanker;
-use crate::meta_trigger::with_main_skill;
+use crate::meta_trigger::{is_triggered_group, picked_sources, with_main_skill};
 use crate::output::CalcOutput;
 use crate::pipeline::{calculate, SERVER_TICK_RATE};
 use crate::skill_eval::{active_candidates, config_choice};
@@ -38,6 +38,7 @@ struct Rule {
     by_triggered: bool,
     chance_from_mods: bool,
     on_curse_end: bool,
+    has_own_rate: bool,
 }
 
 const PLAGUE_BEARER: &str = "PlagueBearerNovaPlayer";
@@ -65,6 +66,7 @@ fn rule_for(id: &str) -> Option<Rule> {
             Rule { best_by: BestBy::Crits, source: SourceKind::Attack, by_triggered: false, ..supported }
         }
         "TriggeredBloodNovaPlayer" => Rule { source: SourceKind::Attack, ..supported },
+        "ChaosFrogExplosionPlayer" => Rule { by_triggered: false, has_own_rate: true, ..supported_use },
         "DoomBlastPlayer" => Rule { by_triggered: false, ..supported_use },
         "DoomBlastPlayerTwo" => Rule { by_triggered: false, on_curse_end: true, ..supported_use },
         "TriggeredDecayingHexPlayer"
@@ -180,8 +182,9 @@ impl EventTrigger {
         skills: &SkillDatabase,
         waiting: &[(usize, usize)],
         compile: impl Fn(&Build) -> Option<CalcedBase>,
+        sources: &mut Vec<String>,
     ) -> Option<f64> {
-        let source = self.best_source(build, skills, waiting, compile);
+        let source = self.best_source(build, skills, waiting, compile, sources);
         if self.releases_stored_poison() {
             let store = base.mod_db.overlay(&[]);
             let kept = store.sum(ModType::Base, base.stats.plague_bearer_storage_rate, &base.ctx, &mut NoopBreakdown) / 100.0;
@@ -189,7 +192,7 @@ impl EventTrigger {
             let uses = calculate(base, &[], &mut NoopBreakdown).speed;
             return Some(uses.min(stored / self.poison_capacity(base).max(1.0)));
         }
-        let source = source?;
+        let source = source.filter(|_| !self.rule.has_own_rate)?;
         let events = if self.rule.on_use { source.out.speed } else { source.out.hit_source.hit_speed };
         let events = if self.ground_curse { events } else { self.curse_ends(events, source.curse_duration) };
         let chance = source.chance * self.chance.unwrap_or(100.0) / 100.0;
@@ -229,12 +232,14 @@ impl EventTrigger {
         skills: &SkillDatabase,
         waiting: &[(usize, usize)],
         compile: impl Fn(&Build) -> Option<CalcedBase>,
+        sources: &mut Vec<String>,
     ) -> Option<Source> {
         let weapon_set = build.active_weapon_set();
         let groups = &build.active_skill_set_ref()?.groups;
-        let mut best: Option<Source> = None;
+        let mut found: Vec<(&str, Option<Source>)> = Vec::new();
         for (index, group) in groups.iter().enumerate() {
             if !group.enabled
+                || !self.rule.by_triggered && is_triggered_group(group)
                 || build.group_weapon_set(Some(group)) != weapon_set
                 || (self.rule.from_support && index != build.main_group_index())
             {
@@ -252,10 +257,15 @@ impl EventTrigger {
                 let Some(compiled) = compile(&with_main_skill(build, index, active, build.group_weapon_set(None))) else {
                     continue;
                 };
-                let Some(found) = self.measure(&compiled, candidate.eff) else { continue };
-                if best.as_ref().is_none_or(|top| found.score > top.score) {
-                    best = Some(found);
+                if self.can_be_triggered_by(&compiled) {
+                    found.push((&candidate.eff.id, self.measure(&compiled, candidate.eff)));
                 }
+            }
+        }
+        let mut best: Option<Source> = None;
+        for own in picked_sources(build, found, sources) {
+            if best.as_ref().is_none_or(|top| own.score > top.score) {
+                best = Some(own);
             }
         }
         best
@@ -287,16 +297,18 @@ impl EventTrigger {
         }
     }
 
-    fn measure(&self, source: &CalcedBase, eff: &GrantedEffectDef) -> Option<Source> {
+    fn can_be_triggered_by(&self, source: &CalcedBase) -> bool {
         let skill = &source.skill;
         let by_hand = !skill.flags.intersects(ModFlags::TOTEM | ModFlags::TRAP | ModFlags::MINE);
         if !by_hand || skill.is_minion || skill.unusable || (skill.is_triggered && !self.rule.by_triggered) {
-            return None;
+            return false;
         }
         let poisons_without_hit = self.releases_stored_poison() && !skill.deals_no_damage;
-        if !self.rule.on_use && skill.no_hit_damage && !skill.hits_for_nothing && !poisons_without_hit {
-            return None;
-        }
+        self.rule.on_use || !skill.no_hit_damage || skill.hits_for_nothing || poisons_without_hit
+    }
+
+    fn measure(&self, source: &CalcedBase, eff: &GrantedEffectDef) -> Option<Source> {
+        let skill = &source.skill;
         let mut out = calculate(source, &[], &mut NoopBreakdown);
         if eff.cast_time == 0.0 && skill.trigger_rate.is_none() {
             out.speed = 0.0;
