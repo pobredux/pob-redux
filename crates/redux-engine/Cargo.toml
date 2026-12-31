@@ -22,6 +22,7 @@ rayon = "1.12"
 redux-calc = { path = "../redux-calc" }
 redux-core = { path = "../redux-core" }
 redux-data = { path = "../redux-data" }
+redux-items = { path = "../redux-items" }
 redux-mods = { path = "../redux-mods" }
 redux-opt = { path = "../redux-opt" }
 rustc-hash = "2"

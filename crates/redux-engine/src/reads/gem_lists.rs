@@ -336,7 +336,6 @@ fn list_gems(read: &Read) -> Result<Value> {
     Ok(answer)
 }
 
-/// Without what the build already asks of its attributes, which needs the requirements of its items.
 fn list_valid_supports(read: &Read) -> Result<Value> {
     let on = |name: &str| read.params.get(name).and_then(Value::as_bool) == Some(true);
     let build = read.settled();
@@ -387,7 +386,7 @@ fn list_valid_supports(read: &Read) -> Result<Value> {
     if let Some(limit) = read.param_number("limit").filter(|limit| *limit > 0.0) {
         rows.truncate(limit as usize);
     }
-    let mut answer = json!({ "supports": rows, "characterLevel": build.level, "dpsField": ranking.as_ref().map(|_| "CombinedDPS"), "baseDps": ranking.as_ref().map(|own| own.base) });
+    let mut answer = json!({ "supports": rows, "characterLevel": build.level, "requirements": read.requirement_summary(&build, &super::sidebar::Panel::new(read, &build)?)?, "dpsField": ranking.as_ref().map(|_| "CombinedDPS"), "baseDps": ranking.as_ref().map(|own| own.base) });
     if read.is_poe2() {
         answer["attributeCostPerSupport"] = 5.into();
     }

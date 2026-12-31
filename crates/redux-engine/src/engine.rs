@@ -169,11 +169,13 @@ impl ReduxEngine {
         let mut interner = StatInterner::new();
         let mut parser = ModParser::new(&mut interner);
         register_multiplier_caps(&mut parser, &mut interner, &skills);
-        parser.keep_stats(&mut interner, shown_stats().chain(crate::reads::STATS.iter().copied()));
+        parser.keep_stats(&mut interner, shown_stats());
         ingest_mod_cache(&mut parser, &mut interner, game, &data.lines);
         parser.line_scaler = LineScaler::new(data.line_numbers.iter().map(|row| (row.line.as_str(), row.numbers.as_slice())));
         register_skill_vars(&mut parser, &mut interner, &skills);
         ingest_config_options(&mut parser, &data.config);
+        let for_reads = crate::reads::STATS.iter().chain(crate::reads::ITEM_STATS).chain(crate::reads::KEYSTONE_STATS).copied();
+        redux_calc::keep_for_display(&mut parser, &mut interner, game, &data.lines, for_reads);
         parser.finish();
         let build = default_build(game, &tree);
         Ok(Self {
@@ -498,6 +500,19 @@ impl ReduxEngine {
             Ok((saved_numbers(self.game, &out, full.as_ref()), out))
         };
         self.with_calc_threads(|| changes.par_iter().map(calculated).collect())
+    }
+
+    /// The open build after a change of gear.
+    pub(crate) fn changed(&self, change: ItemChange) -> Result<Build> {
+        let swaps = self.swap_base()?;
+        let (tree, attrs) = (self.tree_for_build(swaps.build()), self.base_attrs_for(swaps.build()));
+        let build = swaps.with(change, Some(tree), (!self.bases.is_empty()).then_some(&self.bases), &self.skills)?;
+        let wears_charms = build.active_item_set_ref().is_some_and(|set| set.slots.keys().any(|slot| slot.starts_with("Charm ")));
+        if self.game == Game::Poe1 || !wears_charms || matches!(change, ItemChange::Toggle { .. }) {
+            return Ok(build);
+        }
+        let slots = |build: &Build| self.compile(build, tree, attrs).charm_slots();
+        Ok(swaps.without_lost_charms(&build, slots(swaps.build()), slots(&build)).unwrap_or(build))
     }
 
     pub(crate) fn shown(&self, build: &Build, view: &CalcedView) -> Result<Shown> {

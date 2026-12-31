@@ -41,7 +41,7 @@ pub(super) struct ShownTree<'a> {
     class: String,
     ascendancy: String,
     conquered: FxHashMap<NodeId, ConqueredNode>,
-    changed: &'a ChangedPassives,
+    pub changed: &'a ChangedPassives,
     unread: &'a UnreadLines,
     poe2: bool,
 }

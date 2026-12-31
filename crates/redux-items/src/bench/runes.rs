@@ -143,6 +143,10 @@ pub(super) fn set(data: &ItemData, item: &mut Item, params: &Value) -> Result<()
 const BODY_SLOTS: [(&str, &str); 5] =
     [("Helmet Rune #1", "helmet"), ("Body Armour Rune #1", "body armour"), ("Body Armour Rune #2", "body armour"), ("Gloves Rune #1", "gloves"), ("Boots Rune #1", "boots")];
 
+pub fn body_socket_names() -> impl Iterator<Item = &'static str> {
+    BODY_SLOTS.iter().map(|(name, _)| *name)
+}
+
 /// The rune sockets of the body: `open` names the sockets the tree unlocked, `worn` the rune in each.
 pub(super) fn body_runes(data: &ItemData, bench: &Bench) -> Value {
     let slots: Vec<Value> = BODY_SLOTS

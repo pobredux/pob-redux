@@ -602,7 +602,7 @@ pub const PANTHEON_BONUSES: &[PantheonBonus] = &[
     pantheon("Garukhan", "BlindImmune", ModType::Flag, 1.0, PantheonGate::Always),
     pantheon("Shakari", "SelfPoisonDuration", ModType::More, -50.0, PantheonGate::Always),
     pantheon("Abberath", "SelfIgniteDuration", ModType::More, -60.0, PantheonGate::Always),
-    pantheon("Ryslatha", "LifeFlaskChargesGenerated", ModType::Base, 1.0, PantheonGate::Always),
+    pantheon("Ryslatha", "LifeFlaskChargesGenerated", ModType::Base, 1.0, when("UsingLifeFlask", true)),
     pantheon("Ralakesh", "PhysicalDamageTakenOverTime", ModType::Inc, -25.0, when("Moving", false)),
     pantheon("Shakari", "ChaosDamageTaken", ModType::Inc, -5.0, PantheonGate::Always),
     pantheon("Gruthkul", "PhysicalDamageReduction", ModType::Base, 1.0, per("BeenHitRecently", 5.0)),

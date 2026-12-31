@@ -63,6 +63,11 @@ pub(super) fn weapon_set_of(slot: &str) -> Option<u32> {
     worn.then(|| if slot.contains("Swap") { 2 } else if slot.contains("Set 3") { 3 } else { 1 })
 }
 
+/// The name PoB's calculation has for a slot: the weapons in use go by their first set.
+pub(super) fn used_slot(slot: &str) -> &str {
+    slot.strip_suffix(" Swap").or_else(|| slot.strip_suffix(" Set 3")).filter(|_| slot.starts_with("Weapon ")).unwrap_or(slot)
+}
+
 /// The sockets of an item in order: the letter of each and whether a link joins it to the one before.
 fn sockets_of(item: &Item) -> Vec<(char, bool)> {
     let mut linked = false;
@@ -184,7 +189,7 @@ impl<'a> Read<'a> {
     }
 
     /// The item that lies in a slot, also in one that the character cannot use.
-    fn item_in(&self, slot: &str) -> Option<&Item> {
+    pub(super) fn item_in(&self, slot: &str) -> Option<&Item> {
         self.build.items.get(self.build.active_item_set_ref()?.slots.get(slot)?)
     }
 
@@ -256,7 +261,7 @@ impl<'a> Read<'a> {
         Ok(json!({ "grants": grants, "needs": needs }))
     }
 
-    fn granted_by(&self, groups: &Groups, group: &SocketGroup) -> Result<Value> {
+    pub(super) fn granted_by(&self, groups: &Groups, group: &SocketGroup) -> Result<Value> {
         let build = groups.build;
         let Some(source) = group.source.as_deref() else { return Ok(Value::Null) };
         let from = |kind: &str, item: Option<String>, node: Option<String>, sources: Value| {

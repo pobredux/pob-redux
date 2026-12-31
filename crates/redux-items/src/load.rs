@@ -1,12 +1,13 @@
 use crate::data::ItemData;
 use crate::item::{flag, Item, ModLine};
 
+#[derive(Debug)]
 pub enum SavedPart {
     Text(String),
     Range { line: usize, range: f64 },
 }
 
-#[derive(Default)]
+#[derive(Debug, Default)]
 pub struct SavedItem {
     pub id: Option<i64>,
     pub variant: Option<u32>,

@@ -30,7 +30,7 @@ mod skill_scope;
 mod stonefist;
 mod survival;
 
-pub use cache_bridge::{ingest_config_options, ingest_mod_cache, register_multiplier_caps, register_skill_vars};
+pub use cache_bridge::{ingest_config_options, ingest_mod_cache, keep_for_display, register_multiplier_caps, register_skill_vars};
 mod mercenary;
 mod minion;
 pub use gem_level::GemParts;
@@ -38,7 +38,7 @@ pub use gem_ranks::{GemStanding, GemStandings};
 pub use env::{cluster_links, cluster_parts, cluster_passives, conquered_passives, engulfs_in_darkness, forbidden_notable, CalcedBase, ClusterParts, EnemyConfig, SkillInput};
 pub use full_dps::{full_dps, FullDps, FullDpsLine};
 pub use granted::{active_skills_of, adds_weapon_set, after_edit, drop_orphans, number_groups, off_hands_that_leave, shown_name, Refit};
-pub use item_swap::{ItemChange, SwapBase};
+pub use item_swap::{disabled_slots, ItemChange, SwapBase};
 pub use mercenary::uncalculated_mercenary;
 pub use output::CalcOutput;
 pub use passive_radius::{allocation, dependents, lost_without, with_settled_passives};
