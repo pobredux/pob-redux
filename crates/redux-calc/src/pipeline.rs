@@ -1358,12 +1358,18 @@ fn calculate_hand<B: BreakdownSink>(
             .zip(pools.gear[DefencePools::ENERGY_SHIELD])
             .map(|(stat, value)| es_slot_total(value, Some(stat), sink) * store.more(stat, &ctx, sink))
             .sum();
+        if B::RECORDS {
+            sink.outputs([("StepEnergyShieldConverted", pools.global[DefencePools::ENERGY_SHIELD] - es_flat_global)]);
+        }
         let total = gear
             + es_slot_total(pools.global[DefencePools::ENERGY_SHIELD], None, sink)
             + pools.fixed[DefencePools::ENERGY_SHIELD]
             + if eldritch_battery { 0.0 } else { store.sum(ModType::Base, s.energy_shield_total, &ctx, sink) };
         store.override_val(s.energy_shield, &ctx, sink).unwrap_or(total).max(0.0).round()
     } else {
+        if B::RECORDS {
+            sink.outputs([("StepEnergyShieldConverted", es_from_mana + es_from_life)]);
+        }
         raw_energy_shield
     };
 
@@ -1698,8 +1704,17 @@ fn calculate_hand<B: BreakdownSink>(
         0.0
     };
 
+    if B::RECORDS && base.game == Game::Poe1 {
+        sink.outputs([("StepArmourConverted", arm_from_mana + arm_from_life)]);
+    }
     let (armour, evasion) = if base.game == Game::Poe2 {
         let pools = defence_pools(sink, &ctx);
+        if B::RECORDS {
+            sink.outputs([
+                ("StepArmourConverted", pools.global[DefencePools::ARMOUR] - arm_flat_global),
+                ("StepEvasionConverted", pools.global[DefencePools::EVASION] - eva_flat_global),
+            ]);
+        }
         let mut total = |pool: usize, stats: [redux_mods::StatId; 5], inc: f64, more: f64| {
             let gear: f64 = stats
                 .into_iter()
@@ -6308,8 +6323,16 @@ fn calculate_hand<B: BreakdownSink>(
             (s.ele_damage_reduction, ModType::Base, end_edr, "Base"),
             (s.spirit, ModType::Base, r.spirit_base + gear_spirit, "Base"),
         ]);
+        let shouts = ctx.keyword_flags.contains(redux_mods::KeywordFlags::WARCRY);
+        let when = |applies: bool, value: f64| if applies { value } else { 0.0 };
+        let onslaught_speed = when(has_onslaught && (acts || shouts), (20.0 * onslaught_scale).floor());
+        let charge_speed = when(base.game == Game::Poe1 && !shouts, frenzy_charges * 4.0);
+        let surge_speed = when(has_arcane_surge && !shouts && (skill.is_spell || ctx.flags.contains(ModFlags::CAST)), arcane_surge_cast_speed);
         sink.scoped_inherent([
-            (s.speed, ModType::Inc, speed_inc - sum_of(s.speed), "Buffs"),
+            (s.speed, ModType::Inc, onslaught_speed, "Onslaught"),
+            (s.speed, ModType::Inc, charge_speed, "Base"),
+            (s.speed, ModType::Inc, surge_speed, "Arcane Surge"),
+            (s.speed, ModType::Inc, speed_inc - sum_of(s.speed) - onslaught_speed - charge_speed - surge_speed, "Buffs"),
             (s.speed, ModType::More, as_percent(speed_more / more_of(s.speed)), "Dual Wielding"),
             (s.damage, ModType::Inc, gen_inc - sum_of(s.damage), "Buffs"),
             (s.damage, ModType::More, as_percent(character_more), "Buffs"),

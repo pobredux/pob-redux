@@ -2,7 +2,8 @@
 
 use redux_core::{calcs_tab, Build, CalcsTab, Game, Result};
 use redux_data::{CalcCell, CalcRow, CalcSource};
-use redux_mods::{KeywordFlags, ModFlags, ModTag, ModType, Modifier};
+use redux_calc::rules::PANTHEON_BONUSES;
+use redux_mods::{CondId, KeywordFlags, ModFlags, ModTag, ModType, Modifier};
 use redux_items::val::Val;
 use serde_json::{json, Map, Value};
 
@@ -135,10 +136,9 @@ fn sections_of(read: &Read, build: &Build, asks_for_minion: bool, sources: &[Cal
     let flags = tab.flags();
     let number = |name: &str| page.lists.actor.get(name).or_else(|| tab.number(name));
     let open = sources.iter().filter(|own| shows(&own.gate, &flags, &number));
-    let first = sources.first().and_then(|own| own.breakdown.as_deref());
     Ok(open.flat_map(|own| match &own.breakdown {
         Some(key) => page.explained(key, own),
-        None => page.modifiers(own, first).into_iter().collect(),
+        None => page.modifiers(own).into_iter().collect(),
     }).collect())
 }
 
@@ -154,7 +154,7 @@ impl Page<'_> {
             (rows, links) = own.map_or((None, Vec::new()), |(rows, links)| (Some(rows), links));
         }
         let mut out = Vec::new();
-        if let Some(lines) = lines.filter(|lines| !lines.is_empty()) {
+        if let Some(lines) = lines.filter(|lines| says_more(lines)) {
             out.push(json!({ "type": "text", "size": 16, "lines": lines, "breakdown": key }));
         }
         if let Some(radius) = radius {
@@ -168,7 +168,7 @@ impl Page<'_> {
         out
     }
 
-    fn modifiers(&self, source: &CalcSource, _first: Option<&str>) -> Option<Value> {
+    fn modifiers(&self, source: &CalcSource) -> Option<Value> {
         let mut rows = self.lists.rows(source)?;
         self.join_elements(&mut rows, source);
         if rows.is_empty() {
@@ -195,10 +195,12 @@ impl Page<'_> {
                 if !flags.is_empty() {
                     shown.insert("flags".into(), flags.join(", ").into());
                 }
-                let notes = self.notes(own);
+                let notes = self.notes(row, own, source.enemy);
                 if !notes.is_empty() {
                     shown.insert("tags".into(), notes.join(", ").into());
                 }
+            } else if let Some(note) = self.cause_note(row) {
+                shown.insert("tags".into(), note.into());
             }
             if let Some(mut link) = from.link {
                 link["row"] = json!(at);
@@ -215,9 +217,9 @@ impl Page<'_> {
     /// The engine keeps a bonus to all elements under each element.
     fn join_elements(&self, rows: &mut [Row], source: &CalcSource) {
         const ELEMENTS: [&str; 3] = ["Fire", "Cold", "Lightning"];
-        for end in ["Resist", "ResistMax"] {
+        for end in ["Resist", "ResistMax", "DamageTaken"] {
             let shared = format!("Elemental{end}");
-            if source.enemy || !source.mod_names.contains(&shared) {
+            if !source.mod_names.contains(&shared) {
                 continue;
             }
             let all: Vec<Vec<Row>> = ELEMENTS.iter().filter_map(|element| {
@@ -233,9 +235,23 @@ impl Page<'_> {
         }
     }
 
+    /// The increase that only the item in one slot has.
+    fn increased_in(&self, key: &str, slot: &str) -> f64 {
+        let s = self.read.engine.parser().stats;
+        let own = match slot {
+            "Body Armour" => [s.armour_from_body, s.evasion_from_body, s.es_from_body],
+            "Helmet" => [s.armour_from_helmet, s.evasion_from_helmet, s.es_from_helmet],
+            "Gloves" => [s.armour_from_gloves, s.evasion_from_gloves, s.es_from_gloves],
+            "Boots" => [s.armour_from_boots, s.evasion_from_boots, s.es_from_boots],
+            "Weapon 2" => [s.armour_from_shield, s.evasion_from_shield, s.es_from_shield],
+            _ => return 0.0,
+        };
+        let place = DEFENCES.iter().position(|own| *own == key);
+        let Some(&stat) = place.and_then(|place| own.get(place)) else { return 0.0 };
+        self.lists.increased(stat)
+    }
+
     fn defence_rows(&self, key: &str, gear_only: bool) -> Option<(Vec<Value>, Vec<Value>)> {
-        let engine = self.read.engine;
-        let numbers = super::items::Numbers::new(engine, self.view, self.build);
         let names: &[&str] = match key {
             "Armour" | "Evasion" => &[key, "ArmourAndEvasion", "Defences"],
             _ => &[key, "Defences"],
@@ -250,35 +266,39 @@ impl Page<'_> {
                 pieces.push((amount, slot, Some((item.id, name))));
             }
         }
+        let of_type = |ty: &str| self.lists.rows(&CalcSource { mod_names: names.iter().map(|name| name.to_string()).collect(), mod_type: Some(ty.into()), ..Default::default() });
         if !gear_only {
-            let own = CalcSource { mod_names: names.iter().map(|name| name.to_string()).collect(), mod_type: Some("BASE".into()), ..Default::default() };
-            let global: f64 = self.lists.rows(&own)?.iter().map(|row| row.value).sum();
+            let global: f64 = of_type("BASE")?.iter().map(|row| row.value).sum();
             if global > 0.0 {
                 pieces.push((global, "Global".into(), None));
             }
         }
+        let converted = self.lists.actor.get(&format!("Step{key}Converted")).unwrap_or(0.0).round();
+        if !gear_only && converted != 0.0 {
+            if self.lists.base.game == Game::Poe1 || converted < 0.0 {
+                return None;
+            }
+            pieces.push((converted, "Conversion".into(), None));
+        }
         pieces.sort_by(|a, b| b.0.total_cmp(&a.0));
-        let scale = numbers.scaled(names);
-        let total: f64 = pieces.iter().map(|piece| piece.0 * scale).sum();
+        let increased: f64 = of_type("INC")?.iter().map(|row| row.value).sum();
+        let more: f64 = of_type("MORE")?.iter().map(|row| 1.0 + row.value / 100.0).product();
+        let of_slot = |slot: &str| self.increased_in(key, slot);
+        let scale = |slot: &str| (1.0 + (increased + of_slot(slot)) / 100.0) * more;
+        let total: f64 = pieces.iter().map(|(base, slot, _)| base * scale(slot)).sum();
         // A bonus to one slot or a conversion makes other rows than these.
-        if !gear_only && (total - self.lists.actor.get(key)?).abs() > 1.0 {
+        if !gear_only && total - self.lists.actor.get(key)? > 1.0 {
             return None;
         }
-        let kinds = |ty: &str| self.lists.rows(&CalcSource { mod_names: names.iter().map(|name| name.to_string()).collect(), mod_type: Some(ty.into()), ..Default::default() });
-        let increased: f64 = kinds("INC")?.iter().map(|row| row.value).sum();
-        let more = scale / (1.0 + increased / 100.0);
         let mut rows = Vec::new();
         let mut links = Vec::new();
         for (at, (base, slot, item)) in pieces.into_iter().enumerate() {
-            let mut row = json!({ "base": plain(base), "source": slot });
+            let mut row = json!({ "base": plain(base), "source": slot.clone() });
             if !gear_only {
-                row["total"] = format!("{:.2}", base * scale).into();
-                if increased != 0.0 {
-                    row["inc"] = format!(" x {:.2}", 1.0 + increased / 100.0).into();
-                }
-                if (more - 1.0).abs() > 1e-9 {
-                    row["more"] = format!(" x {more:.2}").into();
-                }
+                row["total"] = format!("{:.2}", base * scale(&slot)).into();
+                let shown = |by: f64| if (by - 1.0).abs() > 1e-9 { format!(" x {by:.2}") } else { "false".into() };
+                row["inc"] = shown(1.0 + (increased + of_slot(&slot)) / 100.0).into();
+                row["more"] = shown(more).into();
             }
             if let Some((id, name)) = item {
                 row["sourceLabel"] = name.into();
@@ -321,8 +341,89 @@ impl Page<'_> {
             };
             return skill(name.and_then(|id| effects.get(&id)).map(|own| own.name.clone()));
         }
+        match id {
+            700_000 => return Source { kind: "Pantheon", name: self.god_of(row), link: None },
+            900_000 => return Source { kind: "Custom", name: Some("Default".into()), link: None },
+            _ => {}
+        }
         let from_config = asked.enemy || row.own.as_deref().is_some_and(|own| own.source_id != 0 || !own.tags.is_empty());
         other(if from_config { "Config" } else { "Base" })
+    }
+
+    fn cause_note(&self, row: &Row) -> Option<String> {
+        let poe1 = self.lists.base.game == Game::Poe1;
+        let count = |name: &str| self.lists.actor.get(name).filter(|count| *count > 0.0);
+        let charge = |name: &str, kind: &str| count(name).map(|own| format!("{} per {kind}", plain(row.value / own)));
+        let known = match row.cause? {
+            "Unique" | "Boss" => "Condition: Effective",
+            "Chill" => "Condition: Chilled",
+            "Shock" => "Condition: Shocked",
+            "Sap" => "Condition: Sapped",
+            "Malignant Madness" => "Condition: Malignant Madness, Debuff",
+            "Withered" => {
+                let each = if poe1 { 6.0 } else if row.name == "DamageTakenOverTime" { 8.0 } else { 5.0 };
+                return Some(format!("{each}% per Withered Stack"));
+            }
+            "Base" if poe1 && row.name == "Speed" => return charge("FrenzyCharges", "Frenzy Charge").map(|own| own.replacen(" per", "% per", 1)),
+            "Base" if poe1 && row.name.ends_with("DamageReduction") => return charge("EnduranceCharges", "Endurance Charge").map(|own| format!("+{own}")),
+            "Base" if poe1 && row.name == "CritChance" => return charge("PowerCharges", "Power Charge").map(|own| own.replacen(" per", "% per", 1)),
+            _ => return None,
+        };
+        Some(known.into())
+    }
+
+    fn god_of(&self, row: &Row) -> Option<String> {
+        let own = row.own.as_deref()?;
+        let parser = self.read.engine.parser();
+        let bonus = PANTHEON_BONUSES.iter().find(|bonus| {
+            bonus.ty == own.ty && bonus.value == own.value && parser.resolve_pob_stat(bonus.stat, None).contains(&own.stat)
+        })?;
+        Some(format!("Soul of {}", spaced(bonus.god).replacen("The ", "the ", 1)))
+    }
+
+    /// PoB marks a line that says "global", and every line about maximum energy shield.
+    fn is_global(&self, row: &Row) -> bool {
+        let Some(own) = row.own.as_deref() else { return false };
+        let shield = self.read.engine.parser().stats.energy_shield;
+        let maximum = |line: &str| own.stat == shield && own.ty == ModType::Inc && line.contains("increased maximum energy shield");
+        if is_item(own.source_id) {
+            let item = self.build.items.get(&(own.source_id % 50_000));
+            return item.is_some_and(|item| item.raw.to_lowercase().lines().any(maximum));
+        }
+        let shown = is_passive(own.source_id).then(|| self.passive(own.source_id)).flatten().and_then(|(id, _)| self.tree.node(id));
+        shown.is_some_and(|node| node.lines.iter().any(|line| maximum(&line.to_lowercase())))
+    }
+
+    /// What kind of effect a skill gives its bonus through.
+    fn effect_kind(&self, id: u32) -> Option<&'static str> {
+        let gem = (300_000..350_000).contains(&id).then(|| ((id - 300_000) / 100, (id - 300_000) % 100))?;
+        let group = self.build.active_skill_set_ref()?.groups.get(gem.0 as usize)?;
+        let effect = self.read.engine.skills().effects.get(&group.gems.get(gem.1 as usize)?.skill_id)?;
+        let is = |kind: &str| effect.skill_types.iter().any(|own| own == kind);
+        Some(if is("AppliesCurse") || is("Mark") { "Curse" } else if is("Aura") { "Aura" } else if is("Guard") { "Guard" } else { "Buff" })
+    }
+
+    fn condition(&self, id: CondId, neg: bool, of_enemy: bool) -> Option<String> {
+        let own = self.read.engine.parser().condition_name(id)?;
+        let not = if neg { "Not " } else { "" };
+        if let Some(kind) = own.strip_prefix("SkillType:") {
+            let kind: u32 = kind.parse().ok()?;
+            let name = self.read.engine.skills().skill_type_ids.iter().find(|(_, own)| **own == kind)?.0;
+            return Some(format!("Skill type: {not}{}", spaced(name)));
+        }
+        if own.starts_with("Item:") {
+            return Some("Item Condition".into());
+        }
+        let name = match own {
+            "Crit" => "CriticalStrike",
+            "ArcaneSurge" => "AffectedByArcaneSurge",
+            _ => own,
+        };
+        Some(match name.strip_prefix("Enemy") {
+            Some(name) if of_enemy => format!("Condition: {not}{}", spaced(name)),
+            Some(name) => format!("Enemy Condition: {not}{}", spaced(name)),
+            None => format!("Condition: {not}{}", spaced(name)),
+        })
     }
 
     fn passive(&self, id: u32) -> Option<(u32, String)> {
@@ -342,7 +443,7 @@ impl Page<'_> {
         self.read.engine.words().sidebar().ok().and_then(|words| words.colours.get(name).cloned()).unwrap_or_default()
     }
 
-    fn notes(&self, own: &Modifier) -> Vec<String> {
+    fn notes(&self, row: &Row, own: &Modifier, of_enemy: bool) -> Vec<String> {
         let engine = self.read.engine;
         let name = |stat| {
             let own: &str = engine.stat_name(stat);
@@ -350,24 +451,42 @@ impl Page<'_> {
         };
         let amount = |value: f64| if own.ty == ModType::Base { format!("{:+}", value.abs()) } else { format!("{}%", plain(value.abs())) };
         let mut base = Some(format!("{} ", amount(own.value)));
-        own.tags.iter().filter_map(|tag| match *tag {
-            ModTag::Condition { id, neg } => {
-                let own = engine.parser().condition_name(id)?;
-                Some(format!("Condition: {}{}", if neg { "Not " } else { "" }, spaced(own)))
-            }
+        let first = if self.is_global(row) { Some("Global") } else { self.effect_kind(row.source) };
+        let set = is_passive(row.source).then(|| self.passive(row.source)).flatten().map_or(0, |(id, _)| self.tree.weapon_set(id));
+        let last = (set > 0).then(|| format!("Condition: Weapon Set {set}"));
+        let tagged = own.tags.iter().filter_map(|tag| match *tag {
+            ModTag::Condition { id, neg } => self.condition(id, neg, of_enemy),
             ModTag::Multiplier { stat, div, .. } => {
-                let each = if div == 1.0 { String::new() } else { format!("{} ", plain(div)) };
+                let own: &str = engine.stat_name(stat);
+                let counts = own.starts_with("Multiplier:") || ["Charge", "Stack", "Stacks", "Stage"].iter().any(|end| own.ends_with(end));
+                let each = if div == 1.0 && counts { String::new() } else { format!("{} ", plain(div)) };
                 Some(format!("{}per {each}{}", base.take().unwrap_or_default(), name(stat)))
             }
             ModTag::PercentStat { stat, percent } | ModTag::UnroundedPercentStat { stat, percent } => {
                 base = None;
                 Some(format!("{}% of {}", amount(own.value * percent), name(stat)))
             }
-            ModTag::StatThreshold { stat, threshold, upper } => Some(format!("If {} {} {}", name(stat), if upper { "<=" } else { ">=" }, plain(threshold))),
+            ModTag::StatThreshold { stat, threshold, upper } => Some(format!("If {} {} {}", threshold_name(&name(stat)), if upper { "<=" } else { ">=" }, plain(threshold))),
             ModTag::TotalLimit(limit) => Some(format!("Limited to {}", amount(limit))),
             _ => None,
-        }).collect()
+        });
+        first.map(String::from).into_iter().chain(tagged).chain(last).collect()
     }
+}
+
+/// PoB leaves out the steps of a number that nothing changes.
+fn says_more(lines: &[String]) -> bool {
+    match lines {
+        [] => false,
+        [only] => only != "= 1.00",
+        [start, _] => !["^8(base)", "^8(base duration)", "Effective DPS modifier:"].iter().any(|end| start.ends_with(end)),
+        [_, change, _] => change != "/ 1.00 ^8(faster start)",
+        _ => true,
+    }
+}
+
+fn threshold_name(name: &str) -> String {
+    if name.ends_with(" Charge") { format!("{name}s") } else { name.into() }
 }
 
 fn type_name(ty: ModType) -> &'static str {

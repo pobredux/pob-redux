@@ -272,6 +272,13 @@ fn over_time(hit: &EvalContext, cfg: &str, skill: &SkillInput) -> Option<EvalCon
 }
 
 impl Lists<'_> {
+    pub(crate) fn increased(&self, stat: StatId) -> f64 {
+        let Some(context) = reading_context(self.actor, false) else { return 0.0 };
+        let mut total = 0.0;
+        self.base.mod_db.overlay(&[]).each_modifier(stat, ModType::Inc, context, |_, value| total += value);
+        total
+    }
+
     /// `None` when the engine does not read one of the modifiers.
     pub(crate) fn rows(&self, source: &CalcSource) -> Option<Vec<Row>> {
         if source.actor.as_deref().is_some_and(|actor| actor != "player" || self.of_minion) {
@@ -308,7 +315,7 @@ impl Lists<'_> {
             }
         }
         let store = self.base.mod_db.overlay(&[]);
-        let mut rows = Vec::new();
+        let mut rows = self.gem_rows(source, types);
         for (name, stat) in read {
             for &ty in types {
                 store.each_modifier(stat, ty, context, |own, value| {
@@ -341,6 +348,21 @@ impl Lists<'_> {
             Some(_) => return None,
         }
         Some(rows)
+    }
+
+    /// What the gem itself gives to its level and its quality.
+    fn gem_rows(&self, source: &CalcSource, types: &[ModType]) -> Vec<Row> {
+        let skill = &self.base.skill;
+        let quality = if self.base.game == Game::Poe1 { "Max Quality" } else { "Gem Quality" };
+        let own = [
+            ("GemLevel", skill.gem_level_parts.own, "Max Level"),
+            ("GemQuality", skill.gem_quality_parts.own, quality),
+            ("GemCorruptionLevel", skill.gem_level_parts.corruption, "Corruption"),
+        ];
+        let asked = |name: &str| types.contains(&ModType::Base) && source.mod_names.iter().any(|own| own == name);
+        own.into_iter().filter(|(name, value, _)| *value != 0.0 && asked(name)).map(|(name, value, cause)| {
+            Row { name: name.into(), ty: ModType::Base, value, source: 0, own: None, cause: Some(cause) }
+        }).collect()
     }
 
     fn of_character(&self, name: &str, ty: ModType) -> Option<Vec<Row>> {
