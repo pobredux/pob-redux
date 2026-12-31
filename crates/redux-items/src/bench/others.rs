@@ -1,5 +1,6 @@
 use serde_json::{json, Value};
 
+use super::tooltip::mod_text;
 use super::{as_number, as_text, answer, Answer, Bench, Change, Fit};
 use crate::data::ItemData;
 use crate::item::Item;
@@ -61,6 +62,31 @@ fn copy(data: &ItemData, mine: &Bench, theirs: &Bench, params: &Value) -> Result
     item.id = Some(mine.next_id());
     let value = json!({ "ok": true, "slot": name, "itemName": item.name });
     Ok(Answer { value, change: Change::Equip { item: Box::new(item), slot: name } })
+}
+
+/// What tells a worn item from another: its name and the modifiers that count.
+fn key(data: &ItemData, item: &Item) -> (String, i64, Option<u32>, Vec<String>) {
+    let lists = [&item.enchant_lines, &item.rune_lines, &item.implicit_lines, &item.explicit_lines];
+    let active = lists.into_iter().flatten().filter(|line| item.line_active(data.is_poe2(), line));
+    let mut lines: Vec<String> = active.map(|line| mod_text(data, line, false).unwrap_or_else(|| line.line.clone())).collect();
+    lines.sort();
+    (item.name.clone(), item.quality.unwrap_or(0.0) as i64, item.variant, lines)
+}
+
+/// The slots in which the builds wear different items, with the text of the other build's item.
+pub fn worn_differences(data: &ItemData, mine: &Bench, theirs: &Bench) -> Value {
+    let worn = |bench: &Bench| -> Vec<String> { bench.slots.iter().filter(|s| s.shown && !s.inactive && bench.items.contains_key(&s.item)).map(|s| s.name.clone()).collect() };
+    let (own, other) = (worn(mine), worn(theirs));
+    let all = own.iter().chain(other.iter().filter(|name| !own.contains(name)));
+    let rows = all.filter_map(|name| {
+        let a = mine.item_in(name).filter(|_| own.contains(name));
+        let b = theirs.item_in(name).filter(|_| other.contains(name));
+        (a.map(|item| key(data, item)) != b.map(|item| key(data, item))).then(|| {
+            let text = b.map(|item| stored(data, item).split_inclusive('\n').filter(|line| !line.starts_with("Unique ID: ")).collect::<String>());
+            json!({ "slot": name, "mine": a.map(|i| &i.name), "theirs": b.map(|i| &i.name), "theirsText": text })
+        })
+    });
+    rows.collect()
 }
 
 pub enum SharedChange {

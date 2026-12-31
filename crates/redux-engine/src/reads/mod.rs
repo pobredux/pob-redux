@@ -6,6 +6,7 @@ mod build_info;
 mod loadouts;
 mod clusters;
 mod codes;
+pub(crate) mod compare;
 mod comparison;
 mod config_options;
 mod config_visibility;

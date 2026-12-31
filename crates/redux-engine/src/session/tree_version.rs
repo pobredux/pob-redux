@@ -10,6 +10,14 @@ pub(super) const METHODS: &[(&str, Method)] = &[("convert_tree", convert_tree), 
 
 const INTERNAL_IDS: [&str; 2] = ["classInternalId", "ascendancyInternalId"];
 
+pub(super) fn name_ids(spec: &mut PassiveSpec, tree: &PassiveTree) {
+    let class = tree.classes.iter().find(|own| own.id == spec.class_id);
+    let ascendancy = class.and_then(|class| class.ascendancies.iter().find(|own| own.id == spec.ascend_class_id));
+    let ids = [spec.class_id.to_string(), ascendancy.and_then(|own| own.internal_id.clone()).unwrap_or_default()];
+    spec.unread.attrs.retain(|(name, _)| !INTERNAL_IDS.contains(&name.as_str()));
+    spec.unread.attrs.extend(INTERNAL_IDS.map(str::to_string).into_iter().zip(ids));
+}
+
 /// The same choices on the tree of another version. What that tree lacks is gone.
 fn converted(old: &PassiveSpec, from: &PassiveTree, to: &PassiveTree, version: &str) -> PassiveSpec {
     let mut spec = old.clone();
@@ -21,10 +29,7 @@ fn converted(old: &PassiveSpec, from: &PassiveTree, to: &PassiveTree, version: &
         (spec.class_id, spec.ascend_class_id) = (new.id, same.map_or(0, |own| own.id));
     }
     if spec.unread.attrs.iter().any(|(name, _)| INTERNAL_IDS.contains(&name.as_str())) {
-        let ascendancy = to.classes.iter().find(|own| own.id == spec.class_id).and_then(|class| class.ascendancies.iter().find(|own| own.id == spec.ascend_class_id));
-        let ids = [spec.class_id.to_string(), ascendancy.and_then(|own| own.internal_id.clone()).unwrap_or_default()];
-        spec.unread.attrs.retain(|(name, _)| !INTERNAL_IDS.contains(&name.as_str()));
-        spec.unread.attrs.extend(INTERNAL_IDS.map(str::to_string).into_iter().zip(ids));
+        name_ids(&mut spec, to);
     }
     spec.variant_overrides.retain(|id, _| to.node_by_id(*id).is_some_and(|node| node.traits.first_variant.is_some()));
     spec.jewel_sockets.retain(|id, _| *id >= 65536 || to.node_by_id(*id).is_some());
@@ -33,7 +38,7 @@ fn converted(old: &PassiveSpec, from: &PassiveTree, to: &PassiveTree, version: &
 }
 
 /// Drops passives that the tree lacks and starts that belong to another class, and adds the own ones.
-fn settle_starts(spec: &mut PassiveSpec, tree: &PassiveTree) {
+pub(super) fn settle_starts(spec: &mut PassiveSpec, tree: &PassiveTree) {
     let stays = |id: &u32| match tree.node_by_id(*id) {
         Some(node) => !matches!(node.kind, NodeKind::ClassStart | NodeKind::AscendancyStart),
         None => *id >= 65536,

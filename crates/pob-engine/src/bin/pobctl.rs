@@ -33,6 +33,8 @@ mod item_timing;
 mod items_check;
 #[path = "pobctl/panic_check.rs"]
 mod panic_check;
+#[path = "pobctl/compare_check.rs"]
+mod compare_check;
 #[path = "pobctl/read_check.rs"]
 mod read_check;
 #[path = "pobctl/tooltip_timing.rs"]
@@ -311,6 +313,28 @@ enum Cmd {
         /// Makes these edits only.
         #[arg(long, value_delimiter = ',')]
         only: Vec<String>,
+    },
+    /// Compares the native commands about a second build with PoB's, and the builds after a copy.
+    CompareCheck {
+        index: PathBuf,
+        /// Our data files for this game; the native engine reads nothing else.
+        #[arg(long)]
+        data: PathBuf,
+        #[arg(long, value_delimiter = ',')]
+        ids: Vec<String>,
+        #[arg(long)]
+        limit: Option<usize>,
+        #[arg(long, default_value_t = 1)]
+        jobs: usize,
+        /// Every stage, not only the core ones.
+        #[arg(long)]
+        full: bool,
+        /// Checks the first of two chosen builds beside the second.
+        #[arg(long)]
+        pair: bool,
+        /// Leaves the copies out.
+        #[arg(long)]
+        reads: bool,
     },
     /// Compares the native routes over the passive tree with PoB's.
     RouteCheck {
@@ -2094,6 +2118,11 @@ fn main() {
             let stages = save_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, full: *full };
             Some(session_check::run(cfg, session_check::Opts { stages, steps: *steps, seed: *seed, answers: *answers, sidebar: *sidebar, only: only.clone(), keep: keep.clone(), data: data.clone() }))
         }
+        Cmd::CompareCheck { index, data, ids, limit, jobs, full, pair, reads } => {
+            let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
+            let stages = save_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, full: *full };
+            Some(compare_check::run(cfg, compare_check::Opts { stages, data: data.clone(), pair: *pair, reads: *reads }))
+        }
         Cmd::RouteCheck { index, ids, limit, jobs } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             Some(route_check::run(cfg, index.clone(), ids.clone(), *limit, *jobs))
@@ -2199,7 +2228,7 @@ fn main() {
                 Ok(json!({ "iterations": iterations, "avg_ms": avg, "min_ms": min, "boot_ms": engine.boot_ms }))
             }),
         Cmd::Eval { code } => engine.eval(&code),
-        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::SwapCheck { .. } | Cmd::PowerCheck { .. } | Cmd::EditTiming { .. } | Cmd::RouteCheck { .. } | Cmd::ReadCheck { .. } | Cmd::ItemsCheck { .. } | Cmd::ItemTiming { .. } | Cmd::TooltipTiming { .. } | Cmd::PanicCheck | Cmd::EditCheck { .. } | Cmd::SaveCheck { .. } | Cmd::SessionCheck { .. } => {
+        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::SwapCheck { .. } | Cmd::PowerCheck { .. } | Cmd::EditTiming { .. } | Cmd::CompareCheck { .. } | Cmd::RouteCheck { .. } | Cmd::ReadCheck { .. } | Cmd::ItemsCheck { .. } | Cmd::ItemTiming { .. } | Cmd::TooltipTiming { .. } | Cmd::PanicCheck | Cmd::EditCheck { .. } | Cmd::SaveCheck { .. } | Cmd::SessionCheck { .. } => {
             unreachable!("handled above")
         }
     };

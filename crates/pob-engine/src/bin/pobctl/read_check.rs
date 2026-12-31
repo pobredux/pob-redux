@@ -465,7 +465,7 @@ fn same_number(a: f64, b: f64) -> bool {
     a == b || (a - b).abs() <= 1e-9 * a.abs().max(b.abs()).max(1e-3)
 }
 
-fn compare(path: &mut String, theirs: &Value, ours: &Value, found: &mut Vec<(String, String)>) {
+pub fn compare(path: &mut String, theirs: &Value, ours: &Value, found: &mut Vec<(String, String)>) {
     let length = path.len();
     match (theirs, ours) {
         (Value::Object(a), Value::Object(b)) => {

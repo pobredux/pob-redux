@@ -57,7 +57,7 @@ fn passive_groups_sorted(all: BTreeMap<String, String>) -> BTreeMap<String, Stri
     all.into_iter().map(|(key, value)| (renamed(key), value)).collect()
 }
 
-fn saved(what: &str, xml: &str) -> Result<BTreeMap<String, String>, Error> {
+pub fn saved(what: &str, xml: &str) -> Result<BTreeMap<String, String>, Error> {
     let mut all = passive_groups_sorted(entries(&without_mechanics(xml)).map_err(|e| Error::Other(format!("{what}: {e}")))?);
     // Group ids are the engine's own, and an empty slot says nothing.
     let unset = |key: &str, all: &BTreeMap<String, String>| key.contains("/Slot[") && all.get(&format!("{key}.itemId")).is_none_or(|id| id == "0");
@@ -108,7 +108,7 @@ fn saved(what: &str, xml: &str) -> Result<BTreeMap<String, String>, Error> {
 }
 
 /// One line for each part of the build that differs. A part only one side has is shown with what it holds.
-fn by_element(pob: &BTreeMap<String, String>, native: &BTreeMap<String, String>) -> Vec<String> {
+pub fn by_element(pob: &BTreeMap<String, String>, native: &BTreeMap<String, String>) -> Vec<String> {
     let element = |key: &str| key.rsplit_once('.').filter(|(_, name)| !name.contains(['/', ']'])).map_or(key, |(own, _)| own).to_string();
     let short = |own: &str| own.split('/').skip(2).collect::<Vec<_>>().join("/");
     let mut out = Vec::new();

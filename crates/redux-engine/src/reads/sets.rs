@@ -28,7 +28,7 @@ pub(super) fn json_of(value: &ConfigValue) -> Value {
     }
 }
 
-fn get_config(read: &Read) -> Result<Value> {
+pub(super) fn get_config(read: &Read) -> Result<Value> {
     let build = read.build;
     let (mut config, mut placeholder) = (Map::new(), Map::new());
     if let Some(set) = build.active_config_set_ref() {

@@ -10,7 +10,7 @@ pub(super) const METHODS: &[(&str, Method)] = &[
     ("redo", |s, _| s.step(false)),
 ];
 
-const AUTO_LEVEL: &str = "characterLevelAutoMode";
+pub(super) const AUTO_LEVEL: &str = "characterLevelAutoMode";
 const POE1_ACTS: [(u32, i64); 11] = [(1, 0), (12, 2), (22, 4), (32, 6), (40, 7), (44, 9), (50, 12), (54, 15), (60, 18), (64, 20), (67, 23)];
 const POE2_ACTS: [(u32, i64); 7] = [(1, 0), (16, 4), (33, 8), (46, 12), (54, 16), (61, 20), (65, 24)];
 
