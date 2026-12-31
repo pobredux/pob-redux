@@ -324,7 +324,7 @@ impl ConfigWords {
 }
 
 /// What an option holds until somebody changes it.
-fn default_in(row: &Map<String, Value>) -> Option<&Value> {
+pub fn default_in(row: &Map<String, Value>) -> Option<&Value> {
     let listed = row.get("defaultIndex").and_then(Value::as_f64).and_then(|place| row.get("list")?.get((place as usize).checked_sub(1)?)?.get("val"));
     listed.or_else(|| row.get("defaultState"))
 }

@@ -5,6 +5,7 @@ pub mod compiler;
 pub mod config_options;
 pub mod error;
 pub mod game_export;
+pub mod gem_words;
 pub mod lua_literal;
 mod mercenary_builds;
 mod mercenary_skills;

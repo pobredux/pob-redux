@@ -24,7 +24,7 @@ pub struct Opts {
 }
 
 // PoB writes these in the order of a Lua hash table, which changes from run to run.
-const UNORDERED: &[&str] = &[".dynamicNodes", ".dynamicGroups", ".depends", ".reveal"];
+const UNORDERED: &[&str] = &[".gems", ".dynamicNodes", ".dynamicGroups", ".depends", ".reveal"];
 
 #[derive(Default)]
 struct Tally {
@@ -192,6 +192,14 @@ fn cases(method: &str, build: &Build, native: &ReduxEngine) -> Vec<Value> {
             let sets = |id: u32| if build.game == Game::Poe2 && id % 3 == 0 { json!({ "id": id, "weaponSet": 1 + id % 2 }) } else { json!({ "id": id }) };
             some_nodes(build, native).into_iter().map(|id| if method == "node_info" { json!({ "id": id }) } else { sets(id) }).chain([json!({ "id": 1 })]).collect()
         }
+        "gem_search" => {
+            let groups = build.active_skill_set_ref().map_or(0, |set| set.groups.len()).min(8);
+            let mut calls = vec![json!({ "limit": 3000 }), json!({ "query": "fire:-spell", "limit": 3000 }), json!({ "query": "aoe", "limit": 3000, "sortByUncut": true, "onlySupports": false })];
+            calls.extend((1..=groups).map(|index| json!({ "groupIndex": index, "limit": 3000 })));
+            calls.extend((1..=groups.min(2)).filter(|_| build.game == Game::Poe1).map(|index| json!({ "groupIndex": index, "limit": 3000, "imbued": true, "onlySupports": true, "validOnly": true })));
+            calls
+        }
+        "list_gems" => vec![json!({ "limit": 3000 }), json!({ "query": "ice", "limit": 3000, "maxLevel": 0 }), json!({ "limit": 3000, "onlySupports": true, "maxLevel": 40 })],
         "search_tree" => vec![json!({ "query": "life", "limit": 40 }), json!({ "type": "Keystone" }), json!({ "query": "chaos", "type": "Notable", "ascendancyName": "" })],
         "socket_nodes" => {
             let tree = native.tree_for_build(build);

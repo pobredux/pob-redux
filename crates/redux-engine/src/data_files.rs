@@ -10,6 +10,7 @@ use redux_data::{
     SeededConquest,
     SkillLevelDef, SkillParts, SkillRules, StatSetDef, StatSetRules, TimelessData, TimelessPassives,
 };
+use redux_data::gem_words::GemWords;
 use redux_data::words::{ChangedPassives, ClusterWords, ConfigWords, PassiveMods, UnreadLines};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -62,6 +63,10 @@ impl WordsSource {
 
     pub fn changed_passives(&self) -> Result<ChangedPassives> {
         self.read("changed_passives", ChangedPassives::read_pob)
+    }
+
+    pub fn gems(&self) -> Result<GemWords> {
+        self.read("gems", GemWords::read_pob)
     }
 
     pub fn clusters(&self) -> Result<ClusterWords> {
@@ -260,6 +265,7 @@ impl EngineData {
             out.table("words/unread_lines", &words.unread_lines()?)?;
             out.table("words/config", &words.config()?)?;
             out.table("words/passive_mods", &words.passive_mods()?)?;
+            out.table("words/gems", &words.gems()?)?;
             out.table("words/clusters", &words.clusters()?)?;
             out.table("words/changed_passives", &words.changed_passives()?)?;
         }

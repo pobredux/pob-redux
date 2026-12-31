@@ -195,6 +195,13 @@ impl<'a> Loadouts<'a> {
     }
 }
 
+/// The item sets that the character of a loadout wears.
+pub(super) fn character_item_sets(build: &Build) -> Vec<u32> {
+    let [items, ..] = kinds(build);
+    let linked = build.specs.iter().filter(|_| build.specs.len() > 1).filter_map(|spec| items.linked(spec.title.as_deref().unwrap_or("Default")));
+    linked.chain([build.active_item_set]).collect()
+}
+
 fn get_loadouts(read: &Read) -> Result<Value> {
     let loadouts = Loadouts::new(read);
     let (listed, older) = (loadouts.listed(), loadouts.older());

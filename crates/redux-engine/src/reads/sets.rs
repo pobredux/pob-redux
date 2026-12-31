@@ -13,7 +13,7 @@ fn list_item_sets(read: &Read) -> Result<Value> {
     Ok(json!({ "itemSets": sets, "activeItemSet": active }))
 }
 
-fn list_skill_sets(read: &Read) -> Result<Value> {
+pub(super) fn list_skill_sets(read: &Read) -> Result<Value> {
     let active = read.build.active_skill_set;
     let sets: Vec<Value> =
         read.build.skill_sets.iter().map(|set| json!({ "id": set.id, "title": set.title.as_deref().unwrap_or("Default"), "active": set.id == active })).collect();

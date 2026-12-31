@@ -4,10 +4,14 @@
 mod build_info;
 mod loadouts;
 mod clusters;
+mod config_options;
+mod gem_lists;
+mod gems;
 mod jewels;
 mod node_reads;
 mod nodes;
 mod sets;
+mod skills;
 mod tree_state;
 mod tree_words;
 
@@ -47,7 +51,7 @@ pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins
 
 type Answer = fn(&Read) -> Result<Value>;
 
-const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, tree_state::METHODS, node_reads::METHODS];
+const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, skills::METHODS, gem_lists::METHODS, tree_state::METHODS, node_reads::METHODS];
 
 pub fn methods() -> impl Iterator<Item = &'static str> {
     AREAS.iter().copied().flatten().map(|&(name, _)| name)
@@ -68,6 +72,7 @@ pub(crate) struct Words {
     config: OnceLock<ConfigWords>,
     passive_mods: OnceLock<PassiveMods>,
     clusters: OnceLock<ClusterWords>,
+    gems: OnceLock<gems::GemBook>,
     changed_passives: OnceLock<ChangedPassives>,
 }
 

@@ -64,7 +64,7 @@ fn names(parser: &ModParser) -> Option<Names> {
     })
 }
 
-fn has_skill_data(skills: &SkillDatabase, eff: &GrantedEffectDef, stats: &FxHashMap<String, f64>, wanted: &str) -> bool {
+pub(crate) fn has_skill_data(skills: &SkillDatabase, eff: &GrantedEffectDef, stats: &FxHashMap<String, f64>, wanted: &str) -> bool {
     let names_it = |mapping: &SkillModMapping| matches!(mapping, SkillModMapping::SkillData { key, .. } if key == wanted);
     eff.base_mods.iter().any(names_it)
         || stats.keys().filter_map(|stat| skills.stat_mappings(eff, stat)).flatten().any(names_it)

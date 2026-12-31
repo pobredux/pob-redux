@@ -416,7 +416,7 @@ fn add_quality_stats(out: &mut FxHashMap<String, f64>, eff: &GrantedEffectDef, q
     }
 }
 
-fn type_expression_matches(expression: &[String], has_type: impl Fn(&str) -> bool) -> bool {
+pub fn type_expression_matches(expression: &[String], has_type: impl Fn(&str) -> bool) -> bool {
     let mut stack: Vec<bool> = Vec::new();
     for token in expression {
         match token.as_str() {
@@ -473,7 +473,9 @@ impl GrantedEffectDef {
     }
 
     pub fn has_global_effect(&self) -> bool {
-        std::iter::once(&self.local_stat_map)
+        // The stats of these shields map to nothing here because their own rule reads them.
+        matches!(self.id.as_str(), "MoltenShell" | "VaalMoltenShell")
+            || std::iter::once(&self.local_stat_map)
             .chain(self.extra_stat_sets.iter().map(|set| &set.local_stat_map))
             .flat_map(|map| map.values().flatten())
             .any(|m| {

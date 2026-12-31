@@ -2614,7 +2614,7 @@ fn in_part(tags: &[SkillModTag], part: u32) -> bool {
     })
 }
 
-fn stage_limit(
+pub(crate) fn stage_limit(
     skills: &SkillDatabase,
     eff: &GrantedEffectDef,
     stat_vals: &rustc_hash::FxHashMap<String, f64>,
@@ -3461,7 +3461,7 @@ fn takes_no_supports(build: &Build, group: &redux_core::SocketGroup) -> bool {
     item.all_mod_lines().any(|line| without_level(line.text.trim()))
 }
 
-fn with_slot_supports(
+pub(crate) fn with_slot_supports(
     build: &Build,
     skills: &SkillDatabase,
     groups: &[redux_core::SocketGroup],

@@ -7,6 +7,7 @@ pub mod gear_state;
 mod flask_recovery;
 mod full_dps;
 mod gem_level;
+pub mod group_skills;
 mod socketed_augments;
 mod item_scaling;
 mod item_swap;
