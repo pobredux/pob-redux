@@ -92,7 +92,7 @@ impl GemWords {
             for chunk in source.split("\nskills[\"").skip(1) {
                 let Some((id, body)) = chunk.split_once("\"] = {") else { continue };
                 let Some(skill) = LuaLiteral::table_after(&format!("{{{body}"), "") else { continue };
-                let has_global_effect = body.contains("type = \"GlobalEffect\"");
+                let has_global_effect = body.lines().any(|line| !line.trim_start().starts_with("--") && line.contains("type = \"GlobalEffect\""));
                 skills.insert(id.to_string(), SkillRow { has_global_effect, ..skill_row(&skill) });
             }
         }
