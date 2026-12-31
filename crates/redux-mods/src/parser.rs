@@ -107,6 +107,7 @@ pub struct ModParser {
 }
 
 const EXTRA_STATS: &[&str] = &[
+    "AreaSeal",
     "ChillBase",
     "ChillOverride",
     "ClawCritChanceAppliesToMinions",

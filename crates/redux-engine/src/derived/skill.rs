@@ -64,7 +64,7 @@ pub(super) fn skill(c: &Character, base: &CalcedBase, out: &mut Found) {
 pub(super) fn has_steady_area(c: &Character, base: &CalcedBase) -> bool {
     let skill = &base.skill;
     let grows_with_use = skill.is_slam || skill.ancestors_copy || skill.is_strike || skill.is_channeled;
-    let grows_in_combat = c.flag("SandsOfTime") || base.combat.intensity_stacks.is_some();
+    let grows_in_combat = c.flag("SandsOfTime") || c.flag("AreaSeal") || base.combat.intensity_stacks.is_some();
     (skill.is_attack || skill.is_spell) && !grows_with_use && !grows_in_combat && c.base("RepeatCount") == 0.0
 }
 
