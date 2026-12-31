@@ -381,6 +381,9 @@ impl Read<'_> {
                 }
             }
         }
+        if self.game() == Game::Poe1 && used.uses.contains(&Use::Modifier("ShockedGroundEffect".into())) {
+            used.uses.insert(Use::EnemyCondition("OnShockedGround".into()));
+        }
         Ok(used)
     }
 }
