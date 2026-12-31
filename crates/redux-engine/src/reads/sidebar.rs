@@ -202,6 +202,10 @@ impl<'a> Panel<'a> {
         out
     }
 
+    pub(super) fn flags(&self) -> &FxHashSet<String> {
+        &self.flags
+    }
+
     pub(super) fn view(&self) -> &CalcedView {
         &self.view
     }
