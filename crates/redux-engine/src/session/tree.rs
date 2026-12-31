@@ -69,7 +69,7 @@ pub(super) fn drop_lost_choices(build: &mut Build, before: &Build) {
     }
 }
 
-fn attribute(value: &Value) -> Option<AttributeChoice> {
+pub(super) fn attribute(value: &Value) -> Option<AttributeChoice> {
     match whole(value)? {
         1 => Some(AttributeChoice::Str),
         2 => Some(AttributeChoice::Dex),
@@ -78,7 +78,7 @@ fn attribute(value: &Value) -> Option<AttributeChoice> {
     }
 }
 
-const ATTRIBUTE_ERROR: &str = "params.attribute must be 1 (Strength), 2 (Dexterity) or 3 (Intelligence)";
+pub(super) const ATTRIBUTE_ERROR: &str = "params.attribute must be 1 (Strength), 2 (Dexterity) or 3 (Intelligence)";
 
 fn only_main_tree(node: &Node) -> bool {
     node.ascendancy.is_some() || node.traits.campaign_reward || blocks_weapon_sets(node)
@@ -132,7 +132,7 @@ impl Session {
         self.known_node(&params["id"])
     }
 
-    fn known_node(&self, id: &Value) -> Result<NodeId> {
+    pub(super) fn known_node(&self, id: &Value) -> Result<NodeId> {
         let id = whole(id).ok_or_else(|| failed("params.id (node id) is required"))?;
         let dynamic = || self.has(id) || self.routes().is_some_and(|routes| routes.path(id).is_some());
         if self.tree().node_by_id(id).is_none() && !dynamic() {
@@ -141,15 +141,15 @@ impl Session {
         Ok(id)
     }
 
-    fn label(&self, id: NodeId) -> String {
+    pub(super) fn label(&self, id: NodeId) -> String {
         self.tree().node_by_id(id).map_or_else(|| id.to_string(), |node| node.name.clone())
     }
 
-    fn routes(&self) -> Option<Routes<'_>> {
+    pub(super) fn routes(&self) -> Option<Routes<'_>> {
         self.engine.routes(&self.build)
     }
 
-    fn tree_edit(&mut self, change: impl FnOnce(&mut Self) -> Result<()>) -> Result<Value> {
+    pub(super) fn tree_edit(&mut self, change: impl FnOnce(&mut Self) -> Result<()>) -> Result<Value> {
         self.edit(change)?;
         self.add_tree_step();
         self.answer("get_tree_state")
@@ -203,10 +203,15 @@ impl Session {
     }
 
     fn allocate(&mut self, id: NodeId, mode: u8) -> Result<()> {
+        self.allocate_along(id, mode, None)
+    }
+
+    pub(super) fn allocate_along(&mut self, id: NodeId, mode: u8, chosen: Option<Vec<NodeId>>) -> Result<()> {
         let tree = self.engine.tree_for_build(&self.build);
         let Some(allocation) = redux_calc::allocation(&self.build, tree, Some(self.engine.bases())) else { return Ok(()) };
         let leapt = allocation.leapt.contains(&id);
-        let Some(path) = Routes::new(tree, &allocation).allocation(id, mode) else { return Ok(()) };
+        let chosen = chosen.filter(|_| !leapt);
+        let Some(path) = chosen.or_else(|| Routes::new(tree, &allocation).allocation(id, mode)) else { return Ok(()) };
         let (choice, poe2, index) = (self.attribute, self.game() == Game::Poe2, self.active_spec_index());
         let Some(spec) = self.build.specs.get_mut(index) else { return Ok(()) };
         for step in path {
@@ -352,7 +357,7 @@ impl Session {
         if (1..=self.weapon_set_count()).contains(&own) { own as u8 } else { 0 }
     }
 
-    fn checked_weapon_set(&self, params: &Value) -> Result<u8> {
+    pub(super) fn checked_weapon_set(&self, params: &Value) -> Result<u8> {
         if params["weaponSet"].is_null() {
             return Ok(0);
         }
@@ -374,7 +379,7 @@ impl Session {
         path.into_iter().skip(1).chain(beside).any(|id| self.mode_of(id) > 0)
     }
 
-    fn weapon_set_block(&self, id: NodeId, mode: u8) -> Option<String> {
+    pub(super) fn weapon_set_block(&self, id: NodeId, mode: u8) -> Option<String> {
         let node = self.tree().node_by_id(id).filter(|node| self.game() == Game::Poe2 && blocks_weapon_sets(node))?;
         let kind = if node.kind == NodeKind::Keystone { "keystones" } else { "jewel sockets" };
         if self.has(id) {
@@ -386,6 +391,17 @@ impl Session {
             return Some(format!("Cannot allocate {kind} while weapon set {mode} is selected"));
         }
         self.touches_weapon_set(id).then(|| format!("Cannot allocate {kind} connected to weapon set passives"))
+    }
+
+    /// Why a taken passive cannot also go into another weapon set.
+    pub(super) fn other_weapon_set(&self, id: NodeId, mode: u8) -> Option<String> {
+        let own = self.mode_of(id);
+        if !self.has(id) || own == mode || self.game() == Game::Poe1 {
+            return None;
+        }
+        let place = |mode: u8| if mode == 0 { "the main tree".into() } else { format!("weapon set {mode}") };
+        let (from, to) = (place(own), place(mode));
+        Some(format!("{} is already allocated in {from} (deallocate it first to move it to {to})", self.label(id)))
     }
 
     fn mastery_options(&self, id: NodeId) -> Vec<Value> {
@@ -480,7 +496,7 @@ fn set_node_tattoo(session: &mut Session, params: &Value) -> Result<Value> {
     session.answer_with("node_tattoos", &json!({ "node": id, "legacy": params["legacy"] }))
 }
 
-fn remove(spec: Option<&mut PassiveSpec>, id: NodeId) {
+pub(super) fn remove(spec: Option<&mut PassiveSpec>, id: NodeId) {
     let Some(spec) = spec else { return };
     spec.allocated.remove(&id);
     spec.weapon_set_nodes.iter_mut().for_each(|set| {
@@ -627,12 +643,7 @@ fn alloc_node(session: &mut Session, params: &Value) -> Result<Value> {
     if blocked.is_none() && mode > 0 && node.as_ref().is_some_and(|node| node.traits.campaign_reward) {
         blocked = Some("Campaign reward nodes stay on the main tree".into());
     }
-    let own = session.mode_of(id);
-    if blocked.is_none() && taken && own != mode && session.game() == Game::Poe2 {
-        let place = |mode: u8| if mode == 0 { "the main tree".into() } else { format!("weapon set {mode}") };
-        let (from, to) = (place(own), place(mode));
-        blocked = Some(format!("{} is already allocated in {from} (deallocate it first to move it to {to})", session.label(id)));
-    }
+    blocked = blocked.or_else(|| session.other_weapon_set(id, mode));
     if let Some(blocked) = blocked {
         return Err(failed(blocked));
     }

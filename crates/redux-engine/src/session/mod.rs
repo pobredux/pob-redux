@@ -8,14 +8,19 @@ mod gear;
 mod gem_sheet;
 pub(crate) use gem_sheet::named_gem;
 mod items;
+mod mercenary;
 mod merge;
 mod options;
 mod party;
 mod path;
 pub(crate) mod progress;
 mod restore;
+mod rewards;
 mod sets;
+mod shared;
+mod shown;
 mod skills;
+mod trace;
 mod tree;
 mod tree_version;
 
@@ -33,7 +38,7 @@ const UNDO_STEPS: usize = 50;
 type Method = fn(&mut Session, &Value) -> Result<Value>;
 
 const AREAS: &[&[(&str, Method)]] =
-    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS];
+    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS, rewards::METHODS, shown::METHODS, trace::METHODS, mercenary::METHODS, shared::METHODS];
 
 pub struct Session {
     engine: ReduxEngine,
@@ -41,6 +46,8 @@ pub struct Session {
     trees: Vec<TreeHistory>,
     name: String,
     file: Option<PathBuf>,
+    /// When the file was last changed, as far as this session knows.
+    file_stamp: Option<u64>,
     revision: u64,
     generation: u64,
     /// The build the user picked, which the ones opened by a tool belong to.
@@ -58,6 +65,7 @@ pub struct Session {
     /// The charm slots each item set last had.
     charm_limits: rustc_hash::FxHashMap<u32, u32>,
     options: options::AppOptions,
+    shared: Vec<redux_items::item::Item>,
     undo: Vec<Build>,
     redo: Vec<Build>,
 }
@@ -90,6 +98,7 @@ impl Session {
             trees: Vec::new(),
             name: "Unnamed build".into(),
             file: None,
+            file_stamp: None,
             revision: 0,
             generation: 0,
             root: 0,
@@ -105,6 +114,7 @@ impl Session {
             charm_limits: Default::default(),
             companion: Default::default(),
             options: Default::default(),
+            shared: Vec::new(),
             undo: Vec::new(),
             redo: Vec::new(),
         };
@@ -153,6 +163,8 @@ impl Session {
             checkpoint_scope: self.root.into(),
             unsaved: self.unsaved,
             findings_rev: self.findings_rev,
+            companion_set: self.companion.set,
+            party: self.party_texts(),
         }
     }
 
@@ -300,12 +312,16 @@ fn calcs_input(build: &Build, name: &str) -> Option<f64> {
 }
 
 fn set_calcs_group(build: &mut Build, group: usize) {
+    set_calcs_input(build, "skill_number", &format!("number=\"{}\"", group + 1));
+}
+
+fn set_calcs_input(build: &mut Build, name: &str, value: &str) {
     let sections = &mut build.unread.entry(String::new()).or_default().xml;
-    let input = format!("<Input name=\"skill_number\" number=\"{}\"/>", group + 1);
+    let input = format!("<Input name=\"{name}\" {value}/>");
     let Some(calcs) = sections.iter_mut().find(|section| section.starts_with("<Calcs")) else {
         return sections.push(format!("<Calcs>{input}</Calcs>"));
     };
-    if let Some(at) = calcs.find("name=\"skill_number\"") {
+    if let Some(at) = calcs.find(&format!("name=\"{name}\"")) {
         let start = calcs[..at].rfind('<').unwrap_or(at);
         let end = calcs[at..].find('>').map_or(calcs.len(), |end| at + end + 1);
         calcs.replace_range(start..end, &input);

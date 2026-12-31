@@ -6,7 +6,7 @@ use std::time::Instant;
 
 use pob_engine::{EngineConfig, EngineHandle, Error, Game};
 use redux_core::{parse_build_xml, Build};
-use redux_engine::reads::{answer, methods, Session};
+use redux_engine::reads::{answer, methods, Party, Session};
 use redux_engine::ReduxEngine;
 use serde_json::{json, Value};
 
@@ -24,7 +24,7 @@ pub struct Opts {
 }
 
 // PoB writes these in the order of a Lua hash table, which changes from run to run.
-const UNORDERED: &[&str] = &[".gems", ".dynamicNodes", ".dynamicGroups", ".depends", ".reveal", ".findings", ".warnings", ".names"];
+const UNORDERED: &[&str] = &[".gems", ".dynamicNodes", ".dynamicGroups", ".depends", ".reveal", ".findings", ".warnings", ".names", ".uniqueSlots"];
 
 #[derive(Default)]
 struct Tally {
@@ -97,7 +97,7 @@ fn row(own: Tally) -> Value {
     })
 }
 
-fn session_of(pob: &Value) -> Session {
+fn session_of(pob: &Value, build: &Build) -> Session {
     Session {
         name: pob["name"].as_str().unwrap_or_default().to_string(),
         file: pob["file"].as_str().map(str::to_string),
@@ -106,6 +106,8 @@ fn session_of(pob: &Value) -> Session {
         checkpoint_scope: pob["checkpointScope"].clone(),
         unsaved: pob["unsaved"] == true,
         findings_rev: pob["findingsRev"].as_u64().unwrap_or_default(),
+        companion_set: None,
+        party: Party::of(build),
     }
 }
 
@@ -152,7 +154,7 @@ fn check<'a>(
         let mut build_alike = true;
         let mut build_explained = true;
         for params in cases(method, &build, native, &build_file) {
-            let session = session_of(&engine.call("get_build", Value::Null)?.result);
+            let session = session_of(&engine.call("get_build", Value::Null)?.result, &build);
             let started = Instant::now();
             let mut theirs = engine.call(method, params.clone()).map(|answer| answer.result);
             let pob_ms = started.elapsed().as_secs_f64() * 1000.0;
@@ -315,6 +317,9 @@ fn same_worth(theirs: &Value, ours: &Value) -> bool {
 }
 
 fn reason(field: &str, sample: &str) -> Option<&'static str> {
+    if field == ".given" && sample.ends_with(" / null") {
+        return Some("the buffs this build gives a party are not native yet");
+    }
     if sample.starts_with("\"table: 0x") && sample.ends_with("/ \"table\"") {
         return Some("PoB gives the address of a Lua table");
     }
@@ -465,6 +470,12 @@ fn same_number(a: f64, b: f64) -> bool {
     a == b || (a - b).abs() <= 1e-9 * a.abs().max(b.abs()).max(1e-3)
 }
 
+fn sorted_lines(text: &str) -> Vec<&str> {
+    let mut lines: Vec<&str> = text.lines().filter(|line| !line.trim_matches(['^', '7', '-']).is_empty()).collect();
+    lines.sort_unstable();
+    lines
+}
+
 fn compare(path: &mut String, theirs: &Value, ours: &Value, found: &mut Vec<(String, String)>) {
     let length = path.len();
     match (theirs, ours) {
@@ -481,6 +492,8 @@ fn compare(path: &mut String, theirs: &Value, ours: &Value, found: &mut Vec<(Str
                 path.truncate(length);
             }
         }
+        // PoB lists the lines of a party text in the order of a Lua table, and heads an empty one in several ways.
+        (Value::String(a), Value::String(b)) if path.ends_with(".summary") && sorted_lines(a) == sorted_lines(b) => {}
         (Value::Array(a), Value::Array(b)) => {
             let sorted = |list: &[Value]| {
                 let mut list: Vec<Value> = list.to_vec();

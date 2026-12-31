@@ -22,7 +22,7 @@ const FITS_EVERY_GROUP: [&str; 5] = ["item_edit", "equip_item_raw", "item_db_equ
 const DIFFERENCES: &str = "showStatDifferences";
 
 /// The item as a build file holds it.
-fn saved(item: &Item, data: &ItemData) -> Result<redux_core::Item> {
+pub(super) fn saved(item: &Item, data: &ItemData) -> Result<redux_core::Item> {
     let id = item.id.and_then(|id| u32::try_from(id).ok()).ok_or_else(|| failed("the item has no id"))?;
     let own = if data.is_poe2() { &item.rune_lines } else { &item.scourge_lines };
     let crucible = if data.is_poe2() { &[][..] } else { &item.crucible_lines[..] };

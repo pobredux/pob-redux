@@ -1,7 +1,7 @@
 //! What the build holds beside the character: party buffs, summoned monsters and ignored findings.
 
 use redux_core::{share_code, Build, Game, Result};
-use serde_json::{json, Value};
+use serde_json::Value;
 
 use super::{failed, Method, Session};
 
@@ -17,11 +17,11 @@ pub(super) const METHODS: &[(&str, Method)] = &[
         s.party_is_off = true;
         s.hand_over()?;
         s.revision += 1;
-        Ok(s.party())
+        s.answer("get_party")
     }),
     ("party_set_export", |s, p| {
         s.exports_buffs = p["enabled"] == true;
-        Ok(s.party())
+        s.answer("get_party")
     }),
     ("party_rebuild", |s, _| s.party_edit(|_| {})),
     ("party_import", party_import),
@@ -43,6 +43,13 @@ const KINDS: [(&str, &str); 7] = [
     ("enemyConditions", "EnemyConditions"),
     ("enemyMods", "EnemyMods"),
 ];
+
+impl crate::reads::Party {
+    pub fn of(build: &Build) -> Self {
+        Self { texts: KINDS.iter().map(|(kind, name)| (*kind, text_of(build, name).trim().to_string())).collect(), ..Self::default() }
+    }
+}
+
 const FINDINGS: &str = "<IgnoredFindings";
 const ESCAPES: [(&str, &str); 5] = [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&apos;", "'"), ("&amp;", "&")];
 
@@ -180,14 +187,11 @@ impl Session {
             change(&mut own.build);
             Ok(())
         })?;
-        Ok(self.party())
+        self.answer("get_party")
     }
 
-    /// The texts of the party. What each buff does is not worked out yet.
-    fn party(&self) -> Value {
-        let mut answer: serde_json::Map<String, Value> = KINDS.iter().map(|(kind, name)| ((*kind).to_string(), json!({ "text": text_of(&self.build, name).trim() }))).collect();
-        answer.insert("enableExportBuffs".into(), self.exports_buffs.into());
-        answer.into()
+    pub(super) fn party_texts(&self) -> crate::reads::Party {
+        crate::reads::Party { is_off: self.party_is_off, exports_buffs: self.exports_buffs, ..crate::reads::Party::of(&self.build) }
     }
 
     fn judge_finding(&mut self, params: &Value, severity: Option<String>) -> Result<Value> {

@@ -136,7 +136,7 @@ fn by_element(pob: &BTreeMap<String, String>, native: &BTreeMap<String, String>)
     out
 }
 
-const UNORDERED: &[&str] = &[".dynamicNodes", ".dynamicGroups", ".links", ".depends", ".reveal", ".findings", ".warnings"];
+const UNORDERED: &[&str] = &[".dynamicNodes", ".dynamicGroups", ".links", ".depends", ".reveal", ".findings", ".warnings", ".uniqueSlots"];
 
 fn answer_paths(at: &str, a: &Value, b: &Value, out: &mut BTreeMap<String, String>) {
     match (a, b) {
@@ -155,6 +155,7 @@ fn answer_paths(at: &str, a: &Value, b: &Value, out: &mut BTreeMap<String, Strin
             sorted(a).iter().zip(&sorted(b)).for_each(|(a, b)| answer_paths(&format!("{at}[]"), a, b, out));
         }
         (Value::String(a), Value::String(b)) if a.contains("{base:") && base_lines_sorted(a) == base_lines_sorted(b) => {}
+        (Value::String(a), Value::String(b)) if at.ends_with(".summary") && [a, b].iter().all(|own| own.trim_matches(['^', '7', '-', '\n']).is_empty()) => {}
         (Value::Null, Value::Number(one)) if at.ends_with(".mainActiveSkill") && one.as_f64() == Some(1.0) => {}
         (Value::Array(a), Value::Array(b)) if a.len() == b.len() => a.iter().zip(b).for_each(|(a, b)| answer_paths(&format!("{at}[]"), a, b, out)),
         _ if a == b || a.as_f64().zip(b.as_f64()).is_some_and(|(a, b)| (a - b).abs() < 1e-9) => {}

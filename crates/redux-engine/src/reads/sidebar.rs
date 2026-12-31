@@ -437,19 +437,24 @@ pub(super) fn enemy(read: &Read) -> Result<Value> {
     let boss = input("enemyIsBoss").and_then(|own| own.as_str().map(str::to_string)).unwrap_or_else(|| default_boss.clone());
     let penalty = input("resistancePenalty").and_then(|own| own.as_f64()).unwrap_or(default_penalty);
     let listed = super::bosses::list_bosses(read)?;
+    const DESCRIBED: [(&str, &str); 7] = [
+        ("enemyLevel", "level"), ("enemyArmour", "armour"), ("enemyEvasion", "evasion"), ("enemyFireResist", "fire"),
+        ("enemyColdResist", "cold"), ("enemyLightningResist", "lightning"), ("enemyChaosResist", "chaos"),
+    ];
+    // A save leaves out what equals its default.
+    let set = read.build.active_config_set_ref();
+    let default = |name: &str| {
+        let shown = set.and_then(|set| set.placeholders.get(name)).map(super::sets::json_of);
+        shown.or_else(|| read.engine.words().config().ok()?.default_of(name).cloned())?.as_f64()
+    };
+    let shown = DESCRIBED.map(|(name, _)| input(name).map_or_else(|| default(name), |own| own.as_f64()));
     let describes = |own: &&Value| {
         let tier = if own["pinnacle"] == true { "Pinnacle" } else { "Boss" };
-        let same = |name: &str, part: &str| input(name).and_then(|own| own.as_f64()) == own[part].as_f64();
-        input("enemyIsBoss") == Some(tier.into())
-            && [
-                ("enemyLevel", "level"), ("enemyArmour", "armour"), ("enemyEvasion", "evasion"), ("enemyFireResist", "fire"),
-                ("enemyColdResist", "cold"), ("enemyLightningResist", "lightning"), ("enemyChaosResist", "chaos"),
-            ]
-            .iter()
-            .all(|(name, part)| same(name, part))
+        boss == tier && DESCRIBED.iter().zip(shown).all(|((_, part), shown)| shown == own[*part].as_f64())
     };
     let bosses = listed["bosses"].as_array().map_or(&[][..], Vec::as_slice);
-    let picked = bosses.iter().find(describes);
+    let is_picked = DESCRIBED.iter().any(|(name, _)| input(name).is_some());
+    let picked = bosses.iter().find(describes).filter(|_| is_picked);
     let words = read.engine.words().sidebar()?;
     let level = i64::from(read.build.level);
     let act = words.act_starts.iter().filter(|(_, start)| **start <= level).map(|(act, _)| *act).max().unwrap_or(1);
@@ -522,7 +527,11 @@ fn add_warnings(read: &Read, build: &Build, panel: &Panel, groups: &Groups, out:
     for line in read.item_warnings(build, panel, groups)? {
         out.warn(line);
     }
-    add_point_warnings(read, out)
+    add_point_warnings(read, out)?;
+    for line in read.mercenary_warnings(groups)? {
+        out.warn(line);
+    }
+    Ok(())
 }
 
 /// The warnings of the sidebar.

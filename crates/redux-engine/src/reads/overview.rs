@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use redux_core::Result;
+use redux_core::{Build, Game, Result};
 use redux_data::display_stats::Answered;
 use serde_json::{json, Map, Value};
 
@@ -15,7 +15,7 @@ pub(super) const METHODS: &[(&str, Answer)] = &[
     ("power_stats", power_stats),
 ];
 
-const COLUMNS: [&str; 4] = ["offence", "resources", "resists", "defences"];
+pub(crate) const COLUMNS: [&str; 4] = ["offence", "resources", "resists", "defences"];
 const MOST_IN_A_COLUMN: usize = 6;
 const NO_SUCH_KEYS: &str = "these keys do not exist; call list_stat_keys for the real names (Life, FireResist, ColdResist, LightningResist, ChaosResist, TotalEHP, CombinedDPS, Str, Dex, Int)";
 
@@ -118,30 +118,33 @@ fn is_key(name: &str) -> bool {
     !own.is_empty() && own.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
 }
 
-impl Read<'_> {
-    /// The stats a player picked for a column of the overview.
-    fn picked_column(&self, id: &str) -> Option<Vec<String>> {
-        let sections = self.build.unread.get("")?.xml.iter().filter(|own| own.starts_with("<OverviewStats"));
-        let column = sections.flat_map(|own| own.split("<Column ").skip(1)).filter(|own| own.contains(&format!("id=\"{id}\""))).last()?;
-        let (_, stats) = column.split_once("stats=\"")?;
-        let mut out: Vec<String> = Vec::new();
-        for name in stats.split('"').next()?.split(',') {
-            let name = match name {
-                "Darkness" if self.is_poe2() => "Nightguard",
-                "ReservedDarkness" if self.is_poe2() => "ReservedNightguard",
-                name => name,
-            };
-            if is_key(name) && out.len() < MOST_IN_A_COLUMN && !out.iter().any(|own| own == name) {
-                out.push(name.into());
-            }
+/// The names that a column of the overview can hold, each once.
+pub(crate) fn column_of<'n>(game: Game, names: impl Iterator<Item = &'n str>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for name in names {
+        let name = match name {
+            "Darkness" if game == Game::Poe2 => "Nightguard",
+            "ReservedDarkness" if game == Game::Poe2 => "ReservedNightguard",
+            name => name,
+        };
+        if is_key(name) && out.len() < MOST_IN_A_COLUMN && !out.iter().any(|own| own == name) {
+            out.push(name.into());
         }
-        Some(out)
     }
+    out
+}
+
+/// The stats a player picked for a column of the overview.
+pub(crate) fn picked_column(build: &Build, id: &str) -> Option<Vec<String>> {
+    let sections = build.unread.get("")?.xml.iter().filter(|own| own.starts_with("<OverviewStats"));
+    let column = sections.flat_map(|own| own.split("<Column ").skip(1)).filter(|own| own.contains(&format!("id=\"{id}\""))).last()?;
+    let (_, stats) = column.split_once("stats=\"")?;
+    Some(column_of(build.game, stats.split('"').next()?.split(',')))
 }
 
 fn get_overview_stats(read: &Read) -> Result<Value> {
     let panel = Panel::new(read, &read.settled())?;
-    let columns: Vec<(&str, Option<Vec<String>>)> = COLUMNS.iter().map(|id| (*id, read.picked_column(id))).collect();
+    let columns: Vec<(&str, Option<Vec<String>>)> = COLUMNS.iter().map(|id| (*id, picked_column(read.build, id))).collect();
     let mut fields: Vec<&str> = read.params["fields"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
     fields.extend(columns.iter().filter_map(|(_, own)| own.as_ref()).flatten().map(String::as_str));
     let columns: Map<String, Value> = columns.iter().map(|(id, own)| ((*id).to_string(), json!(own))).collect();

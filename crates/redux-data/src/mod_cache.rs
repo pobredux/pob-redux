@@ -393,8 +393,10 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
                 inner.tags.splice(0..0, tags);
                 Some(inner)
             }
-            "MercenaryModifier" if inner.name.starts_with("Minion:") => None,
             "MercenaryModifier" => {
+                if inner.name.starts_with("Minion:") {
+                    inner = player_copy(&inner)?;
+                }
                 inner.name.insert_str(0, "Mercenary:");
                 tags.push(CachedTag::MinionSide);
                 inner.tags.splice(0..0, tags);

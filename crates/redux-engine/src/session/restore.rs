@@ -26,6 +26,7 @@ pub(super) struct Checkpoint {
     xml: String,
     name: String,
     file: Option<PathBuf>,
+    file_stamp: Option<u64>,
     unsaved: bool,
     saves: u64,
     generation: u64,
@@ -53,6 +54,7 @@ fn checkpoint(session: &mut Session, params: &Value) -> Result<Value> {
         xml: session.saved_xml()?,
         name: session.name.clone(),
         file: session.file.clone(),
+        file_stamp: session.file_stamp,
         unsaved: session.unsaved,
         saves: session.saves,
         generation: session.generation,
@@ -83,8 +85,10 @@ fn rollback(session: &mut Session, params: &Value) -> Result<Value> {
     }
     let own = own.clone();
     let saved_since = own.file.is_some() && session.file == own.file && session.saves != own.saves;
+    let stamp = if saved_since { session.file_stamp } else { own.file_stamp };
     session.open(&own.xml, &own.name, own.file.clone())?;
     session.unsaved = own.unsaved || saved_since;
+    session.file_stamp = stamp;
     (session.generation, session.root) = (own.generation, own.root);
     Ok(own.shown("restored"))
 }

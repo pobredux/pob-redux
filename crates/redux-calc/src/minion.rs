@@ -934,7 +934,7 @@ impl MinionBase {
         }));
         let s = summoner.stats;
         for (stat, resist) in [s.fire_resist, s.cold_resist, s.lightning_resist, s.chaos_resist].into_iter().zip(enemy.granted_resists) {
-            if resist != 0.0 {
+            if resist != 0.0 && !self.mercenary {
                 minion.mod_db.add(Modifier::new(stat, ModType::Base, resist).with_source(BASE_SOURCE));
             }
         }

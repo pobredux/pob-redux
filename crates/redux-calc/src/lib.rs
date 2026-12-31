@@ -39,7 +39,7 @@ pub use env::{cluster_links, cluster_parts, cluster_passives, conquered_passives
 pub use full_dps::{full_dps, FullDps, FullDpsLine};
 pub use granted::{active_skills_of, adds_weapon_set, after_edit, drop_orphans, number_groups, off_hands_that_leave, order_removed_groups, shown_name, Refit};
 pub use item_swap::{disabled_slots, ItemChange, SwapBase};
-pub use mercenary::uncalculated_mercenary;
+pub use mercenary::{mercenary_level, uncalculated_mercenary};
 pub use output::CalcOutput;
 pub use passive_radius::{allocation, dependents, lost_without, with_settled_passives};
 pub use pipeline::calculate;

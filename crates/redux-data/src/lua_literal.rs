@@ -42,6 +42,10 @@ impl LuaTable {
     pub fn table(&self, name: &str) -> Option<&LuaTable> {
         self.get(name)?.as_table()
     }
+
+    pub fn texts(&self) -> impl Iterator<Item = &str> {
+        self.list.iter().filter_map(LuaLiteral::as_text)
+    }
 }
 
 impl LuaLiteral {

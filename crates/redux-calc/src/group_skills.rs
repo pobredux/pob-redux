@@ -1,6 +1,6 @@
 //! The skills a socket group gives the player, as the skill lists show them.
 
-use redux_core::{Build, Game, PassiveTree, SocketGroup};
+use redux_core::{Build, Game, ItemSet, PassiveTree, SocketGroup};
 use redux_data::bases::ItemBaseIndex;
 use redux_data::skills::{GrantedEffectDef, SkillDatabase, SkillModMapping};
 use rustc_hash::FxHashMap;
@@ -59,6 +59,15 @@ pub struct GroupReader<'a> {
 }
 
 impl GroupReader<'_> {
+    /// Why the weapons of an item set cannot use a skill of the companion that wears it.
+    pub fn companion_problem(&self, set: Option<&ItemSet>, effect: &GrantedEffectDef, summon: &GroupSkill) -> Option<&'static str> {
+        let weapon_set = set.map_or(1, |set| set.weapon_set);
+        let mut wearer = self.build.clone();
+        wearer.active_item_set = set.or(self.build.item_sets.first())?.id;
+        let supports = summon.supports.iter().filter_map(|id| self.skills.effects.get(id)).filter(|own| own.can_support(self.build.game, effect));
+        Hands::of_set(&wearer, None, self.bases, weapon_set).why_unusable(self.build.game, effect, supports)
+    }
+
     pub fn skills_of(&self, group: &SocketGroup) -> Vec<GroupSkill> {
         let groups = self.build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
         let linked = with_slot_supports(self.build, self.skills, groups, group);
@@ -108,7 +117,8 @@ impl GroupReader<'_> {
     /// The skills that the groups of the mercenary hold, or its plain attack.
     fn mercenary_skills(&self) -> Vec<String> {
         let groups = self.build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
-        let own = groups.iter().filter(|group| group.mercenary && group.enabled).flat_map(|group| self.skills_of(group));
+        let leader = self.build.mercenary_leader();
+        let own = groups.iter().enumerate().filter(|(index, group)| group.mercenary && (group.enabled || leader == Some(*index))).flat_map(|(_, group)| self.skills_of(group));
         let own: Vec<String> = own.map(|skill| skill.effect).collect();
         if own.is_empty() { vec!["Melee".into()] } else { own }
     }

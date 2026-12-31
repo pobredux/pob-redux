@@ -715,7 +715,14 @@ impl Session {
                 continue;
             }
             let old = tree.index.or(tree.from).and_then(|index| self.build.specs.get(index)).cloned();
-            let mut spec = old.unwrap_or_else(|| PassiveSpec { allocated: starts.iter().copied().collect(), ..class.clone() });
+            let mut spec = match old {
+                Some(old) => old,
+                None => {
+                    let mut fresh = PassiveSpec { allocated: starts.iter().copied().collect(), ..class.clone() };
+                    self.start_with_rewards(&mut fresh)?;
+                    fresh
+                }
+            };
             if tree.title != shown(spec.title.as_deref()) {
                 spec.title = Some(tree.title.clone());
             }
@@ -825,6 +832,12 @@ impl Session {
             let shared = tags(name).into_iter().next().filter(|_| self.tree_title(0) != name);
             let last = shared.and_then(|tag| (0..self.build.specs.len()).rev().find(|&index| tags(self.tree_title(index)).contains(&tag)));
             return Ok(last.unwrap_or(*index));
+        }
+        // The list writes the tree's version before the name only while every kind has a single set.
+        let unlabelled = name.strip_prefix('[').and_then(|rest| rest.split_once(']')).map(|(_, rest)| rest.trim_start());
+        let is_older = |index: usize| self.build.specs[index].tree_version.as_deref().is_some_and(|version| Some(version) != self.engine.latest_tree_version());
+        if let Some((_, index)) = names.iter().find(|(own, index)| Some(own.as_str()) == unlabelled && is_older(*index)) {
+            return Ok(*index);
         }
         let mut close = names.iter().filter(|(own, _)| bare(Some(own)) == name);
         match (close.next(), close.next()) {

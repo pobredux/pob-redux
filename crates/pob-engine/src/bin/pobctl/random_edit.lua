@@ -38,6 +38,33 @@ if os.getenv("REDUX_SQUIRE") and seed % 2 == 1 then
 	if worn[id] and id ~= 0 and roll(8) > 1 then return { "unequip_item", { slot = worn[id] } } end
 	return { "set_squire_item", { slot = slot, itemId = id } }
 end
+if os.getenv("REDUX_MERCENARY") and seed % 4 > 0 then
+	local B = __bridge
+	local own = B.get_mercenary()
+	if not own.available then return { "add_mercenary", {} } end
+	local group, ids = pick(own.groups), sorted(itemsTab.items, function() return true end)
+	local makes = {
+		function() return { "set_mercenary", { type = pick(own.types).id } } end,
+		function() return { "set_mercenary", { type = pick(own.types).name, level = roll(100) } } end,
+		function() if roll(3) == 1 then return { "set_mercenary", { newItemSet = "Own " .. roll(9) } } end end,
+		function() local set = pick(own.itemSets) return set and { "set_mercenary", { itemSetId = roll(4) > 1 and set.id or roll(4) } } end,
+		function() local slot = pick(own.slots) return slot and { "set_mercenary_item", { slot = slot.slot, itemId = pick(slot.options) or 0 } } end,
+		function() local slot = pick(own.slots) return slot and { "set_mercenary_item", { slot = slot.slot, itemId = pick(roll(2) == 1 and slot.worn or ids) } } end,
+		function() local slot, id = pick(own.slots), pick(slot and slot.worn or {}) return id and { "set_mercenary_item", { slot = slot.slot, text = itemsTab.items[id]:BuildRaw() } } end,
+		function() local slot, id = pick(own.slots), pick(slot and slot.worn or {}) return id and { "set_mercenary_item", { slot = slot.slot, text = itemsTab.items[id]:BuildRaw() } } end,
+		function() local skill = pick(own.skills) return skill and { "add_mercenary_skill", { gemId = roll(2) == 1 and skill.name or skill.gemId } } end,
+		function() local skill = pick(own.skills) return skill and { "add_mercenary_skill", { gemId = skill.gemId } } end,
+		function() local gem = group and pick(group.supportOptions) return gem and { "add_mercenary_support", { group = group.index, gemId = roll(2) == 1 and gem.name or gem.gemId } } end,
+		function() local gem = group and pick(group.supportOptions) return gem and { "add_mercenary_support", { group = group.index, gemId = gem.gemId } } end,
+		function() return group and { "remove_mercenary_support", { group = group.index, gemIndex = roll(#group.gems) } } end,
+		function() return group and roll(3) == 1 and { "remove_mercenary_skill", { group = group.index } } or nil end,
+		function() return group and { "set_mercenary_group", { group = group.index, enabled = roll(3) > 1, main = roll(2) == 1 or nil } } end,
+	}
+	for _ = 1, 40 do
+		local call = pick(makes)()
+		if call then return call end
+	end
+end
 if os.getenv("REDUX_ITEMS") and seed % 3 > 0 then
 	local B, id = __bridge, pick(itemsTab.itemOrderList)
 	local item = id and itemsTab.items[id]
@@ -168,6 +195,15 @@ local function sets(kind)
 	return kinds[kind][1], kinds[kind][2]
 end
 
+local PARTY_TEXT = {
+	partyMemberStats = "Life=5000\nMovementSpeedMod|percent|max=130\nMainHand.CritChance=7.5\nPartyMemberFortifyEqualToYours",
+	auras = "Grace\n112.5\n1200|Skill:Grace|Evasion|BASE|-|-|type=GlobalEffect/effectType=Aura/effectName=Grace\n---\nDespair Aura_Debuff\n130\n-20|Skill:None|ChaosResist|BASE|-|-|type=GlobalEffect/effectType=AuraDebuff\n---\nVaal Haste\n100\n36|Skill:Haste|Speed|INC|Attack|-|type=GlobalEffect/effectType=Aura\n---\nextraAura\n15|Item:4:The Ring, Gold Ring|Damage|INC|-|Fire|type=Condition/var=LowLife/neg=true\ntrue|Tree:4|Condition:Tailwind|FLAG|-|-|-\n---\notherEffects\nRallying Cry|120|10|Skill:RallyingCry|Damage|INC|Attack|-|type=Multiplier/var=NearbyAlly/threshold=3\n---",
+	curses = "--- Curse Limit ---\n2\nPoacher's Mark\n130\ntrue\n-40|Skill:PoachersMark|Evasion|INC|-|-|type=GlobalEffect/effectType=Curse\n---\nDespair\n90\nfalse\n-25|Skill:Despair|ChaosResist|BASE|-|-|type=GlobalEffect/effectType=Curse\n---",
+	warcries = "Enduring Cry\n120\n10|Skill:EnduringCry|PhysicalDamageReduction|BASE|-|-|type=GlobalEffect/effectType=Buff\n---",
+	links = "Vampiric Link\n140\n5|Skill:VampiricLink|ParentLifeLeech|BASE|-|-|type=PerStat/stat=Life/actor=parent/div=100\n---",
+	enemyConditions = "Condition:Shocked\nCondition:Shocked\nBlinded",
+	enemyMods = "DamageTaken\n15|Skill:X|DamageTaken|INC|-|-|type=Condition/var=Shocked\nCondition:Maimed\ntrue|Tree:4|Condition:Maimed|FLAG|-|-|-",
+}
 local edits = {
 	function() local g = group(1) local id = anyGem() if g and id then return { "add_gem", { groupIndex = g, gemId = id } } end end,
 	function() local g, i = gem() if g then return { "set_gem", { groupIndex = g, gemIndex = i, level = roll(20) } } end end,
@@ -243,7 +279,8 @@ local edits = {
 	end,
 	function()
 		local kinds = { "partyMemberStats", "auras", "curses", "warcries", "links", "enemyConditions", "enemyMods" }
-		return { "set_party_text", { kind = kinds[roll(7)], text = roll(3) == 1 and "" or "--- Curse Limit ---\n" .. roll(3) .. "\nA <b> & 'c' \"d\"" } }
+		local k = roll(7)
+		return { "set_party_text", { kind = kinds[k], text = roll(4) == 1 and "" or roll(3) == 1 and "--- Curse Limit ---\n" .. roll(3) .. "\nA <b> & 'c' \"d\"" or PARTY_TEXT[kinds[k]] } }
 	end,
 	function() if roll(4) == 1 then return { "party_clear", {} } end end,
 	function()
@@ -251,6 +288,15 @@ local edits = {
 		for id in pairs(build.data.minions) do ids[#ids + 1] = id end
 		table.sort(ids)
 		return { "set_minion_library", { kind = roll(2) == 1 and "beast" or "spectre", ids = { ids[roll(#ids)], ids[roll(#ids)], "none" } } }
+	end,
+	function() return spec.tree.campaignRewards and { "set_campaign_rewards", { taken = pick({ "all", "none" }) } } end,
+	function() return { "calc_skill", { group = groups[1] and roll(#groups) or nil } } end,
+	function() return { "set_overview_stats", { columns = { [pick({ "offence", "resources", "resists", "defences" })] = roll(3) == 1 and "default" or { "Life", "TotalDPS", "Speed" } } } } end,
+	function()
+		local ids = {}
+		local id = pick(sorted(spec.nodes, function(node) return not node.alloc and node.path and #node.path <= 6 and node.type ~= "Mastery" and not node.isMultipleChoice end))
+		for _, node in ipairs(id and spec.nodes[id].path or {}) do table.insert(ids, 1, node.id) end
+		if ids[1] then return { "alloc_trace", { ids = ids } } end
 	end,
 	function() return { "ignore_finding", { id = "gem:" .. roll(3), severity = ({ "high", "medium", "low" })[roll(3)] } } end,
 	function() return { "restore_finding", { id = "gem:" .. roll(3) } } end,

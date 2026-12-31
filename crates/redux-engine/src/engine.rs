@@ -275,6 +275,10 @@ impl ReduxEngine {
         self.alt_trees.keys().filter_map(|version| Some((numbers(version)?, version))).max().map(|(_, version)| version.as_str())
     }
 
+    pub(crate) fn tree_versions(&self) -> impl Iterator<Item = &str> {
+        self.alt_trees.keys().map(String::as_str)
+    }
+
     pub fn group_with_skill(&self, build: &Build, name: &str) -> Option<u32> {
         let groups = &build.active_skill_set_ref()?.groups;
         let named = |gem: &redux_core::Gem| {
