@@ -10,6 +10,7 @@ mod comparison;
 mod config_options;
 mod config_visibility;
 mod damage;
+mod facets;
 mod gem_lists;
 mod gem_tooltip;
 mod gems;
@@ -68,7 +69,7 @@ pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins
 
 type Answer = fn(&Read) -> Result<Value>;
 
-const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS, damage::METHODS, sidebar::METHODS, comparison::METHODS];
+const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS, damage::METHODS, sidebar::METHODS, comparison::METHODS, facets::METHODS];
 
 pub fn methods() -> impl Iterator<Item = &'static str> {
     AREAS.iter().copied().flatten().map(|&(name, _)| name)

@@ -12,11 +12,17 @@ pub(super) const METHODS: &[(&str, Answer)] = &[
     ("get_stats", get_stats),
     ("list_stat_keys", list_stat_keys),
     ("get_overview_stats", get_overview_stats),
+    ("power_stats", power_stats),
 ];
 
 const COLUMNS: [&str; 4] = ["offence", "resources", "resists", "defences"];
 const MOST_IN_A_COLUMN: usize = 6;
 const NO_SUCH_KEYS: &str = "these keys do not exist; call list_stat_keys for the real names (Life, FireResist, ColdResist, LightningResist, ChaosResist, TotalEHP, CombinedDPS, Str, Dex, Int)";
+
+fn power_stats(read: &Read) -> Result<Value> {
+    let rows = &read.engine.words().sidebar()?.power_stats;
+    Ok(json!({ "stats": rows.iter().map(|own| json!({ "stat": own.stat, "label": own.label })).collect::<Vec<_>>() }))
+}
 
 fn overview_stat_catalog(read: &Read) -> Result<Value> {
     let words = read.engine.words().sidebar()?;

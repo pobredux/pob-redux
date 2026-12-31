@@ -631,9 +631,9 @@ impl<'b> Read<'b> {
 const TOGGLED: [&str; 6] = ["Righteous Fire", "Righteous Fire of Arcane Devotion", "Blood Rage", "Arctic Armour", "Tempest Shield", "Petrified Blood"];
 
 impl Read<'_> {
-    fn press_of(&self, own: &ShownGem) -> &'static str {
+    pub(super) fn press_of(&self, listed: &ListedGem, skill: Option<&GroupSkill>) -> &'static str {
         if self.is_poe2() {
-            let tag = |name: &str| own.listed.row.tags.iter().any(|tag| tag == name);
+            let tag = |name: &str| listed.row.tags.iter().any(|tag| tag == name);
             return match () {
                 () if tag("warcry") => "active",
                 () if tag("meta") => "meta",
@@ -643,14 +643,14 @@ impl Read<'_> {
             };
         }
         let effects = &self.engine.skills().effects;
-        let supports: Vec<&GrantedEffectDef> = own.skill.iter().flat_map(|skill| &skill.supports).filter_map(|id| effects.get(id)).collect();
-        let effect = effects.get(own.skill.as_ref().map_or(&own.listed.row.effect, |skill| &skill.effect));
-        if own.skill.is_some() && supports.iter().copied().chain(effect).any(|own| matches!(own.name.as_str(), "Automation" | "Autoexertion")) {
+        let supports: Vec<&GrantedEffectDef> = skill.iter().flat_map(|skill| &skill.supports).filter_map(|id| effects.get(id)).collect();
+        let effect = effects.get(skill.map_or(&listed.row.effect, |skill| &skill.effect));
+        if skill.is_some() && supports.iter().copied().chain(effect).any(|own| matches!(own.name.as_str(), "Automation" | "Autoexertion")) {
             return "trigger";
         }
         let has = |kind: &str| effect.is_some_and(|own| own.has_skill_type(kind)) || supports.iter().any(|own| own.add_skill_types.iter().any(|added| added == kind));
         match () {
-            () if TOGGLED.contains(&effect.map_or(own.listed.row.name.as_str(), |own| own.name.as_str())) => "persistent",
+            () if TOGGLED.contains(&effect.map_or(listed.row.name.as_str(), |own| own.name.as_str())) => "persistent",
             () if has("Triggered") => "trigger",
             () if has("HasReservation") || has("Stance") => "persistent",
             () => "active",
@@ -667,7 +667,7 @@ impl Read<'_> {
 
 fn skill_info(read: &Read) -> Result<Value> {
     let own = read.asked_gem()?;
-    let (listed, level, press) = (own.listed, own.gem.level, read.press_of(&own));
+    let (listed, level, press) = (own.listed, own.gem.level, read.press_of(own.listed, own.skill.as_ref()));
     let lines = lines_of(read, own, true, &[])?;
     let plain = lines.iter().filter_map(|line| line["text"].as_str()).map(|text| without_colours(text).trim_start().to_string());
     let mut tags = listed.row.tags.clone();

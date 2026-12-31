@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::calc_sections::colour_texts;
 use crate::display_stats::{display_stats, DisplayStat};
+use crate::lua_literal::LuaLiteral;
 use crate::{Error, Result};
 
 /// The numbers a player can put in the sidebar or the overview.
@@ -22,6 +23,14 @@ pub struct SidebarWords {
     pub last_story_level: i64,
     /// The gold for a refunded passive at each character level.
     pub refund_prices: Vec<f64>,
+    /// The stats that passives can be scored by.
+    pub power_stats: Vec<PowerStat>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct PowerStat {
+    pub stat: Option<String>,
+    pub label: String,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -48,6 +57,7 @@ impl SidebarWords {
             minion_rows: display_stats(&source, "local minionDisplayStats = {"),
             colours: colour_texts(&globals),
             refund_prices: refund_prices(root)?,
+            power_stats: power_stats(root)?,
             ..story_levels(root)?
         };
         if own.player.is_empty() || own.minion.is_empty() || own.player_rows.is_empty() || own.minion_rows.is_empty() {
@@ -55,6 +65,47 @@ impl SidebarWords {
         }
         Ok(own)
     }
+}
+
+/// Numbers PoB calculates but leaves out of its own list, each with the stat it follows.
+const MORE_POWER_STATS_POE2: &[(&str, &str, &str)] = &[
+    ("Speed", "AreaOfEffectMod", "Area of Effect"),
+    ("ShockChance", "HeavyStunBuildupAvg", "Stun Buildup"),
+    ("HeavyStunBuildupAvg", "FreezeBuildupAvg", "Freeze Buildup"),
+    ("FreezeBuildupAvg", "ElectrocuteBuildupAvg", "Electrocute Buildup"),
+    ("ElectrocuteBuildupAvg", "PinBuildupAvg", "Pin Buildup"),
+    ("Spirit", "StunThreshold", "Stun Threshold"),
+    ("StunThreshold", "AilmentThreshold", "Ailment Threshold"),
+];
+const MORE_POWER_STATS_POE1: &[(&str, &str, &str)] =
+    &[("Speed", "AreaOfEffectMod", "Area of Effect"), ("ShockChance", "EnemyStunDuration", "Enemy Stun Duration")];
+
+fn power_stats(root: &Path) -> Result<Vec<PowerStat>> {
+    let path = root.join("Modules/Data.lua");
+    let source = std::fs::read_to_string(&path).map_err(|e| Error::InvalidPack(format!("{}: {e}", path.display())))?;
+    let list = LuaLiteral::table_after(&source, "data.powerStatList =").unwrap_or_default().list;
+    let rows = list.iter().filter_map(LuaLiteral::as_table).filter(|own| !own.is_true("ignoreForNodes"));
+    let mut out: Vec<_> = rows.filter_map(|own| Some(PowerStat { stat: own.text("stat").map(str::to_string), label: own.text("label")?.into() })).collect();
+    let of_player = LuaLiteral::table_after(&source, "minionNonApplicableStats =").unwrap_or_default();
+    let of_minion: Vec<_> = out
+        .iter()
+        .filter_map(|own| {
+            let stat = own.stat.as_deref().filter(|stat| !stat.contains("DPS") && !of_player.is_true(stat))?;
+            Some(PowerStat { stat: Some(format!("Minion{stat}")), label: format!("Minion {}", own.label) })
+        })
+        .collect();
+    out.extend(of_minion);
+    let more = if out.iter().any(|own| own.stat.as_deref() == Some("Spirit")) { MORE_POWER_STATS_POE2 } else { MORE_POWER_STATS_POE1 };
+    for (after, stat, label) in more {
+        let at = out.iter().rposition(|own| own.stat.as_deref() == Some(*after)).map_or(out.len(), |at| at + 1);
+        if !out.iter().any(|own| own.stat.as_deref() == Some(*stat)) {
+            out.insert(at, PowerStat { stat: Some((*stat).into()), label: (*label).into() });
+        }
+    }
+    if out.is_empty() {
+        return Err(Error::InvalidPack(format!("{}: no stats to score passives by", path.display())));
+    }
+    Ok(out)
 }
 
 fn refund_prices(root: &Path) -> Result<Vec<f64>> {

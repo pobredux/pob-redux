@@ -81,20 +81,20 @@ fn sockets_of(item: &Item) -> Vec<(char, bool)> {
 }
 
 /// A group with its gems, without the support that an item is imbued with.
-struct ShownGroup<'a> {
-    index: usize,
-    group: &'a SocketGroup,
-    gems: Vec<(usize, &'a Gem, Socketed<'a>)>,
-    skills: Vec<GroupSkill>,
+pub(super) struct ShownGroup<'a> {
+    pub index: usize,
+    pub group: &'a SocketGroup,
+    pub gems: Vec<(usize, &'a Gem, Socketed<'a>)>,
+    pub skills: Vec<GroupSkill>,
 }
 
-struct Groups<'a> {
+pub(super) struct Groups<'a> {
     build: &'a Build,
-    on: ShownTree<'a>,
+    pub on: ShownTree<'a>,
     lines: Vec<String>,
-    list: Vec<ShownGroup<'a>>,
+    pub list: Vec<ShownGroup<'a>>,
     weapon_sets: u32,
-    main: usize,
+    pub main: usize,
 }
 
 impl ShownGroup<'_> {
@@ -104,7 +104,7 @@ impl ShownGroup<'_> {
         own.map(|gem| gem.row.name.as_str())
     }
 
-    fn display_label(&self) -> String {
+    pub(super) fn display_label(&self) -> String {
         if !self.group.label.trim().is_empty() {
             return self.group.label.clone();
         }
@@ -150,7 +150,7 @@ impl<'a> Read<'a> {
         Ok(Self::lines_on(&on, build).chain(custom).collect())
     }
 
-    fn groups<'b>(&'b self, build: &'b Build) -> Result<Groups<'b>> {
+    pub(super) fn groups<'b>(&'b self, build: &'b Build) -> Result<Groups<'b>> {
         let main = build.main_group_index();
         let on = self.shown_tree()?;
         let lines: Vec<String> = Self::lines_on(&on, build).map(|line| line.to_lowercase()).collect();

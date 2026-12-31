@@ -128,7 +128,7 @@ fn node_compare(read: &Read) -> Result<Value> {
 
 const SWITCHING: &str = "^7Switching to this tree will give you:";
 /// Passives of small clusters have numbers from here on, and are never refunded.
-const FIRST_CLUSTER_PASSIVE: NodeId = 65_536;
+pub(super) const FIRST_CLUSTER_PASSIVE: NodeId = 65_536;
 
 fn on_tree(build: &Build, index: usize) -> Build {
     Build { active_spec: index, ..build.clone() }
