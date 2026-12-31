@@ -10,7 +10,7 @@ const HELMET: &str = "Rarity: RARE\nTest Crown\nRusted Greathelm\nImplicits: 0\n
 /// `REDUX_DATA` names a folder that `reduxctl data-write` made. Without it the tests read PoB's files.
 fn session(game: Game) -> Option<Session> {
     if let Some(root) = std::env::var_os("REDUX_DATA") {
-        return Some(Session::new(ReduxEngine::boot_from_data_files(game, Path::new(&root)).unwrap()).unwrap());
+        return Some(Session::new(ReduxEngine::boot_from_data_files(game, &Path::new(&root).join(game.id())).unwrap()).unwrap());
     }
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src-tauri/resources").join(if game == Game::Poe2 { "pob" } else { "pob1" });
     root.join("Launch.lua").is_file().then(|| Session::new(ReduxEngine::boot_from_pob_root(game, &root).unwrap()).unwrap())
