@@ -135,7 +135,8 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
     let title_limit = implicits_pos.unwrap_or(lines.len());
     while idx < title_limit && title_lines.len() < 2 {
         let l = lines[idx];
-        if l.starts_with('{') || is_known_header_line(l) {
+        let own_title = title_lines.is_empty() && matches!(item.rarity, ItemRarity::Rare | ItemRarity::Unique | ItemRarity::Relic);
+        if l.starts_with('{') || !own_title && is_known_header_line(l) {
             break;
         }
         title_lines.push(l);

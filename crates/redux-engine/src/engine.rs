@@ -263,6 +263,10 @@ impl ReduxEngine {
         version.and_then(|version| self.alt_trees.get(version)?.get()).unwrap_or(&self.tree)
     }
 
+    pub(crate) fn has_tree_version(&self, version: &str) -> bool {
+        self.alt_trees.contains_key(version)
+    }
+
     /// The name of the newest standard tree.
     pub(crate) fn latest_tree_version(&self) -> Option<&str> {
         let numbers = |version: &str| version.split('_').map(|part| part.parse().ok()).collect::<Option<Vec<u32>>>();
@@ -440,9 +444,32 @@ impl ReduxEngine {
 
     /// The stats of the open build after each change, calculated in parallel. The open build stays as it is.
     pub fn charm_slots(&self) -> Result<usize> {
-        let swaps = self.swap_base()?;
-        let build = swaps.build();
-        Ok(self.compile(build, self.tree_for_build(build), self.base_attrs_for(build)).charm_slots())
+        let mut st = self.state.lock().map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
+        Ok(self.ensure_calced(&mut st).0.charm_slots())
+    }
+
+    pub fn deals_thorns(&self) -> Result<bool> {
+        let mut st = self.state.lock().map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
+        Ok(self.ensure_calced(&mut st).0.deals_thorns())
+    }
+
+    /// How many items and passives make killed enemies explode.
+    pub fn explosion_sources(&self, build: &Build) -> usize {
+        let explodes = |line: &str| {
+            line.to_ascii_lowercase().contains("explode") && self.parser.parse_line(line, 0).mods.iter().any(|own| self.parser.stats.explode.contains(&own.stat))
+        };
+        let tree = self.tree_for_build(build);
+        let lines = build.active_spec_ref().map(|spec| spec.resolved_stat_lines(tree, build.active_weapon_set(), &build.class_name, &build.ascend_class_name));
+        let mut of_passives: std::collections::BTreeMap<_, Vec<String>> = Default::default();
+        lines.into_iter().flatten().for_each(|(node, line)| of_passives.entry(node).or_default().push(line));
+        // The tree and an old item can split one stat over two lines.
+        let any_explodes = |lines: &[String]| lines.iter().any(|line| explodes(line)) || lines.windows(2).any(|pair| explodes(&pair.join(" ")));
+        let passives = of_passives.values().filter(|lines| any_explodes(lines)).count();
+        let worn = build.active_item_set_ref().into_iter().flat_map(|set| set.slots.values()).filter_map(|id| build.items.get(id));
+        let gear = worn.chain(build.socketed_jewels().into_iter().map(|(_, jewel)| jewel));
+        let clusters = redux_calc::cluster_passives(build, tree, (!self.bases.is_empty()).then_some(&self.bases));
+        let in_clusters = clusters.iter().filter(|(_, node)| node.stats.iter().any(|line| explodes(line))).count();
+        passives + in_clusters + gear.filter(|item| any_explodes(&item.all_mod_lines().map(|line| line.text.clone()).collect::<Vec<_>>())).count()
     }
 
     pub fn numbers_with(&self, changes: &[ItemChange], full_dps: bool) -> Result<Vec<Result<SavedNumbers>>> {

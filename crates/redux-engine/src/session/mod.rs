@@ -5,10 +5,15 @@ mod companion;
 mod config;
 mod file;
 mod gear;
+mod gem_sheet;
+mod merge;
+mod party;
+mod path;
 mod progress;
 mod sets;
 mod skills;
 mod tree;
+mod tree_version;
 mod tree_view;
 
 use std::path::PathBuf;
@@ -25,7 +30,7 @@ const UNDO_STEPS: usize = 50;
 type Method = fn(&mut Session, &Value) -> Result<Value>;
 
 const AREAS: &[&[(&str, Method)]] =
-    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, config::METHODS, sets::METHODS];
+    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS];
 
 pub struct Session {
     engine: ReduxEngine,
@@ -38,6 +43,7 @@ pub struct Session {
     unsaved: bool,
     attribute: redux_core::spec::AttributeChoice,
     refit: Refit,
+    keeps_refunds: bool,
     companion: companion::Companion,
     /// The charm slots each item set last had.
     charm_limits: rustc_hash::FxHashMap<u32, u32>,
@@ -78,6 +84,7 @@ impl Session {
             unsaved: false,
             attribute: redux_core::spec::AttributeChoice::Str,
             refit: Refit::InUse,
+            keeps_refunds: false,
             charm_limits: Default::default(),
             companion: Default::default(),
             undo: Vec::new(),
@@ -101,6 +108,15 @@ impl Session {
             return run(&self.engine, params);
         }
         Err(failed(format!("the native build does not answer {method} yet")))
+    }
+
+    /// What a read command answers now. Null when no native read answers it yet.
+    fn answer(&mut self, method: &str) -> Value {
+        self.answer_with(method, &Value::Null)
+    }
+
+    fn answer_with(&mut self, method: &str, params: &Value) -> Value {
+        self.call(method, params).unwrap_or(Value::Null)
     }
 
     pub fn engine(&self) -> &ReduxEngine {
@@ -161,6 +177,10 @@ impl Session {
 
     fn settle(&mut self, before: &Build) -> Result<()> {
         let level = self.build.level;
+        let shown = |build: &Build| (build.active_spec, build.active_item_set, build.active_spec_ref().and_then(|spec| spec.tree_version.clone()));
+        if self.refit != Refit::Opened && shown(before) != shown(&self.build) {
+            self.drop_misfits();
+        }
         self.follow_from(before);
         if self.level_is_auto() {
             self.build.level = self.progress().level;
@@ -168,8 +188,12 @@ impl Session {
         if self.build.level != level {
             self.follow_from(before);
         }
+        self.follow_path()?;
         self.engine.set_build(self.build.clone())?;
-        self.drop_charms()
+        self.drop_charms()?;
+        self.settle_reactions()?;
+        path::put_paths(&mut self.build);
+        Ok(())
     }
 
     fn follow_from(&mut self, before: &Build) {
@@ -182,11 +206,11 @@ impl Session {
         self.dress_companion();
         let build = &mut self.build;
         let tree = self.engine.tree_for_build(build);
-        calcs::settle_minions(build, self.engine.skills());
+        calcs::settle_gems(build, self.engine.skills());
         calcs::settle_main_choice(build, self.engine.skills());
         calcs::follow_main_view(build);
         calcs::show_gods(build);
-        tree::drop_lost_choices(build, before, tree);
+        tree::drop_lost_choices(build, before);
         tree::name_class(build, tree);
     }
 

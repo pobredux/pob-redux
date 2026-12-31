@@ -1,4 +1,4 @@
-use redux_core::{ConfigSet, ConfigValue, Game, ItemSet, PassiveSpec, Result, SkillSet};
+use redux_core::{ConfigSet, ConfigValue, Game, PassiveSpec, Result, SkillSet};
 use rustc_hash::FxHashMap;
 use serde_json::{json, Map, Value};
 
@@ -317,9 +317,10 @@ impl Session {
         let free = (1..).find(|id| !ids.contains(id)).unwrap_or(1);
         let id = if from.is_some() { ids.iter().max().map_or(free, |last| last + 1) } else { free };
         let from = from.and_then(|from| ids.iter().position(|id| *id == from));
+        let game = self.build.game;
         let build = &mut self.build;
         match kind {
-            Kind::Items => copy_of(&mut build.item_sets, from, || ItemSet { weapon_set: 1, ..Default::default() }, |set| (set.id, set.title) = (id, title)),
+            Kind::Items => copy_of(&mut build.item_sets, from, || super::gear::empty_set(game), |set| (set.id, set.title) = (id, title)),
             Kind::Skills => {
                 let old = groups.clone();
                 let mut next = build.skill_sets.iter().flat_map(|set| set.groups.iter().chain(&set.removed_groups)).map(|group| group.id).max().unwrap_or(0);
@@ -864,7 +865,10 @@ impl Session {
         let name = params[key].as_str().filter(|name| !name.trim().is_empty()).ok_or_else(|| failed(format!("params.{key} is required")))?;
         let names = self.loadout_names();
         if let Some((_, index)) = names.iter().find(|(own, _)| own == name) {
-            return Ok(*index);
+            // PoB keeps one tree for a tag: the last in the list, unless the first tree has the whole name.
+            let shared = tags(name).into_iter().next().filter(|_| self.tree_title(0) != name);
+            let last = shared.and_then(|tag| (0..self.build.specs.len()).rev().find(|&index| tags(self.tree_title(index)).contains(&tag)));
+            return Ok(last.unwrap_or(*index));
         }
         let mut close = names.iter().filter(|(own, _)| bare(Some(own)) == name);
         match (close.next(), close.next()) {

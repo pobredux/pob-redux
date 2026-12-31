@@ -6,6 +6,7 @@ use std::time::Instant;
 
 use pob_engine::hybrid::Hybrid;
 use pob_engine::{EngineConfig, EngineHandle, Error, Game};
+use redux_engine::session::Session;
 use redux_engine::ReduxEngine;
 use serde_json::{json, Value};
 
@@ -87,6 +88,7 @@ struct Timer<'a> {
     native: &'a Hybrid,
     fresh: Arc<ReduxEngine>,
     asked: RefCell<Vec<(String, f64)>>,
+    session: RefCell<Session>,
 }
 
 impl Timer<'_> {
@@ -153,22 +155,37 @@ impl Timer<'_> {
         Ok(())
     }
 
+    fn session(&self, edit: &Value, row: &mut Vec<(String, f64)>) -> Result<(), Error> {
+        let failed = |e: redux_core::Error| Error::Other(e.to_string());
+        let mut session = self.session.borrow_mut();
+        let start = Instant::now();
+        session.call(edit[0].as_str().unwrap_or_default(), &edit[1]).map_err(failed)?;
+        row.push(("5a session without PoB: edit".into(), ms(start)));
+        session.engine().numbers().map_err(failed)?;
+        session.engine().outputs().map_err(failed)?;
+        row.push(("5 session without PoB: edit and sidebar".into(), ms(start)));
+        Ok(())
+    }
+
     fn build(&self, rounds: usize, times: &mut Times, totals: &mut Times) -> Result<(), Error> {
         self.engine.call("idle_step", json!({ "hold": true }))?;
+        let saved = self.engine.call("save_build_xml", json!({ "native": true }))?.result;
+        self.session.borrow_mut().call("load_build_xml", &saved).map_err(|e| Error::Other(e.to_string()))?;
         for round in 0..=rounds {
             for edit in &edits(self.engine)? {
                 let name = edit["name"].as_str().unwrap_or_default();
                 if !["node", "level", "item", "gem", "config"].contains(&name) {
                     continue;
                 }
-                for way in 0..4 {
+                for way in 0..5 {
                     for step in ["there", "back"] {
                         let mut row = Vec::new();
-                        match (way + round) % 4 {
+                        match (way + round) % 5 {
                             0 => self.pob_alone(&edit[step], &mut row)?,
                             1 => self.nothing_put_off(&edit[step], &mut row)?,
                             2 => self.pob_sidebar(&edit[step], &mut row)?,
-                            _ => self.put_off(&edit[step], &mut row)?,
+                            3 => self.put_off(&edit[step], &mut row)?,
+                            _ => self.session(&edit[step], &mut row)?,
                         }
                         if round == 0 {
                             continue;
@@ -200,7 +217,8 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
         return Err(Error::Other("the native engine did not start".into()));
     }
     let fresh = native.engine().ok_or_else(|| Error::Other("the native engine is not ready".into()))?;
-    let timer = Timer { engine: &engine, native: &native, fresh, asked: RefCell::default() };
+    let own = ReduxEngine::boot_from_pob_root(if is_poe2 { Game::Poe2 } else { Game::Poe1 }, &cfg.pob_root).and_then(Session::new).map_err(|e| Error::Other(e.to_string()))?;
+    let timer = Timer { engine: &engine, native: &native, fresh, asked: RefCell::default(), session: RefCell::new(own) };
     let (mut all, mut by_edit) = (Times::new(), Times::new());
     let mut builds = Vec::new();
     let mut errors = Vec::new();

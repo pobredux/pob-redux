@@ -68,6 +68,9 @@ pub struct Gem {
     pub borrowed_from: Option<BorrowedSocket>,
     #[serde(default)]
     pub unread: Unread,
+    /// The place in the order the gems are picked up.
+    #[serde(default)]
+    pub pickup: Option<u32>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -129,6 +132,9 @@ pub struct SkillSet {
     pub removed_groups: Vec<SocketGroup>,
     #[serde(default)]
     pub unread: Unread,
+    /// The level the order of the gems starts at.
+    #[serde(default)]
+    pub stage_level: Option<u32>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]

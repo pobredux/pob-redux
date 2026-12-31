@@ -60,6 +60,18 @@ fn is_ours(source: &str) -> bool {
     source == DEFAULT_ATTACK || source.starts_with("Item:") || source.starts_with("Tree:")
 }
 
+/// Endings of a trigger line that PoB does not read.
+const POE1_UNREAD: [&str; 8] = [
+    "when you use a Socketed Skill",
+    "Damage, ignoring Curse Limit",
+    "when you Cast a Curse Spell",
+    "when you use a Flask",
+    "when you cast an Elemental Spell",
+    "when an enemy dies while Ignited by you",
+    "seconds in sequence",
+    "with a 0.25 second cooldown",
+];
+
 fn granted_by_line<'a>(game: Game, line: &str, skills: &'a SkillDatabase) -> Option<(u32, &'a GrantedEffectDef)> {
     if game == Game::Poe2 {
         // A line with a skill's older name grants nothing in PoB.
@@ -72,13 +84,29 @@ fn granted_by_line<'a>(game: Game, line: &str, skills: &'a SkillDatabase) -> Opt
     if text.eq_ignore_ascii_case("You can hire a Mercenary permanently") {
         return Some((1, skills.effects.get("CallMercenary")?));
     }
+    let text = text.strip_suffix(", which will be used by Shaper Memory").unwrap_or(text);
+    let usable = |effect: &&GrantedEffectDef| (!effect.hidden || effect.from_item || effect.from_tree) && !effect.id.ends_with("Mercenary");
+    let named = |name: &str| skills.effects.values().filter(usable).filter(|effect| effect.name == name).max_by_key(|effect| &effect.id);
+    if let Some(name) = text.strip_prefix("Grants ").map(|rest| rest.strip_suffix(" Skill").unwrap_or(rest)).filter(|name| !name.contains(|c: char| c.is_ascii_digit())) {
+        return Some((1, named(name)?));
+    }
     let known = text.strip_prefix("Grants Level ").map(|rest| rest.strip_suffix(" Skill").unwrap_or(rest));
     let Some(granted) = known else {
+        if POE1_UNREAD.iter().any(|end| text.ends_with(end)) {
+            return None;
+        }
         return poe1_triggered_skill(text, skills);
     };
     let (level, name) = granted.split_once(' ')?;
-    let usable = |effect: &&GrantedEffectDef| (!effect.hidden || effect.from_item || effect.from_tree) && !effect.id.ends_with("Mercenary") && effect.name == name;
-    Some((level.parse().ok()?, skills.effects.values().filter(usable).max_by_key(|effect| &effect.id)?))
+    Some((level.parse().ok()?, named(name)?))
+}
+
+/// False for a line such as "if 5 Warlord Items are Equipped" while fewer are worn.
+fn wears_enough(build: &Build, line: &str) -> bool {
+    let line = line.to_ascii_lowercase();
+    let Some((count, influence)) = line.rsplit_once(" if ").and_then(|(_, rest)| rest.strip_suffix(" items are equipped")?.split_once(' ')) else { return true };
+    let Ok(count) = count.parse::<usize>() else { return true };
+    build.equipped_items().iter().filter(|(_, item)| crate::gear_state::has_influence(item, &[influence])).count() >= count
 }
 
 fn passives_from_gear(build: &Build, tree: &PassiveTree) -> FxHashSet<NodeId> {
@@ -143,6 +171,7 @@ fn grants(build: &Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>, skil
         let mut reached = spec.clone();
         reached.allocated.extend(passives_from_gear(build, tree));
         let mut lines = reached.resolved_stat_lines(tree, build.active_weapon_set(), &build.class_name, &build.ascend_class_name);
+        lines.extend(crate::env::cluster_passives(build, tree, bases).into_iter().flat_map(|(id, node)| node.stats.iter().map(move |line| (id, line.clone()))));
         lines.sort_by_key(|(node, _)| *node);
         for (node, line) in lines {
             let Some((level, effect)) = granted_by_line(game, &line, skills) else { continue };
@@ -150,9 +179,14 @@ fn grants(build: &Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>, skil
             out.push(Grant { source: format!("Tree:{node}"), slot: None, skill_id: effect.id.clone(), name: effect.name.clone(), level, quality: 0, weapon_set: None, held: None });
         }
     }
-    for (slot, item) in worn_items(build) {
+    let is_slot = |slot: &str| SLOTS.contains(&slot) || slot.starts_with("Jewel ") || slot.contains(" Socket ") || slot.starts_with("Flask") || slot.starts_with("Charm") || slot.starts_with("Graft");
+    let sets = weapon_sets(build, tree);
+    for (slot, item) in worn_items(build).into_iter().filter(|(slot, _)| is_slot(slot) && weapon_set_of(slot).is_none_or(|set| set <= sets)) {
         let source = format!("Item:{}:{}", item.id, shown_name(item));
         for line in item.all_mod_lines() {
+            if game == Game::Poe1 && !wears_enough(build, &line.text) {
+                continue;
+            }
             let Some((level, effect)) = granted_by_line(game, &line.text, skills) else { continue };
             let effect = if game == Game::Poe2 { poe2_variant_on(item, effect, skills) } else { effect };
             let known = |own: &&mut Grant| own.source == source && own.slot.as_deref() == Some(&slot) && own.skill_id == effect.id;
@@ -207,8 +241,8 @@ fn removed_key(group: &SocketGroup) -> [&str; 3] {
     REMOVED.map(|key| group.unread.attrs.iter().find(|(own, _)| own == key).map_or("", |(_, value)| value.as_str()))
 }
 
-fn customised(group: &SocketGroup) -> bool {
-    let locked = group.slot.as_deref().and_then(weapon_set_of).is_some();
+fn customised(group: &SocketGroup, opened: bool) -> bool {
+    let locked = group.slot.as_deref().and_then(weapon_set_of).is_some() && !(opened && group.source.as_deref() != Some(DEFAULT_ATTACK));
     group.gems.len() > 1
         || !group.label.trim().is_empty()
         || !group.enabled
@@ -219,8 +253,8 @@ fn customised(group: &SocketGroup) -> bool {
         || group.unread.attrs.iter().any(|(name, value)| name == "mainActiveSkillCalcs" && !matches!(value.as_str(), "1" | "nil"))
 }
 
-fn remember(set: &mut SkillSet, mut group: SocketGroup) {
-    if !customised(&group) || group.gems.is_empty() {
+fn remember(set: &mut SkillSet, mut group: SocketGroup, opened: bool) {
+    if !customised(&group, opened) || group.gems.is_empty() {
         return;
     }
     let own = group.gems.remove(0);
@@ -242,19 +276,28 @@ fn restored(set: &mut SkillSet, grant: &Grant, skills: &SkillDatabase) -> Option
 }
 
 /// The group a grant takes, and the group that goes because that one replaces it.
-fn matching(build: &Build, set: &SkillSet, grant: &Grant, taken: &[bool], sets: u32, skills: &SkillDatabase) -> (Option<usize>, Option<usize>) {
+fn level_in_table(effect: &GrantedEffectDef, level: u32) -> u32 {
+    if effect.levels.contains_key(&level) {
+        return level;
+    }
+    let known = (1..).take_while(|level| effect.levels.contains_key(level)).count() as u32;
+    if known > 0 { level.clamp(1, known) } else { effect.levels.keys().min().copied().unwrap_or(level) }
+}
+
+fn matching(build: &Build, set: &SkillSet, grant: &Grant, taken: &[bool], (sets, opened): (u32, bool), skills: &SkillDatabase) -> (Option<usize>, Option<usize>) {
     let same_skill = |group: &SocketGroup| group.gems.first().is_some_and(|gem| gem.skill_id == grant.skill_id);
     let owned = |group: &SocketGroup| group.source.as_deref() == Some(&grant.source) && group.slot == grant.slot && same_skill(group);
+    let effect = skills.effects.get(&grant.skill_id);
+    let same_level = |group: &SocketGroup| group.gems[0].level == grant.level;
     if build.game == Game::Poe1 {
-        return (set.groups.iter().position(|group| owned(group) && group.gems[0].level == grant.level), None);
+        return (set.groups.iter().position(|group| owned(group) && same_level(group)), None);
     }
     let default = grant.source == DEFAULT_ATTACK;
-    let effect = skills.effects.get(&grant.skill_id);
     let from_here = effect.is_some_and(|effect| if grant.slot.is_some() { effect.from_item } else { effect.from_tree });
     let adopts = |group: &SocketGroup| {
         let in_all = (1..=sets).all(|set| !group.excluded_weapon_sets[set as usize - 1]);
         let own_set = Some(group.weapon_set(build.active_weapon_set())) == grant.weapon_set;
-        group.source.is_none() && same_skill(group) && if default { in_all || own_set } else { from_here && group.gems[0].level == grant.level }
+        group.source.is_none() && same_skill(group) && if default { in_all || own_set } else { from_here && same_level(group) }
     };
     // Older builds keep a default attack under the weapon that grants it.
     let older = |group: &SocketGroup| default && same_skill(group) && group.slot == grant.slot && group.source.is_some() && group.source == grant.held;
@@ -270,7 +313,7 @@ fn matching(build: &Build, set: &SkillSet, grant: &Grant, taken: &[bool], sets: 
     if default && theirs.source.is_none() && supports(theirs, None) && supports(mine, Some(theirs)) {
         return (Some(own), None);
     }
-    if theirs.source.is_some() && customised(mine) { (Some(own), Some(known)) } else { (Some(known), Some(own)) }
+    if theirs.source.is_some() && customised(mine, opened) { (Some(own), Some(known)) } else { (Some(known), Some(own)) }
 }
 
 fn holds(group: &SocketGroup, gem: &Gem) -> bool {
@@ -296,10 +339,16 @@ fn chosen_form<'a>(build: &Build, set: &SkillSet, slot: &str, (weapon_set, sets)
     skills.effects.get(*best)
 }
 
-fn regrant(build: &mut Build, calcs_group: &mut usize, tree: &PassiveTree, bases: Option<&ItemBaseIndex>, skills: &SkillDatabase) {
+
+fn regrant(build: &mut Build, calcs_group: &mut usize, opened: bool, tree: &PassiveTree, bases: Option<&ItemBaseIndex>, skills: &SkillDatabase) {
     let mut usable = Cow::Borrowed(&*build);
     drop_items_the_tree_forbids(&mut usable, Some(tree));
-    let granted = grants(&usable, tree, bases, skills);
+    let mut granted = grants(&usable, tree, bases, skills);
+    for grant in &mut granted {
+        if let Some(effect) = skills.effects.get(&grant.skill_id) {
+            grant.level = level_in_table(effect, grant.level);
+        }
+    }
     let worn: Vec<(String, u32)> = worn_items(&usable).into_iter().map(|(slot, item)| (slot, item.id)).collect();
     let mut passives = passives_from_gear(&usable, tree);
     passives.extend(build.active_spec_ref().into_iter().flat_map(|spec| spec.allocated.iter().copied()));
@@ -311,7 +360,7 @@ fn regrant(build: &mut Build, calcs_group: &mut usize, tree: &PassiveTree, bases
     let mut kept = vec![false; set.groups.len()];
     let mut merged = Vec::new();
     for grant in &granted {
-        let (found, replaced) = matching(build, set, grant, &kept, sets, skills);
+        let (found, replaced) = matching(build, set, grant, &kept, (sets, opened), skills);
         if let (Some(at), Some(old)) = (found, replaced) {
             let gems: Vec<Gem> = set.groups[old].gems.iter().skip(1).filter(|gem| !holds(&set.groups[at], gem)).cloned().collect();
             set.groups[at].gems.extend(gems);
@@ -347,11 +396,15 @@ fn regrant(build: &mut Build, calcs_group: &mut usize, tree: &PassiveTree, bases
             None => group.gems.push(grant.gem(game, skills)),
         }
     }
-    // A grant this list cannot name keeps its group for as long as its item or passive stays.
+    // A grant this list cannot name keeps its group for as long as its item stays.
     let has_source = |group: &SocketGroup| {
         let Some(source) = group.source.as_deref().filter(|source| is_ours(source)) else { return true };
         if let Some(node) = source.strip_prefix("Tree:") {
-            return node.parse().is_ok_and(|node: NodeId| passives.contains(&node));
+            let no_skill = group.gems.first().is_some_and(|gem| gem.skill_id.is_empty());
+            return no_skill && game == Game::Poe1 && node.parse().is_ok_and(|node: NodeId| passives.contains(&node));
+        }
+        if game == Game::Poe2 && source.starts_with("Item:") {
+            return false;
         }
         let id = source.strip_prefix("Item:").and_then(|own| own.split(':').next()?.parse::<u32>().ok());
         let own_grants = granted.iter().any(|grant| grant.source == source && grant.slot == group.slot);
@@ -380,7 +433,7 @@ fn regrant(build: &mut Build, calcs_group: &mut usize, tree: &PassiveTree, bases
         set.groups.push(group);
     }
     if game == Game::Poe2 {
-        lost.into_iter().for_each(|group| remember(set, group));
+        lost.into_iter().for_each(|group| remember(set, group, opened));
     }
     if let Some(own_set) = build.skill_sets.get_mut(index) {
         *own_set = own;
@@ -406,6 +459,8 @@ pub fn off_hands_that_leave(build: &Build, slot: &str, item: Option<&Item>, tree
 pub enum Refit {
     #[default]
     InUse,
+    /// The build was opened just now, so its groups do not hold their items yet.
+    Opened,
     Group(u32),
     Every,
 }
@@ -419,10 +474,21 @@ pub fn after_edit(
     bases: Option<&ItemBaseIndex>,
     skills: &SkillDatabase,
 ) {
+    drop_orphans(build, tree, bases);
+    regrant(build, calcs_group, refit == Refit::Opened, tree, bases, skills);
+    number_groups(build);
+    if build.game == Game::Poe2 {
+        fit_weapon_sets(build, refit, tree, bases, skills);
+    }
+}
+
+/// Takes the passives of the open tree away that nothing connects.
+pub fn drop_orphans(build: &mut Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) {
     if let Cow::Owned(changed) = without_orphans(build, Some(tree)) {
         *build = changed;
     }
     if build.game == Game::Poe1 {
+        crate::env::move_old_cluster_sockets(build, tree, bases);
         let supported = poe1_supported_nodes(build, tree, bases);
         let index = build.active_spec.saturating_sub(1);
         if let Some(spec) = build.specs.get_mut(index) {
@@ -430,32 +496,51 @@ pub fn after_edit(
             spec.allocated.retain(|id| supported.contains(id) || *id < 1 << 16 && tree.node_by_id(*id).is_none());
         }
     }
-    regrant(build, calcs_group, tree, bases, skills);
-    number_groups(build);
-    if build.game == Game::Poe2 {
-        fit_weapon_sets(build, refit, tree, bases, skills);
-    }
 }
 
-/// PoB works out every set as soon as one group cannot use the set in use, and then checks each group.
+/// A group is limited to the sets it works in once PoB has calculated every set.
 fn fit_weapon_sets(build: &mut Build, refit: Refit, tree: &PassiveTree, bases: Option<&ItemBaseIndex>, skills: &SkillDatabase) {
     let hands: Vec<Hands> = (1..=weapon_sets(build, tree)).map(|set| Hands::of_set(build, Some(tree), bases, set)).collect();
-    let (game, active, in_use) = (build.game, build.active_skill_set, build.active_weapon_set().max(1) as usize - 1);
+    let (game, active, main) = (build.game, build.active_skill_set, build.main_group_index());
+    let selected = build.active_item_set_ref().map_or(1, |set| set.weapon_set).clamp(1, 3);
     let index = build.skill_sets.iter().position(|set| set.id == active).unwrap_or(0);
     let Some(own) = build.skill_sets.get_mut(index) else { return };
-    let mut fits = Vec::new();
-    for (place, group) in own.groups.iter().enumerate() {
+    let locked = |group: &SocketGroup| {
         let held = group.source.as_deref().is_some_and(|source| source == DEFAULT_ATTACK || source.starts_with("Item:"));
-        if !group.enabled || held && group.slot.as_deref().is_some_and(|slot| weapon_set_of(slot).is_some()) {
-            continue;
+        held && group.slot.as_deref().is_some_and(|slot| weapon_set_of(slot).is_some())
+    };
+    let fits: Vec<Option<Vec<bool>>> = own.groups.iter().map(|group| usable_with(game, group, &hands, skills).filter(|_| group.enabled && !locked(group))).collect();
+    let mut refit = refit;
+    for _ in 0..4 {
+        let in_use = own.groups.get(main).map_or(selected, |group| group.weapon_set(selected));
+        // PoB calculates another set only for a skill that is limited to it.
+        let mut known: Vec<bool> = (1..=hands.len() as u32)
+            .map(|set| set == in_use || own.groups.iter().any(|group| {
+                let counts = group.source.as_deref() != Some(DEFAULT_ATTACK) || group.gems.len() > 1 || group.include_in_full_dps;
+                group.enabled && counts && group.weapon_set(selected) == set
+            }))
+            .collect();
+        let mut changed = false;
+        for (group, valid) in own.groups.iter_mut().zip(&fits) {
+            let asked = refit == Refit::Every || refit == Refit::Group(group.id);
+            if refit == Refit::Group(group.id) && group.enabled {
+                known.fill(true);
+            }
+            let Some(valid) = valid else { continue };
+            if asked || valid.get(in_use as usize - 1) == Some(&false) {
+                known.fill(true);
+            }
+            if known.contains(&false) {
+                continue;
+            }
+            let next = excluded_after(group.excluded_weapon_sets, valid);
+            changed |= next != group.excluded_weapon_sets;
+            group.excluded_weapon_sets = next;
         }
-        fits.extend(usable_with(game, group, &hands, skills).map(|valid| (place, valid)));
-    }
-    let all = refit == Refit::Every || fits.iter().any(|(_, valid)| valid.get(in_use) == Some(&false));
-    let asked = own.groups.iter().position(|group| group.enabled && refit == Refit::Group(group.id));
-    let Some(from) = (if all { Some(0) } else { asked }) else { return };
-    for (place, valid) in fits.into_iter().filter(|(place, _)| *place >= from) {
-        own.groups[place].excluded_weapon_sets = excluded_after(own.groups[place].excluded_weapon_sets, &valid);
+        if !changed {
+            break;
+        }
+        refit = Refit::InUse;
     }
 }
 
