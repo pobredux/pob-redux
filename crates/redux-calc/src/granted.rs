@@ -241,6 +241,11 @@ fn removed_key(group: &SocketGroup) -> [&str; 3] {
     REMOVED.map(|key| group.unread.attrs.iter().find(|(own, _)| own == key).map_or("", |(_, value)| value.as_str()))
 }
 
+/// Puts the groups of removed skills in the order PoB saves them in.
+pub fn order_removed_groups(build: &mut Build) {
+    build.skill_sets.iter_mut().for_each(|set| set.removed_groups.sort_by(|a, b| removed_key(a).cmp(&removed_key(b))));
+}
+
 fn customised(group: &SocketGroup, opened: bool) -> bool {
     let locked = group.slot.as_deref().and_then(weapon_set_of).is_some() && !(opened && group.source.as_deref() != Some(DEFAULT_ATTACK));
     group.gems.len() > 1
@@ -510,24 +515,24 @@ fn fit_weapon_sets(build: &mut Build, refit: Refit, tree: &PassiveTree, bases: O
         held && group.slot.as_deref().is_some_and(|slot| weapon_set_of(slot).is_some())
     };
     let fits: Vec<Option<Vec<bool>>> = own.groups.iter().map(|group| usable_with(game, group, &hands, skills).filter(|_| group.enabled && !locked(group))).collect();
-    let mut refit = refit;
-    for _ in 0..4 {
-        let in_use = own.groups.get(main).map_or(selected, |group| group.weapon_set(selected));
+    let sets = hands.len() as u32;
+    let calculated = |groups: &[SocketGroup]| -> (u32, Vec<bool>) {
+        let in_use = groups.get(main).map_or(selected, |group| group.weapon_set(selected));
         // PoB calculates another set only for a skill that is limited to it.
-        let mut known: Vec<bool> = (1..=hands.len() as u32)
-            .map(|set| set == in_use || own.groups.iter().any(|group| {
-                let counts = group.source.as_deref() != Some(DEFAULT_ATTACK) || group.gems.len() > 1 || group.include_in_full_dps;
-                group.enabled && counts && group.weapon_set(selected) == set
-            }))
-            .collect();
+        let is_known = |set| set == in_use || groups.iter().any(|group| {
+            let counts = group.source.as_deref() != Some(DEFAULT_ATTACK) || group.gems.len() > 1 || group.include_in_full_dps;
+            group.enabled && counts && group.weapon_set(selected) == set
+        });
+        (in_use, (1..=sets).map(is_known).collect())
+    };
+    let pass = |groups: &mut [SocketGroup], refit: Refit, in_use: u32, known: &mut Vec<bool>| {
         let mut changed = false;
-        for (group, valid) in own.groups.iter_mut().zip(&fits) {
-            let asked = refit == Refit::Every || refit == Refit::Group(group.id);
+        for (group, valid) in groups.iter_mut().zip(&fits) {
             if refit == Refit::Group(group.id) && group.enabled {
                 known.fill(true);
             }
             let Some(valid) = valid else { continue };
-            if asked || valid.get(in_use as usize - 1) == Some(&false) {
+            if refit == Refit::Every || valid.get(in_use as usize - 1) == Some(&false) {
                 known.fill(true);
             }
             if known.contains(&false) {
@@ -537,10 +542,14 @@ fn fit_weapon_sets(build: &mut Build, refit: Refit, tree: &PassiveTree, bases: O
             changed |= next != group.excluded_weapon_sets;
             group.excluded_weapon_sets = next;
         }
-        if !changed {
-            break;
-        }
-        refit = Refit::InUse;
+        changed
+    };
+    let (in_use, mut known) = calculated(&own.groups);
+    pass(&mut own.groups, Refit::InUse, in_use, &mut known);
+    // What the first pass found out still counts in the one for the edited group.
+    if matches!(refit, Refit::Every | Refit::Group(_)) && pass(&mut own.groups, refit, in_use, &mut known) {
+        let (in_use, mut known) = calculated(&own.groups);
+        pass(&mut own.groups, Refit::InUse, in_use, &mut known);
     }
 }
 

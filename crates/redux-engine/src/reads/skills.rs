@@ -193,6 +193,13 @@ impl<'a> Read<'a> {
         self.build.items.get(self.build.active_item_set_ref()?.slots.get(slot)?)
     }
 
+    fn pickup(&self, group: &SocketGroup, place: usize) -> Option<usize> {
+        let own = group.gems.get(place)?.pickup.filter(|_| !is_generated(group, place))?;
+        let groups = &self.build.active_skill_set_ref()?.groups;
+        let chosen = groups.iter().flat_map(|group| group.gems.iter().enumerate().filter(|(place, _)| !is_generated(group, *place)));
+        Some(1 + chosen.filter(|(_, gem)| gem.pickup.is_some_and(|other| other < own)).count())
+    }
+
     fn gem_json(&self, shown: &ShownGroup, place: usize) -> Result<Value> {
         let (_, gem, own) = &shown.gems[place];
         let group = shown.group;
@@ -215,7 +222,7 @@ impl<'a> Read<'a> {
         let is_vaal = !self.is_poe2() && own.listed.is_some_and(|gem| gem.row.is_vaal);
         Ok(json!({
             "index": place + 1,
-            "pickup": null,
+            "pickup": self.pickup(group, place),
             "nameSpec": own.name,
             "name": own.listed.map(|gem| gem.row.name.clone()).or(Some(own.name.clone()).filter(|name| !name.is_empty())).or(own.effect.map(|effect| plain_name(&effect.name))),
             "gemId": own.listed.filter(|_| !generated).map(|gem| gem.id.as_str()),

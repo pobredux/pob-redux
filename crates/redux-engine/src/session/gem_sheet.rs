@@ -1,6 +1,6 @@
 use redux_calc::Refit;
 use redux_core::{Game, Gem, Result, SocketGroup};
-use redux_data::GemInfo;
+use redux_data::{GemInfo, SkillDatabase};
 use serde_json::{json, Value};
 
 use super::skills::{flag, natural_max};
@@ -100,29 +100,32 @@ fn socket_limit(class: &str) -> Option<usize> {
     }
 }
 
+pub(crate) fn named_gem<'a>(skills: &'a SkillDatabase, game: Game, name: &str, mercenary: bool) -> Result<&'a GemInfo> {
+    if let Some(own) = skills.gems_by_id.get(&format!("Mercenary/{name}")).filter(|_| mercenary) {
+        return Ok(own);
+    }
+    let poe2 = game == Game::Poe2;
+    let offered = |info: &&'a GemInfo| {
+        let effect = skills.effects.get(&info.granted_effect_id);
+        effect.is_none_or(|effect| effect.mercenary == mercenary && !(poe2 && (effect.from_item || effect.from_tree)))
+    };
+    let offered: Vec<(&'a GemInfo, Vec<char>)> = skills.gems_by_id.values().filter(offered).map(|info| (info, format!(" {}", info.name).chars().collect())).collect();
+    for (parts, whole) in readings(name) {
+        let mut found: Vec<&'a GemInfo> = offered.iter().filter(|(_, own)| matches(&parts, own, whole)).map(|(info, _)| *info).collect();
+        found.sort_unstable_by_key(|info| (&info.name, &info.id));
+        match found[..] {
+            [] => {}
+            [own] => return Ok(own),
+            [a, b, ..] => return Err(failed(format!("Ambiguous gem name '{name}': matches '{}', '{}'", a.name, b.name))),
+        }
+    }
+    Err(failed(format!("Unrecognised gem name '{name}'")))
+}
+
 impl Session {
     /// The gem a typed name stands for.
     pub(super) fn named_gem(&self, name: &str, mercenary: bool) -> Result<&GemInfo> {
-        let skills = self.engine.skills();
-        if let Some(own) = skills.gems_by_id.get(&format!("Mercenary/{name}")).filter(|_| mercenary) {
-            return Ok(own);
-        }
-        let poe2 = self.game() == Game::Poe2;
-        let offered = |info: &&GemInfo| {
-            let effect = skills.effects.get(&info.granted_effect_id);
-            effect.is_none_or(|effect| effect.mercenary == mercenary && !(poe2 && (effect.from_item || effect.from_tree)))
-        };
-        let offered: Vec<(&GemInfo, Vec<char>)> = skills.gems_by_id.values().filter(offered).map(|info| (info, format!(" {}", info.name).chars().collect())).collect();
-        for (parts, whole) in readings(name) {
-            let mut found: Vec<&GemInfo> = offered.iter().filter(|(_, own)| matches(&parts, own, whole)).map(|(info, _)| *info).collect();
-            found.sort_unstable_by_key(|info| (&info.name, &info.id));
-            match found[..] {
-                [] => {}
-                [own] => return Ok(own),
-                [a, b, ..] => return Err(failed(format!("Ambiguous gem name '{name}': matches '{}', '{}'", a.name, b.name))),
-            }
-        }
-        Err(failed(format!("Unrecognised gem name '{name}'")))
+        named_gem(self.engine.skills(), self.game(), name, mercenary)
     }
 
     fn weapon_set_label(&self, group: &SocketGroup) -> String {
@@ -283,7 +286,12 @@ fn set_gem_levels(session: &mut Session, params: &Value) -> Result<Value> {
                 (1..=gem.level).rev().find(|own| effect.levels.contains_key(own) && fits(own)).unwrap_or(1)
             };
             if want != gem.level {
-                changed.push(json!({ "group": at + 1, "gem": info.name, "from": gem.level, "to": want }));
+                let name = match info.name.as_str() {
+                    "Spectre: {0}" => "Summon Spectre",
+                    "Companion: {0}" => "Tamed Companion",
+                    own => own,
+                };
+                changed.push(json!({ "group": at + 1, "gem": name, "from": gem.level, "to": want }));
                 gem.level = want;
             }
         }
@@ -314,7 +322,7 @@ fn set_skills_options(session: &mut Session, params: &Value) -> Result<Value> {
                 None => attrs.push((name.into(), value)),
             }
         }
-    });
+    })?;
     session.answer("get_skills_options")
 }
 

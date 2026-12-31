@@ -72,6 +72,63 @@ impl BossKind {
     }
 }
 
+fn chosen_enemy_level(build: &Build) -> Option<u32> {
+    match build.active_config_set_ref()?.inputs.get("enemyLevel") {
+        Some(ConfigValue::Number(level)) if *level > 0.0 => Some(*level as u32),
+        _ => None,
+    }
+}
+
+/// The boss skill that hits the character, and whether it is the uber version.
+fn chosen_boss_skill<'a>(build: &Build, bases: Option<&'a ItemBaseIndex>, kind: BossKind) -> Option<(&'a redux_data::BossSkill, bool)> {
+    let Some(ConfigValue::String(name)) = build.active_config_set_ref()?.inputs.get("presetBossSkills") else { return None };
+    let skill = bases?.boss_skills.get(name)?;
+    Some((skill, kind == BossKind::Uber || kind == BossKind::Pinnacle && skill.text("earlierUber").is_some()))
+}
+
+fn boss_damage_roll(build: &Build) -> f64 {
+    match build.active_config_set_ref().and_then(|set| set.inputs.get("enemyDamageRollRange")) {
+        Some(ConfigValue::Number(roll)) => roll.clamp(0.0, 100.0),
+        _ => 70.0,
+    }
+}
+
+/// The numbers of the chosen enemy that the options show until the player sets their own. `None` is an empty box.
+pub fn enemy_placeholders(build: &Build, bases: Option<&ItemBaseIndex>) -> Vec<(&'static str, Option<f64>)> {
+    let rules = GameRules::for_game(build.game);
+    let kind = BossKind::chosen(build);
+    let mut enemy = EnemyConfig::for_boss(rules, kind, chosen_enemy_level(build), build.level);
+    if let Some((skill, uber)) = chosen_boss_skill(build, bases, kind) {
+        enemy.use_boss_skill(skill, uber, boss_damage_roll(build), rules.monster_damage(enemy.level));
+    }
+    let set = |value: f64| Some(value).filter(|value| *value != 0.0);
+    let resist = |value: f64| (kind != BossKind::None).then_some(value);
+    let level = match EnemyConfig::for_boss(rules, kind, None, 1).level {
+        1 => (build.game == Game::Poe2).then_some(f64::from(build.level)),
+        floor => Some(f64::from(floor)),
+    };
+    vec![
+        ("enemyLevel", level),
+        ("enemySpeed", Some(enemy.skill_time * 1000.0)),
+        ("enemyCritChance", Some(enemy.crit_chance)),
+        ("enemyCritDamage", Some(enemy.crit_damage)),
+        ("enemyPhysicalDamage", set(enemy.phys_damage)),
+        ("enemyLightningDamage", set(enemy.lightning_damage)),
+        ("enemyColdDamage", set(enemy.cold_damage)),
+        ("enemyFireDamage", set(enemy.fire_damage)),
+        ("enemyChaosDamage", set(enemy.chaos_damage)),
+        ("enemyLightningPen", set(enemy.lightning_pen)),
+        ("enemyColdPen", set(enemy.cold_pen)),
+        ("enemyFirePen", set(enemy.fire_pen)),
+        ("enemyLightningResist", resist(enemy.lightning_resist)),
+        ("enemyColdResist", resist(enemy.cold_resist)),
+        ("enemyFireResist", resist(enemy.fire_resist)),
+        ("enemyChaosResist", resist(enemy.chaos_resist)),
+        ("enemyArmour", Some(enemy.armour)),
+        ("enemyEvasion", Some(enemy.evasion)),
+    ]
+}
+
 const MAX_ENEMY_LEVEL: u32 = 85;
 const BOSS_SOURCE: u32 = 390_020;
 pub(crate) const POE1_CLASSES: [&str; 7] = ["Scion", "Marauder", "Ranger", "Witch", "Duelist", "Templar", "Shadow"];
@@ -1837,11 +1894,7 @@ impl CalcedBase {
         }
 
         let boss_kind = BossKind::chosen(build);
-        let set_level = build.active_config_set_ref().and_then(|cs| match cs.inputs.get("enemyLevel") {
-            Some(ConfigValue::Number(level)) if *level > 0.0 => Some(*level),
-            _ => None,
-        });
-        let mut enemy = EnemyConfig::for_boss(rules, boss_kind, set_level.map(|level| level as u32), build.level);
+        let mut enemy = EnemyConfig::for_boss(rules, boss_kind, chosen_enemy_level(build), build.level);
         let mut combat = CombatConfig {
             dual_wielding,
             options: CombatOptions::configured(build, parser),
@@ -1896,17 +1949,8 @@ impl CalcedBase {
                     mod_db.extend(parsed.mods.into_iter().filter(|m| !only_allies || m.stat.minion_stat().is_some()));
                 }
             }
-            let boss_skill = match cs.inputs.get("presetBossSkills") {
-                Some(ConfigValue::String(name)) => bases.and_then(|bases| bases.boss_skills.get(name)),
-                _ => None,
-            };
-            if let Some(skill) = boss_skill {
-                let uber = boss_kind == BossKind::Uber || boss_kind == BossKind::Pinnacle && skill.text("earlierUber").is_some();
-                let roll = match cs.inputs.get("enemyDamageRollRange") {
-                    Some(ConfigValue::Number(roll)) => roll.clamp(0.0, 100.0),
-                    _ => 70.0,
-                };
-                enemy.use_boss_skill(skill, uber, roll, rules.monster_damage(enemy.level));
+            if let Some((skill, uber)) = chosen_boss_skill(build, bases, boss_kind) {
+                enemy.use_boss_skill(skill, uber, boss_damage_roll(build), rules.monster_damage(enemy.level));
                 if uber && matches!(cs.inputs.get("presetBossSkills"), Some(ConfigValue::String(name)) if name == "Atziri Flameblast") {
                     mod_db.add(Modifier::new(parser.stats.enemy_damage, ModType::Inc, 60.0).with_source(BOSS_SOURCE));
                 }
@@ -1942,7 +1986,7 @@ impl CalcedBase {
                 &mut chaos_resist_penalty,
                 parser,
             );
-            if let Some(kind) = boss_skill.and_then(|skill| skill.text("DamageType")) {
+            if let Some(kind) = chosen_boss_skill(build, bases, boss_kind).and_then(|(skill, _)| skill.text("DamageType")) {
                 combat.incoming_hits = crate::survival::IncomingHits::from_option(kind);
             }
         }
@@ -4709,7 +4753,7 @@ impl<'a> ClusterLayout<'a> {
 }
 
 /// A cluster in a larger socket has its sockets on the smaller ring. Older saves hold them on the larger one.
-pub(crate) fn move_old_cluster_sockets(build: &mut Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) {
+pub fn move_old_cluster_sockets(build: &mut Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) {
     let index = build.active_spec.saturating_sub(1);
     let Some(spec) = build.specs.get_mut(index) else { return };
     let taken = |id: &&u32| spec.allocated.contains(id) && tree.node_by_id(**id).is_some_and(|node| node.expansion_jewel.is_some());

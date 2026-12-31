@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use redux_core::{parse_build_xml, share_code, write_build_xml, Build, ConfigSet, ItemSet, PassiveSpec, Result, SavedNumbers, SkillSet};
+use redux_core::{parse_build_xml, share_code, write_build_xml, Build, ConfigSet, Game, ItemSet, PassiveSpec, Result, SavedNumbers, SkillSet};
 use serde_json::{json, Value};
 
 use redux_calc::Refit;
@@ -28,7 +28,7 @@ pub(super) const METHODS: &[(&str, Method)] = &[
     }),
     ("set_notes", |s, p| {
         let notes = p["text"].as_str().unwrap_or_default().to_string();
-        s.note(|build| build.notes = notes);
+        s.note(|build| build.notes = notes)?;
         Ok(json!({ "ok": true }))
     }),
 ];
@@ -83,7 +83,7 @@ fn take_mains(build: &mut Build) {
     build.unread.entry(MAINS.into()).or_default().attrs = mains;
 }
 
-fn put_mains(build: &mut Build) {
+pub(super) fn put_mains(build: &mut Build) {
     let Some(mut mains) = build.unread.remove(MAINS).filter(|mains| !mains.attrs.is_empty()) else { return };
     mains.attrs.sort_by(|(_, one), (_, other)| one.cmp(other));
     let mut section = format!("{MAINS_SECTION}>");
@@ -155,7 +155,7 @@ impl Session {
         self.hold(build, "Unnamed build", None)
     }
 
-    fn open(&mut self, xml: &str, name: &str, file: Option<PathBuf>) -> Result<Value> {
+    pub(super) fn open(&mut self, xml: &str, name: &str, file: Option<PathBuf>) -> Result<Value> {
         let mut build = parse_build_xml(xml)?;
         if build.game != self.engine.game() {
             return Err(failed("that build is for the other game"));
@@ -171,11 +171,13 @@ impl Session {
         redux_calc::number_groups(&mut self.build);
         self.charm_limits.clear();
         self.companion = Default::default();
+        self.party_is_off = false;
         take_mains(&mut self.build);
         super::path::take_paths(&mut self.build);
         self.undo.clear();
         self.redo.clear();
         self.name_gems();
+        self.renew_clusters();
         super::calcs::take_gods(&mut self.build);
         super::calcs::start_on_main_skill(&mut self.build);
         let before = self.build.clone();
@@ -192,6 +194,19 @@ impl Session {
         Ok(())
     }
 
+    fn renew_clusters(&mut self) {
+        if self.game() != Game::Poe1 {
+            return;
+        }
+        let shown = self.build.active_spec;
+        for index in 0..self.build.specs.len() {
+            let version = self.build.specs[index].tree_version.clone();
+            self.build.active_spec = index + 1;
+            redux_calc::move_old_cluster_sockets(&mut self.build, self.engine.tree_of_version(version.as_deref()), Some(self.engine.bases()));
+        }
+        self.build.active_spec = shown;
+    }
+
     pub fn saved_xml(&self) -> Result<String> {
         // A build with a hired mercenary has no native numbers yet, and saves without them.
         let numbers = self.engine.numbers().unwrap_or_else(|_| SavedNumbers::default());
@@ -200,6 +215,8 @@ impl Session {
             spec.unread.xml.retain(|xml| !xml.starts_with("<URL"));
             spec.unread.xml.push(format!("<URL>{TREE_LINK}{}</URL>", spec.encode_poe1_url_payload()));
         }
+        super::config::without_defaults(&mut build, self.engine.words().config()?);
+        redux_calc::order_removed_groups(&mut build);
         put_mains(&mut build);
         write_build_xml(&build, &numbers)
     }
@@ -255,6 +272,7 @@ fn save_file(session: &mut Session, params: &Value) -> Result<Value> {
         (session.name, session.file) = (name_of(&path), Some(path.clone()));
     }
     session.unsaved = false;
+    session.saves += 1;
     let mut answer = json!({ "ok": true, "path": session.file.as_ref().map(|path| path.to_string_lossy()), "unsaved": false });
     if params["snapshot"] == true {
         answer["snapshot"] = json!({ "xml": xml, "fileModified": modified(&path), "unsaved": false });

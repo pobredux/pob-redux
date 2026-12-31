@@ -6,6 +6,7 @@ use super::{failed, place, Method, Session};
 
 pub(super) const METHODS: &[(&str, Method)] = &[
     ("set_config", set_config),
+    ("set_enemy", set_enemy),
     ("set_custom_mod_block", |s, p| {
         let index = s.block_place(p)?;
         s.block_edit(|blocks| {
@@ -37,7 +38,7 @@ pub(super) const METHODS: &[(&str, Method)] = &[
 
 const OWN_MODS: &str = "customMods";
 
-fn as_json(value: &ConfigValue) -> Value {
+pub(super) fn as_json(value: &ConfigValue) -> Value {
     match value {
         ConfigValue::Bool(on) => json!(on),
         ConfigValue::Number(n) if n.fract() == 0.0 && n.abs() < 9e15 => json!(*n as i64),
@@ -59,11 +60,11 @@ fn blocks_of(set: &ConfigSet) -> Vec<CustomModBlock> {
 }
 
 impl Session {
-    fn config_set(&self) -> Result<&ConfigSet> {
+    pub(super) fn config_set(&self) -> Result<&ConfigSet> {
         self.build.active_config_set_ref().ok_or_else(|| failed("this build has no config set"))
     }
 
-    fn config_set_mut(&mut self) -> Result<&mut ConfigSet> {
+    pub(super) fn config_set_mut(&mut self) -> Result<&mut ConfigSet> {
         let own = self.config_set()?.id;
         self.build.config_sets.iter_mut().find(|set| set.id == own).ok_or_else(|| failed("this build has no config set"))
     }
@@ -130,6 +131,114 @@ fn checked_value(options: Option<&Vec<Value>>, var: &str, value: Option<ConfigVa
             }
         }
         _ => Ok(Some(value)),
+    }
+}
+
+/// Sets the enemy and the resistance penalty together, so the build calculates once.
+fn set_enemy(session: &mut Session, params: &Value) -> Result<Value> {
+    let library = redux_data::boss_library::bosses(session.game());
+    let (mut tier, mut penalty) = (params["boss"].clone(), params["penalty"].clone());
+    let mut stats: Option<Vec<(&str, Option<f64>)>> = (!tier.is_null()).then(|| ENEMY_STATS.iter().map(|(name, _)| (*name, None)).collect());
+    if !params["monster"].is_null() {
+        let listed = session.answer("list_bosses")?;
+        let own = listed["bosses"].as_array().into_iter().flatten().find(|own| own["id"] == params["monster"]);
+        let own = own.ok_or_else(|| failed(format!("no boss {}", params["monster"].as_str().unwrap_or_default())))?;
+        tier = if own["pinnacle"] == true { "Pinnacle" } else { "Boss" }.into();
+        let level = own["level"].as_u64().unwrap_or(1) as u32;
+        if penalty.is_null() {
+            penalty = library.penalties.iter().rfind(|(from, _)| *from <= level).map_or(Value::Null, |(_, own)| json!(own));
+        }
+        stats = Some(ENEMY_STATS.iter().map(|(name, field)| (*name, own[*field].as_f64())).collect());
+    }
+    let options = session.answer("list_config_options")?;
+    let choice = |var: &str, wanted: &Value| -> Result<Option<ConfigValue>> {
+        let text = |value: &Value| value.as_str().map_or_else(|| value.as_f64().map_or_else(|| value.to_string(), |n| n.to_string()), str::to_string);
+        let option = options["options"].as_array().into_iter().flatten().find(|own| own["var"] == var);
+        let own = option.and_then(|own| own["list"].as_array()?.iter().find(|own| text(&own["val"]) == text(wanted)));
+        let own = own.ok_or_else(|| failed(format!("{var} has no choice {}", text(wanted))))?;
+        Ok(match &own["val"] {
+            Value::String(text) => Some(ConfigValue::String(text.clone())),
+            value => value.as_f64().map(ConfigValue::Number),
+        })
+    };
+    let mut chosen = Vec::new();
+    for (var, wanted) in [("enemyIsBoss", tier), ("resistancePenalty", penalty)] {
+        if !wanted.is_null() {
+            chosen.push((var, choice(var, &wanted)?));
+        }
+    }
+    let stats = stats.into_iter().flatten().map(|(name, value)| (name, value.map(ConfigValue::Number)));
+    session.edit(|own| {
+        let inputs = &mut own.config_set_mut()?.inputs;
+        for (name, value) in stats.chain(chosen) {
+            match value {
+                Some(value) => inputs.insert(name.into(), value),
+                None => inputs.remove(name),
+            };
+        }
+        Ok(())
+    })?;
+    Ok(session.answer("get_sidebar")?["enemy"].take())
+}
+
+/// The options that a boss of the library fills in, and the field of the boss that holds each.
+const ENEMY_STATS: [(&str, &str); 7] = [
+    ("enemyLevel", "level"),
+    ("enemyArmour", "armour"),
+    ("enemyEvasion", "evasion"),
+    ("enemyFireResist", "fire"),
+    ("enemyColdResist", "cold"),
+    ("enemyLightningResist", "lightning"),
+    ("enemyChaosResist", "chaos"),
+];
+
+/// Leaves out the choices that a build has without choosing.
+pub(super) fn without_defaults(build: &mut redux_core::Build, words: &redux_data::words::ConfigWords) {
+    for set in &mut build.config_sets {
+        set.inputs.retain(|name, value| {
+            let usual = words.default_of(name).or_else(|| words.first_choice(name));
+            usual.is_none_or(|usual| match value {
+                ConfigValue::Number(own) => usual.as_f64() != Some(*own),
+                _ => *usual != as_json(value),
+            })
+        });
+    }
+}
+
+/// A skill of a boss decides the type of the enemy's damage, which goes back to an average without one.
+pub(super) fn leave_boss(before: &redux_core::Build, build: &mut redux_core::Build, bases: &redux_data::ItemBaseIndex) {
+    let of_boss = |build: &redux_core::Build| {
+        let skill = build.active_config_set_ref().and_then(|set| set.inputs.get("presetBossSkills"));
+        matches!(skill, Some(ConfigValue::String(skill)) if bases.boss_skills.get(skill).is_some())
+    };
+    if !of_boss(before) || of_boss(build) {
+        return;
+    }
+    let open = build.active_config_set;
+    if let Some(set) = build.config_sets.iter_mut().find(|set| set.id == open) {
+        set.inputs.insert("enemyDamageType".into(), ConfigValue::String("Average".into()));
+    }
+}
+
+/// Gives the open options the numbers of the enemy that they describe.
+pub(super) fn follow_enemy(build: &mut redux_core::Build, bases: &redux_data::ItemBaseIndex, words: &redux_data::words::ConfigWords) {
+    let shown = redux_calc::enemy_placeholders(build, Some(bases));
+    let open = build.active_config_set;
+    let Some(set) = build.config_sets.iter_mut().find(|set| set.id == open) else { return };
+    if let Some(ConfigValue::String(skill)) = set.inputs.get("presetBossSkills") {
+        if let Some(kind) = bases.boss_skills.get(skill).and_then(|own| own.text("DamageType")) {
+            set.inputs.insert("enemyDamageType".into(), ConfigValue::String(kind.into()));
+        }
+    }
+    for (name, value) in words.default_placeholders() {
+        let Some(value) = value.as_f64().filter(|_| !set.placeholders.contains_key(name)) else { continue };
+        set.placeholders.insert(name.into(), ConfigValue::Number(value));
+    }
+    for (name, value) in shown {
+        match value {
+            Some(value) => set.placeholders.insert(name.into(), ConfigValue::Number(value)),
+            None => set.placeholders.remove(name),
+        };
     }
 }
 

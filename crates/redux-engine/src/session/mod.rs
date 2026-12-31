@@ -6,11 +6,13 @@ mod config;
 mod file;
 mod gear;
 mod gem_sheet;
+pub(crate) use gem_sheet::named_gem;
 mod items;
 mod merge;
 mod party;
 mod path;
 mod progress;
+mod restore;
 mod sets;
 mod skills;
 mod tree;
@@ -30,7 +32,7 @@ const UNDO_STEPS: usize = 50;
 type Method = fn(&mut Session, &Value) -> Result<Value>;
 
 const AREAS: &[&[(&str, Method)]] =
-    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS];
+    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS];
 
 pub struct Session {
     engine: ReduxEngine,
@@ -42,9 +44,13 @@ pub struct Session {
     generation: u64,
     findings_rev: u64,
     unsaved: bool,
+    saves: u64,
+    checkpoints: Vec<restore::Checkpoint>,
     attribute: redux_core::spec::AttributeChoice,
     refit: Refit,
     keeps_refunds: bool,
+    party_is_off: bool,
+    exports_buffs: bool,
     companion: companion::Companion,
     /// The charm slots each item set last had.
     charm_limits: rustc_hash::FxHashMap<u32, u32>,
@@ -84,9 +90,13 @@ impl Session {
             generation: 0,
             findings_rev: 0,
             unsaved: false,
+            saves: 0,
+            checkpoints: Vec::new(),
             attribute: redux_core::spec::AttributeChoice::Str,
             refit: Refit::InUse,
             keeps_refunds: false,
+            party_is_off: false,
+            exports_buffs: false,
             charm_limits: Default::default(),
             companion: Default::default(),
             undo: Vec::new(),
@@ -173,17 +183,33 @@ impl Session {
             Err(e) => {
                 self.build = before;
                 self.trees = trees;
-                self.engine.set_build(self.build.clone())?;
+                self.hand_over()?;
                 Err(e)
             }
         }
     }
 
     /// An edit that no calculation depends on.
-    fn note(&mut self, change: impl FnOnce(&mut Build)) {
+    fn note(&mut self, change: impl FnOnce(&mut Build)) -> Result<()> {
         let before = self.build.clone();
         change(&mut self.build);
         self.record(before);
+        self.engine.note_build(self.counted())
+    }
+
+    /// The build as the calculations take it.
+    fn counted(&self) -> Build {
+        let mut build = self.build.clone();
+        if self.party_is_off {
+            party::empty(&mut build);
+        }
+        path::put_paths(&mut build);
+        file::put_mains(&mut build);
+        build
+    }
+
+    fn hand_over(&self) -> Result<()> {
+        self.engine.set_build(self.counted())
     }
 
     fn record(&mut self, before: Build) {
@@ -210,7 +236,9 @@ impl Session {
             self.follow_from(before);
         }
         self.follow_path()?;
-        self.engine.set_build(self.build.clone())?;
+        config::leave_boss(before, &mut self.build, self.engine.bases());
+        config::follow_enemy(&mut self.build, self.engine.bases(), self.engine.words().config()?);
+        self.hand_over()?;
         self.drop_charms()?;
         self.settle_reactions()?;
         path::put_paths(&mut self.build);
@@ -242,7 +270,7 @@ impl Session {
             self.trees = self.build.specs.iter().map(TreeHistory::new).collect();
             self.unsaved = true;
             self.revision += 1;
-            self.engine.set_build(self.build.clone())?;
+            self.hand_over()?;
         }
         self.answer("get_build")
     }

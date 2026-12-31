@@ -22,6 +22,7 @@ pub(super) const METHODS: &[(&str, Method)] = &[
     ("tree_undo", |s, _| s.tree_step(true)),
     ("tree_redo", |s, _| s.tree_step(false)),
     ("reset_tree", reset_tree),
+    ("set_node_tattoo", set_node_tattoo),
 ];
 
 const TREE_STEPS: usize = 101;
@@ -128,7 +129,11 @@ impl Session {
     }
 
     fn node_id(&self, params: &Value) -> Result<NodeId> {
-        let id = whole(&params["id"]).ok_or_else(|| failed("params.id (node id) is required"))?;
+        self.known_node(&params["id"])
+    }
+
+    fn known_node(&self, id: &Value) -> Result<NodeId> {
+        let id = whole(id).ok_or_else(|| failed("params.id (node id) is required"))?;
         let dynamic = || self.has(id) || self.routes().is_some_and(|routes| routes.path(id).is_some());
         if self.tree().node_by_id(id).is_none() && !dynamic() {
             return Err(failed(format!("unknown node id {id}")));
@@ -438,6 +443,41 @@ impl Session {
         self.follow_from(&before);
         Ok(None)
     }
+}
+
+const MOST_TATTOOS: usize = 50;
+
+fn set_node_tattoo(session: &mut Session, params: &Value) -> Result<Value> {
+    if session.game() == Game::Poe2 {
+        return Err(failed("this game has no tattoos"));
+    }
+    let id = session.known_node(&params["node"])?;
+    let chosen = if params["remove"] == true {
+        None
+    } else {
+        let tattoos = &session.engine.words().changed_passives()?.tattoos;
+        let own = params["tattoo"].as_str().and_then(|name| tattoos.get(name)).ok_or_else(|| failed("unknown tattoo id"))?;
+        let held = &session.spec()?.node_overrides;
+        let is_tattoo = |id: &NodeId| held.get(id).is_some_and(|own| tattoos.contains_key(&own.name));
+        if !is_tattoo(&id) && held.keys().filter(|id| is_tattoo(id)).count() >= MOST_TATTOOS {
+            return Err(failed(format!("a character may carry {MOST_TATTOOS} tattoos")));
+        }
+        let art = |name: &str, value: &Option<String>| (name.to_string(), value.clone().unwrap_or_else(|| "nil".into()));
+        Some(redux_core::spec::NodeOverride {
+            name: own.name.clone(),
+            text: own.lines.join("\n"),
+            unread: vec![art("icon", &own.icon), art("activeEffectImage", &own.effect)],
+        })
+    };
+    session.tree_edit(|own| {
+        let overrides = &mut own.spec_mut()?.node_overrides;
+        match chosen {
+            Some(chosen) => overrides.insert(id, chosen),
+            None => overrides.remove(&id),
+        };
+        Ok(())
+    })?;
+    session.answer_with("node_tattoos", &json!({ "node": id, "legacy": params["legacy"] }))
 }
 
 fn remove(spec: Option<&mut PassiveSpec>, id: NodeId) {

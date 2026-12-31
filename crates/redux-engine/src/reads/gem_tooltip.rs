@@ -683,7 +683,7 @@ fn skill_info(read: &Read) -> Result<Value> {
     }))
 }
 
-pub(super) fn without_colours(text: &str) -> String {
+pub(crate) fn without_colours(text: &str) -> String {
     let mut out = String::new();
     let mut rest = text;
     while let Some((before, after)) = rest.split_once('^') {

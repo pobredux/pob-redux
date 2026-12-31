@@ -682,6 +682,16 @@ impl ReduxEngine {
         Ok(())
     }
 
+    /// Takes a build that differs only in what no calculation reads.
+    pub(crate) fn note_build(&self, build: Build) -> Result<()> {
+        let mut st = self
+            .state
+            .lock()
+            .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
+        st.build = build;
+        Ok(())
+    }
+
     pub fn current_output(&self) -> Result<CalcOutput> {
         let mut st = self
             .state

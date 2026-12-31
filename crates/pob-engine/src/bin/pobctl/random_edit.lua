@@ -55,15 +55,15 @@ if os.getenv("REDUX_ITEMS") and seed % 3 > 0 then
 	end
 	local makes = {
 		function() return { "set_item_props", { itemId = id, quality = roll(31) - 1, corrupted = roll(4) == 1, itemLevel = roll(100) } } end,
-		function() return { "equip_item_raw", { text = item:BuildRaw(), slot = slotOf(item) } } end,
+		function() return { "equip_item_raw", { text = item:BuildRaw(), slot = slotOf(item), strict = item.type == "Jewel" } } end,
 		function() local to = pick(itemsTab.itemOrderList) return { "item_edit", { itemId = roll(3) > 1 and to or nil, text = item:BuildRaw() } } end,
 		function()
 			local list = B.item_db_list({ db = "unique" }).items
 			local one = pick(list)
-			return one and { "item_db_equip", { db = "unique", name = one.name, strict = roll(2) == 1 } }
+			return one and { "item_db_equip", { db = "unique", name = one.name, strict = one.name:find("Jewel$") ~= nil or roll(2) == 1 } }
 		end,
-		function() local kind, name = base() return { "craft_item", { type = kind, baseName = name, rarity = roll(2) == 1 and "RARE" or "NORMAL", equip = roll(2) == 1 } } end,
-		function() local kind, name = base() return { "craft_rare", { type = kind, baseName = name, equip = roll(3) > 1 } } end,
+		function() local kind, name = base() return { "craft_item", { type = kind, baseName = name, rarity = roll(2) == 1 and "RARE" or "NORMAL", equip = not kind:find("Jewel") and roll(2) == 1 } } end,
+		function() local kind, name = base() return { "craft_rare", { type = kind, baseName = name, equip = not kind:find("Jewel") and roll(3) > 1 } } end,
 		function()
 			local runes = itemsTab.GetValidRunesForItem and (item.itemSocketCount or 0) > 0 and itemsTab:GetValidRunesForItem(item)
 			return runes and { "set_item_rune", { itemId = id, index = roll(item.itemSocketCount), name = pick(runes).name } }
@@ -92,6 +92,34 @@ if os.getenv("REDUX_ITEMS") and seed % 3 > 0 then
 			return slot and { "set_body_rune", { slot = slot.slot, name = pick(slot.options).name } }
 		end,
 	}
+	if os.getenv("REDUX_ITEMS") == "2" then
+		makes = {
+			function()
+				local boss = pick(B.list_bosses().bosses)
+				if boss and roll(2) == 1 then return { "set_enemy", { monster = boss.id } } end
+				return { "set_enemy", { boss = pick({ "None", "Boss", "Pinnacle", "Uber" }), penalty = roll(2) == 1 and -60 or nil } }
+			end,
+			function() return { "set_config", { var = "presetBossSkills", value = pick(build.data.bossSkillsList).val } } end,
+			function()
+				local held = {}
+				for node in pairs(build.spec.allocNodes) do held[#held + 1] = node end
+				table.sort(held)
+				local node = pick(held)
+				local own = B.node_tattoos({ node = node })
+				if type(own.applied) == "table" and roll(2) == 1 then return { "set_node_tattoo", { node = node, remove = true } } end
+				return own.available and { "set_node_tattoo", { node = node, tattoo = pick(own.options).id } }
+			end,
+			function()
+				local file = io.open(os.getenv("REDUX_OTHER") or "", "rb")
+				if not file then return end
+				local xml = file:read("*a")
+				file:close()
+				return { "copy_config", { xml = xml } }
+			end,
+			function() return { "checkpoint", { label = "kept" } } end,
+			function() return { "rollback", { label = "kept" } } end,
+		}
+	end
 	for _ = 1, 20 do
 		local ok, call = pcall(pick(makes))
 		if ok and call then return call end

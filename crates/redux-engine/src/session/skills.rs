@@ -125,7 +125,7 @@ impl Session {
         if after.eq(before) {
             return Ok(());
         }
-        self.engine.set_build(self.build.clone())
+        self.hand_over()
     }
 
     fn drop_group(&mut self, index: usize) -> Result<()> {

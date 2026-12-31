@@ -315,7 +315,7 @@ impl Session {
             self.put(slot, 0);
             self.build.item_sets.iter_mut().filter(|set| set.id == id).for_each(|set| set.active_slots.retain(|own, _| own != slot));
         }
-        self.engine.set_build(self.build.clone())
+        self.hand_over()
     }
 
     fn equip(&mut self, params: &Value, id: u32) -> Result<Value> {

@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 
 use crate::edit_check::without_mechanics;
 use crate::save_check::{chosen_stages, each_stage, failed, stage_file, stat_differences, stats};
-use crate::saved_xml::{entries, entry_differences};
+use crate::saved_xml::{base_lines_sorted, entries, entry_differences};
 
 const RANDOM_LUA: &str = include_str!("random_edit.lua");
 
@@ -32,14 +32,42 @@ struct Pair {
     keep: Option<std::path::PathBuf>,
 }
 
+/// PoB adds the skills of passives in the order of its hash table.
+fn passive_groups_sorted(all: BTreeMap<String, String>) -> BTreeMap<String, String> {
+    let mut sets: BTreeMap<String, Vec<(String, usize)>> = BTreeMap::new();
+    for (key, source) in all.iter().filter(|(_, source)| source.starts_with("Tree:")) {
+        let Some((set, index)) = key.strip_suffix(".source").and_then(|key| key.rsplit_once("/Skill#")) else { continue };
+        let Ok(index) = index.parse() else { continue };
+        sets.entry(set.into()).or_default().push((source.clone(), index));
+    }
+    let mut moved: BTreeMap<String, String> = BTreeMap::new();
+    for (set, mut groups) in sets {
+        let mut places: Vec<usize> = groups.iter().map(|(_, index)| *index).collect();
+        places.sort_unstable();
+        groups.sort();
+        moved.extend(groups.iter().zip(places).map(|((_, from), to)| (format!("{set}/Skill#{from}"), format!("{set}/Skill#{to}"))));
+    }
+    let renamed = |key: String| {
+        let end = key.find("/Skill#").map(|at| key[at + 7..].find(|c: char| !c.is_ascii_digit()).map_or(key.len(), |end| at + 7 + end));
+        match end.and_then(|end| Some((moved.get(&key[..end])?, end))) {
+            Some((to, end)) => format!("{to}{}", &key[end..]),
+            None => key,
+        }
+    };
+    all.into_iter().map(|(key, value)| (renamed(key), value)).collect()
+}
+
 fn saved(what: &str, xml: &str) -> Result<BTreeMap<String, String>, Error> {
-    let mut all = entries(&without_mechanics(xml)).map_err(|e| Error::Other(format!("{what}: {e}")))?;
+    let mut all = passive_groups_sorted(entries(&without_mechanics(xml)).map_err(|e| Error::Other(format!("{what}: {e}")))?);
     // Group ids are the engine's own, and an empty slot says nothing.
     let unset = |key: &str, all: &BTreeMap<String, String>| key.contains("/Slot[") && all.get(&format!("{key}.itemId")).is_none_or(|id| id == "0");
     let ours = |key: &str| {
         let own = key.rsplit('/').next().unwrap_or_default();
         own.starts_with("Skill#") && own.ends_with(".id")
     };
+    // PoB does not save an input that says the same as its placeholder.
+    let same: Vec<String> = all.iter().filter(|(key, value)| key.contains("/Input[") && all.get(&key.replace("/Input[", "/Placeholder[")) == Some(value)).filter_map(|(key, _)| Some(key.rsplit_once("].")?.0.to_string() + "]")).collect();
+    all.retain(|key, _| !same.iter().any(|own| key.starts_with(own.as_str())));
     // Placeholders are the defaults that PoB works out each time it opens a build.
     all.retain(|key, _| !key.contains("/Placeholder["));
     let preset = [("Items.weaponSet", "1"), ("Items.useSecondWeaponSet", "false")];
@@ -108,6 +136,8 @@ fn by_element(pob: &BTreeMap<String, String>, native: &BTreeMap<String, String>)
     out
 }
 
+const UNORDERED: &[&str] = &[".dynamicNodes", ".dynamicGroups", ".links", ".depends", ".reveal", ".findings", ".warnings"];
+
 fn answer_paths(at: &str, a: &Value, b: &Value, out: &mut BTreeMap<String, String>) {
     match (a, b) {
         (Value::Object(a), Value::Object(b)) => {
@@ -116,6 +146,16 @@ fn answer_paths(at: &str, a: &Value, b: &Value, out: &mut BTreeMap<String, Strin
                 answer_paths(&format!("{at}.{key}"), a.get(key).unwrap_or(&Value::Null), b.get(key).unwrap_or(&Value::Null), out);
             }
         }
+        (Value::Array(a), Value::Array(b)) if a.len() == b.len() && UNORDERED.iter().any(|own| at.ends_with(own)) => {
+            let sorted = |list: &[Value]| {
+                let mut list = list.to_vec();
+                list.sort_by_cached_key(|own| if own["id"].is_null() { own.to_string() } else { own["id"].to_string() });
+                list
+            };
+            sorted(a).iter().zip(&sorted(b)).for_each(|(a, b)| answer_paths(&format!("{at}[]"), a, b, out));
+        }
+        (Value::String(a), Value::String(b)) if a.contains("{base:") && base_lines_sorted(a) == base_lines_sorted(b) => {}
+        (Value::Null, Value::Number(one)) if at.ends_with(".mainActiveSkill") && one.as_f64() == Some(1.0) => {}
         (Value::Array(a), Value::Array(b)) if a.len() == b.len() => a.iter().zip(b).for_each(|(a, b)| answer_paths(&format!("{at}[]"), a, b, out)),
         _ if a == b || a.as_f64().zip(b.as_f64()).is_some_and(|(a, b)| (a - b).abs() < 1e-9) => {}
         _ => {

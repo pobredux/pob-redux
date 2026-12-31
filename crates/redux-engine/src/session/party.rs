@@ -1,7 +1,7 @@
 //! What the build holds beside the character: party buffs, summoned monsters and ignored findings.
 
 use redux_core::{share_code, Build, Game, Result};
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::{failed, Method, Session};
 
@@ -12,7 +12,17 @@ pub(super) const METHODS: &[(&str, Method)] = &[
         let text = p["text"].as_str().unwrap_or_default().to_string();
         s.party_edit(|build| set_text(build, name, text))
     }),
-    ("party_clear", |s, _| s.party_edit(|build| KINDS.iter().for_each(|(_, name)| set_text(build, name, String::new())))),
+    ("party_clear", |s, _| s.party_edit(empty)),
+    ("party_disable", |s, _| {
+        s.party_is_off = true;
+        s.hand_over()?;
+        s.revision += 1;
+        Ok(s.party())
+    }),
+    ("party_set_export", |s, p| {
+        s.exports_buffs = p["enabled"] == true;
+        Ok(s.party())
+    }),
     ("party_rebuild", |s, _| s.party_edit(|_| {})),
     ("party_import", party_import),
     ("set_minion_library", set_minion_library),
@@ -56,6 +66,10 @@ fn content(element: &str) -> String {
 
 fn is_import(xml: &str, name: &str) -> bool {
     xml.starts_with("<ImportedBuffs") && attribute(xml, "name").as_deref() == Some(name)
+}
+
+pub(super) fn empty(build: &mut Build) {
+    KINDS.iter().for_each(|(_, name)| set_text(build, name, String::new()));
 }
 
 fn text_of(build: &Build, name: &str) -> String {
@@ -120,7 +134,7 @@ fn party_import(session: &mut Session, params: &Value) -> Result<Value> {
     let append = params["append"] == true;
     session.party_edit(|build| {
         if !append {
-            KINDS.iter().for_each(|(_, name)| set_text(build, name, String::new()));
+            empty(build);
         }
         for (name, text) in found {
             let text = if append { joined(&text_of(build, name), &text) } else { text };
@@ -161,11 +175,19 @@ fn set_minion_library(session: &mut Session, params: &Value) -> Result<Value> {
 
 impl Session {
     fn party_edit(&mut self, change: impl FnOnce(&mut Build)) -> Result<Value> {
+        self.party_is_off = false;
         self.edit(|own| {
             change(&mut own.build);
             Ok(())
         })?;
-        self.answer("get_party")
+        Ok(self.party())
+    }
+
+    /// The texts of the party. What each buff does is not worked out yet.
+    fn party(&self) -> Value {
+        let mut answer: serde_json::Map<String, Value> = KINDS.iter().map(|(kind, name)| ((*kind).to_string(), json!({ "text": text_of(&self.build, name).trim() }))).collect();
+        answer.insert("enableExportBuffs".into(), self.exports_buffs.into());
+        answer.into()
     }
 
     fn judge_finding(&mut self, params: &Value, severity: Option<String>) -> Result<Value> {
@@ -184,7 +206,7 @@ impl Session {
                 let each: String = findings.iter().map(|(id, severity)| format!("<Finding id=\"{}\" severity=\"{severity}\"/>", escaped(id))).collect();
                 own.xml.push(format!("{FINDINGS}>{each}</IgnoredFindings>"));
             }
-        });
+        })?;
         self.findings_rev += 1;
         self.answer("sanity_check")
     }

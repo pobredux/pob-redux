@@ -106,6 +106,6 @@ fn stat_differences(session: &mut Session, params: &Value) -> Result<Value> {
         attrs.push((DIFFERENCES.into(), show.to_string()));
     }
     let show = attrs.iter().any(|(name, value)| name == DIFFERENCES && value == "true");
-    session.engine.set_build(session.build.clone())?;
+    session.hand_over()?;
     Ok(json!({ "show": show }))
 }
