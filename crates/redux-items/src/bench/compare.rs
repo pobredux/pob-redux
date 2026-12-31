@@ -261,13 +261,14 @@ fn order(item: &Item, a: &Row, b: &Row) -> Ordering {
         let same_base = !unique(item) && !unique(worn) && bases.is_some_and(|(x, y)| x.kind == y.kind && x.sub_type == y.sub_type);
         same_base || row.same_unique
     };
-    let higher = |x: Option<f64>, y: Option<f64>| x.zip(y).and_then(|(x, y)| y.partial_cmp(&x)).unwrap_or(Ordering::Equal);
+    let known = |x: Option<f64>| x.filter(|x| !x.is_nan()).map_or(f64::NEG_INFINITY, |x| x + 0.0);
+    let higher = |x: Option<f64>, y: Option<f64>| known(y).total_cmp(&known(x));
     ((b.slot.item == 0).cmp(&(a.slot.item == 0)))
         .then_with(|| similar(b).cmp(&similar(a)))
         .then_with(|| higher(a.outcome.full_dps, b.outcome.full_dps))
         .then_with(|| higher(a.outcome.combined_dps, b.outcome.combined_dps))
         .then_with(|| higher(a.outcome.effective_life, b.outcome.effective_life))
-        .then_with(|| a.slot.label.as_ref().zip(b.slot.label.as_ref()).map_or(Ordering::Equal, |(x, y)| y.cmp(x)))
+        .then_with(|| b.slot.label.cmp(&a.slot.label))
         .then_with(|| b.slot.name.cmp(&a.slot.name))
 }
 
