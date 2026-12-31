@@ -3925,17 +3925,15 @@ fn apply_config_buffs(build: &Build, parser: &ModParser, tree: Option<&PassiveTr
                 mods.push(("GuardAbsorbLimit", ModType::Override, count("guardAmount")));
             }
             mods.push(("Shadowcloak", ModType::Base, count("multiplierShadowcloak")));
-            if let Some(id) = parser.cond_id("HaveGamblesprint") {
-                let rolled = config_number(build, "GamblesprintMovementSpeed").unwrap_or(20.0);
-                mod_db.add(
-                    Modifier::new(parser.stats.movement_speed, ModType::Inc, rolled)
-                        .with_source(900_000)
-                        .with_tag(ModTag::Condition { id, neg: false }),
-                );
-            }
             mods.push(("DamageGainAsRandom", ModType::Base, 2.0 * count("multiplierFaerieFireStackCount").min(10.0)));
             mods.push(("Enemy:PhysicalDamageReduction", ModType::Base, config_number(build, "enemyPhysicalReduction").unwrap_or(0.0)));
         }
+    }
+    if let Some(id) = parser.cond_id("HaveGamblesprint") {
+        let unset = if build.game == Game::Poe1 { 30.0 } else { 20.0 };
+        let rolled = config_number(build, "GamblesprintMovementSpeed").unwrap_or(unset);
+        let speed = Modifier::new(parser.stats.movement_speed, ModType::Inc, rolled).with_source(900_000);
+        mod_db.add(speed.with_tag(ModTag::Condition { id, neg: false }));
     }
     mods.push(("Enemy:BlindEffect", ModType::Override, count("overrideBuffBlinded")));
     for (name, ty, value) in mods.into_iter().filter(|m| m.2 != 0.0) {
@@ -4451,7 +4449,11 @@ fn apply_config_targets(build: &Build, parser: &ModParser, ctx: &mut EvalContext
         let choice = match chosen(option) {
             Some(ConfigValue::String(choice)) => choice.clone(),
             Some(ConfigValue::Number(n)) => n.to_string(),
-            _ => continue,
+            Some(_) => continue,
+            None => match parser.config_default_choices.iter().find(|(own, _)| own == option) {
+                Some((_, choice)) => choice.clone(),
+                None => continue,
+            },
         };
         for (_, target) in targets.iter().filter(|(value, _)| *value == choice) {
             apply_target(target, 1.0);
