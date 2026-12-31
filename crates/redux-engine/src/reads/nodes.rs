@@ -29,6 +29,8 @@ pub(super) struct Shown {
     pub lists_choices: bool,
     /// Where the names of the options are among the lines.
     pub option_names: Vec<usize>,
+    /// How much stronger the jewel makes this passive that it adds.
+    pub added_effect: Option<f64>,
 }
 
 /// The passives of the active tree with the changes the build makes to them.

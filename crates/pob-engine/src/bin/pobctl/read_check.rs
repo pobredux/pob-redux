@@ -35,6 +35,10 @@ struct Tally {
     native_ms: f64,
     pob_ms: f64,
     fields: BTreeMap<String, (usize, String)>,
+    /// Calls and builds that differ only for the reasons in `because`.
+    explained: usize,
+    builds_explained: usize,
+    because: BTreeMap<&'static str, usize>,
 }
 
 /// Compares the whole JSON of every reading command the native engine answers with PoB's. The native engine starts from our data files and reads no Lua.
@@ -89,6 +93,7 @@ fn row(own: Tally) -> Value {
     json!({
         "calls": own.calls, "alike": own.alike, "builds": own.builds, "buildsAlike": own.builds_alike,
         "nativeMs": own.native_ms / calls, "pobMs": own.pob_ms / calls, "differentFields": fields.len(), "differences": shown,
+        "alikeOrExplained": own.alike + own.explained, "buildsAlikeOrExplained": own.builds_explained, "because": own.because,
     })
 }
 
@@ -145,6 +150,7 @@ fn check<'a>(
             is_settled = true;
         }
         let mut build_alike = true;
+        let mut build_explained = true;
         for params in cases(method, &build, native, &build_file) {
             let session = session_of(&engine.call("get_build", Value::Null)?.result);
             let started = Instant::now();
@@ -176,8 +182,14 @@ fn check<'a>(
                 let case = params.to_string().replace(|c: char| !c.is_ascii_alphanumeric(), "");
                 let _ = std::fs::write(dir.join(format!("{method}-{id}-{case}.json")), both.to_string());
             }
+            let reasons = if found.is_empty() { None } else { explain(engine, native, &session, method, &params, &found)? };
+            build_explained &= found.is_empty() || reasons.is_some();
             let mut tallies = tallies.lock().unwrap();
             let own = tallies.entry(method).or_default();
+            own.explained += usize::from(reasons.is_some());
+            for reason in reasons.into_iter().flatten() {
+                *own.because.entry(reason).or_default() += 1;
+            }
             own.calls += 1;
             own.alike += usize::from(found.is_empty());
             own.native_ms += native_ms;
@@ -194,9 +206,43 @@ fn check<'a>(
         let own = tallies.entry(method).or_default();
         own.builds += 1;
         own.builds_alike += usize::from(build_alike);
+        own.builds_explained += usize::from(build_explained);
         whole &= build_alike;
     }
     Ok(whole)
+}
+
+const ROUTED: &[&str] = &["node_info", "node_hover", "node_path", "node_compare", "path_plan", "search_tree", "alloc_cost"];
+
+/// Why an answer differs although neither is wrong, or although PoB's is. None when any field has no such reason.
+fn explain(engine: &EngineHandle, native: &ReduxEngine, session: &Session, method: &str, params: &Value, found: &[(String, String)]) -> Result<Option<BTreeSet<&'static str>>, Error> {
+    let known = |found: &[(String, String)]| found.iter().map(|(field, sample)| reason(field, sample)).collect::<Option<BTreeSet<_>>>();
+    if let Some(reasons) = known(found) {
+        return Ok(Some(reasons));
+    }
+    if !ROUTED.contains(&method) {
+        return Ok(None);
+    }
+    engine.call("fixed_routes", json!({ "on": true }))?;
+    let theirs = engine.call(method, params.clone());
+    engine.call("fixed_routes", json!({ "on": false }))?;
+    let (Ok(theirs), Some(Ok(ours))) = (theirs, answer(native, session, method, params)) else { return Ok(None) };
+    let mut left = Vec::new();
+    compare(&mut String::new(), &theirs.result, &ours, &mut left);
+    Ok(known(&left).map(|mut reasons| {
+        reasons.insert("PoB settles equally short routes by the order of a Lua table");
+        reasons
+    }))
+}
+
+fn reason(field: &str, sample: &str) -> Option<&'static str> {
+    if sample.starts_with("\"table: 0x") && sample.ends_with("/ \"table\"") {
+        return Some("PoB gives the address of a Lua table");
+    }
+    if field.ends_with(".reminder[] count") && sample.starts_with("0 / ") {
+        return Some("PoB empties the reminder text of a passive that a jewel changed once");
+    }
+    None
 }
 
 /// What the overview page asks for.

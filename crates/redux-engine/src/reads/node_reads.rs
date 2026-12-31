@@ -236,7 +236,8 @@ fn node_info(read: &Read) -> Result<Value> {
     let around = walk.on.tree.node_by_id(node.id).into_iter().flat_map(|node| &node.neighbors).map(|&at| walk.on.tree.node(at).id);
     let starts = around.flat_map(|id| walk.on.words.classes_at(id)).filter(|_| node.kind == NodeType::Normal);
     let starts = starts.map(|class| json!({ "name": format!("Condition:ConnectedTo{class}Start"), "type": "FLAG", "value": true }));
-    out["mods"] = own_mods.chain(starts).collect();
+    let stronger = node.added_effect.map(|value| json!({ "name": "PassiveSkillEffect", "type": "INC", "value": value }));
+    out["mods"] = own_mods.chain(starts).chain(stronger).collect();
     out["icon"] = json!(node.icon);
     out["masteryEffects"] = effects.collect();
     out["masterySelected"] = json!(spec.mastery_effects.get(&node.id).filter(|_| walk.is_taken(node.id)));

@@ -498,32 +498,41 @@ pub(crate) fn scaled(value: f64, scale: f64, digits: Option<i32>) -> f64 {
 
 /// The allocated passives that go when this one goes.
 pub fn lost_without(build: &Build, tree: &PassiveTree, bases: &ItemBaseIndex, id: NodeId) -> std::collections::BTreeSet<NodeId> {
+    let is_start = tree.node_by_id(id).is_some_and(|node| matches!(node.kind, NodeKind::ClassStart | NodeKind::AscendancyStart));
+    let index = build.active_spec.saturating_sub(1);
+    let index = if index < build.specs.len() { index } else { 0 };
+    let Some(active) = build.specs.get(index).filter(|_| !is_start) else { return Default::default() };
+    let mut without = build.clone();
+    // PoB only looks at the normal tree and the weapon set of the passive itself.
+    let own = active.weapon_set_nodes.iter().position(|set| set.contains(&id));
+    if build.game == Game::Poe2 && active.weapon_set_nodes.iter().any(|set| !set.is_empty()) {
+        let every_socket = build.socketed_jewels().into_iter().map(|(socket, _)| socket).collect();
+        let joined = supported_without(build, active, tree, &every_socket);
+        let spec = &mut without.specs[index];
+        for (_, set) in active.weapon_set_nodes.iter().enumerate().filter(|(at, _)| Some(*at) != own) {
+            spec.allocated.retain(|taken| !set.contains(taken) || !joined.contains(taken));
+        }
+        spec.weapon_set_nodes.iter_mut().for_each(|set| set.clear());
+        spec.allocated.extend(own.into_iter().flat_map(|own| &active.weapon_set_nodes[own]));
+    }
     let kept = |build: &Build| match (build.game, build.active_spec_ref()) {
         (Game::Poe1, _) => poe1_supported_nodes(build, tree, Some(bases)),
         (Game::Poe2, Some(spec)) => supported_nodes(build, spec, tree),
         (Game::Poe2, None) => FxHashSet::default(),
     };
-    let mut without = build.clone();
-    // PoB only looks at the normal tree and the weapon set of the passive itself.
-    for spec in &mut without.specs {
-        let sets = spec.weapon_set_nodes.each_mut().map(std::mem::take);
-        let before_sets = spec.allocated.clone();
-        let own = sets.iter().position(|set| set.contains(&id));
-        for (_, set) in sets.iter().enumerate().filter(|(at, _)| Some(*at) != own) {
-            let joined = |id: NodeId| tree.node_by_id(id).is_some_and(|node| node.neighbors.iter().any(|&at| before_sets.contains(&tree.node(at).id)));
-            spec.allocated.retain(|&taken| !set.contains(&taken) || !joined(taken));
-        }
-        spec.allocated.extend(own.into_iter().flat_map(|own| &sets[own]));
-    }
     let before = kept(&without);
-    let index = without.active_spec.saturating_sub(1);
-    let index = if index < without.specs.len() { index } else { 0 };
-    if let Some(spec) = without.specs.get_mut(index) {
-        spec.allocated.remove(&id);
-    }
-    let after = kept(&without);
-    let taken = |own: &NodeId| without.active_spec_ref().is_some_and(|spec| spec.allocated.contains(own));
-    before.into_iter().filter(|own| !after.contains(own) && taken(own)).collect()
+    without.specs[index].allocated.remove(&id);
+    let taken = without.specs[index].allocated.clone();
+    let after = loop {
+        let after = kept(&without);
+        let spec = &mut without.specs[index];
+        let sockets: Vec<NodeId> = spec.jewel_sockets.keys().copied().filter(|socket| spec.allocated.contains(socket) && !after.contains(socket)).collect();
+        if sockets.is_empty() {
+            break after;
+        }
+        spec.allocated.retain(|taken| !sockets.contains(taken));
+    };
+    before.into_iter().filter(|own| !after.contains(own) && taken.contains(own)).collect()
 }
 
 #[cfg(test)]
