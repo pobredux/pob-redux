@@ -157,7 +157,7 @@ fn the_short_save_and_sidebar_hold_the_same_build() {
         let edits = [("set_level", json!({ "level": 50 })), ("set_level", json!({ "level": 20 })), ("unequip_item", json!({ "slot": "Helmet" })), ("set_enemy", json!({ "boss": "Pinnacle" })), ("set_enemy", json!({ "boss": "None", "penalty": 0 }))];
         for (method, params) in edits {
             pair.both(method, params);
-            let short = pair.pob("save_build_xml", &json!({ "reuseItems": true, "native": true })).unwrap();
+            let short = pair.pob("save_build_xml", &json!({ "native": true })).unwrap();
             let read = |xml: &Value| {
                 let mut build = parse_build_xml(xml["xml"].as_str().unwrap()).unwrap();
                 build.player_stats.clear();
@@ -167,6 +167,37 @@ fn the_short_save_and_sidebar_hold_the_same_build() {
             let (a, b) = (pair.alone.call("get_sidebar", &Value::Null).unwrap(), pair.pob("get_sidebar", &json!({ "native": true })).unwrap());
             assert_eq!((&a["rows"], &a["enemy"], &a["notCounted"]), (&b["rows"], &b["enemy"], &b["notCounted"]), "{} {method}", game.id());
         }
+    }
+}
+
+#[test]
+fn the_thorns_group_keeps_its_place_and_stays_the_main_skill() {
+    let Some(pair) = Pair::start("thorns", Game::Poe2) else { return };
+    let groups = |engine: &Engine| {
+        engine.eval("local b, out = launch.main.modes.BUILD, {} for i, g in ipairs(b.skillsTab.socketGroupList) do out[i] = g.source or g.label end return { b.mainSocketGroup, out }").unwrap()
+    };
+    for index in 0..2 {
+        pair.group(["Spark", "Fireball"][index]);
+    }
+    let plain = pair.put_off();
+    pair.both("equip_item", json!({ "slot": "Helmet", "itemId": 0 }));
+    assert!(!plain && pair.put_off(), "an edit without Thorns is put off");
+    pair.both("equip_item_raw", json!({ "slot": "Body Armour", "text": "Rarity: RARE\nTest Coat\nRusted Cuirass\nImplicits: 0\n20 to 30 Physical Thorns damage" }));
+    pair.both("add_socket_group", json!({ "label": "Empty" }));
+    let thorns = 1 + groups(&pair.alone)[1].as_array().unwrap().iter().position(|group| group == "Thorns").expect("a Thorns group");
+    for (method, params) in [
+        ("set_level", json!({ "level": 61 })),
+        ("set_main_skill", json!({ "index": thorns })),
+        ("set_level", json!({ "level": 62 })),
+        ("unequip_item", json!({ "slot": "Body Armour" })),
+        ("tree_undo", Value::Null),
+        ("equip_item", json!({ "slot": "Body Armour", "itemId": 3 })),
+    ] {
+        pair.both(method, params);
+        assert_eq!(groups(&pair.beside), groups(&pair.alone), "{method}");
+        pair.alone.call("get_sidebar", &Value::Null).unwrap();
+        pair.ask("get_sidebar", Value::Null);
+        assert_eq!(groups(&pair.beside), groups(&pair.alone), "sidebar after {method}");
     }
 }
 

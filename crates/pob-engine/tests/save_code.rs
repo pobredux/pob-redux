@@ -13,6 +13,29 @@ fn pob_root(env: &str, resource: &str) -> Option<PathBuf> {
     (local.join("Launch.lua").is_file()).then_some(local)
 }
 
+/// Every save by PoB of this chest turns one more of its modifiers into an implicit one.
+const DRIFTING_ITEM: &str = "Rarity: UNIQUE\nMorior Invictus\nGrand Regalia\nQuality: 20\nSockets: S S\nRune: Idol of Maxarius\nRune: Carved Cunning\nLevelReq: 65\nImplicits: 0\n\
+    300% increased Armour, Evasion and Energy Shield\n+10% to Chaos Resistance per Socket filled\n+45 to maximum Life per Socket filled\n+8% to all Elemental Resistances per Socket filled";
+
+#[test]
+fn a_save_for_the_native_engine_leaves_items_alone() {
+    let Some(root) = pob_root("POB_ROOT", "pob") else { return };
+    let tmp = std::env::temp_dir().join(format!("pob-engine-test-native-save-{}", std::process::id()));
+    let engine = Engine::boot(EngineConfig { pob_root: root, user_dir: tmp.clone(), cache_dir: None, data_dir: None }).expect("boot");
+    engine.call("equip_item_raw", &json!({ "text": DRIFTING_ITEM, "slot": "Body Armour" })).expect("equip_item_raw");
+    let item = || {
+        let lua = "local item = launch.main.modes.BUILD.itemsTab.items[1] return { item.raw, item:BuildRaw(), #item.implicitModLines, #item.explicitModLines }";
+        engine.eval(lua).unwrap()
+    };
+    let before = item();
+    let first = engine.call("save_build_xml", &json!({ "native": true })).unwrap();
+    for _ in 0..3 {
+        assert_eq!(engine.call("save_build_xml", &json!({ "native": true })).unwrap(), first);
+    }
+    assert_eq!(item(), before);
+    let _ = std::fs::remove_dir_all(&tmp);
+}
+
 #[test]
 fn save_after_code_import() {
     check_save("POB_ROOT", "pob");
@@ -75,11 +98,6 @@ fn check_save(env: &str, resource: &str) {
     assert_eq!(std::fs::read_to_string(&out).unwrap(), written);
 
     engine.call("set_level", &json!({ "level": 42 })).unwrap();
-    let full = engine.call("save_build_xml", &Value::Null).unwrap()["xml"].clone();
-    for _ in 0..2 {
-        let quick = engine.call("save_build_xml", &json!({ "reuseItems": true })).unwrap()["xml"].clone();
-        assert_eq!(quick, full, "skipping unchanged items writes the same build");
-    }
     let expected = engine.call("get_build", &Value::Null).unwrap();
     assert_ne!(expected["level"], before["level"]);
     let saved = engine.call("save_build_file", &Value::Null).unwrap();
