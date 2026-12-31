@@ -525,3 +525,13 @@ fn skills_used_through_totems_give_no_mana_on_kill() {
     let Some(own) = gained(&gem("Fireball", "Fireball", 0)) else { return };
     assert_eq!((own, gained(&gem("FlameTotem", "FlameTotem", 0))), (20.0, Some(0.0)));
 }
+
+#[test]
+fn an_arrow_that_only_poisons_keeps_its_damage_range() {
+    let burst = r#"><StatSetIndex grantedEffect="PoisonBurstArrowPlayer" index="2"/></Gem>"#;
+    let gems = gem("PoisonBurstArrow", "PoisonBurstArrowPlayer", 0).replace("/>", burst);
+    let bow = "<Item id=\"2\">Rarity: RARE\nTest Song\nCrude Bow\nItem Level: 80\nImplicits: 0\n</Item>";
+    let Some(outputs) = (Sample { items: bow, slots: MAIN_HAND, gems: &gems, ..Default::default() }).outputs() else { return };
+    assert_eq!(outputs.get("AverageHit"), Some(0.0));
+    assert!(outputs.get("MainHand.TotalMax") > Some(0.0));
+}

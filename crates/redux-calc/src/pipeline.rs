@@ -6232,19 +6232,20 @@ fn calculate_hand<B: BreakdownSink>(
             ]);
         }
         let hits_for = |amount: f64| if skill.no_hit_damage { 0.0 } else { amount };
+        let ranges_for = |amount: f64| if skill.no_hit_damage && skill.fake_hit_ailment.is_none() { 0.0 } else { amount };
         sink.hit_outputs([
-            ("PhysicalMin", hits_for(least[0])),
-            ("PhysicalMax", hits_for(most[0])),
-            ("LightningMin", hits_for(least[1])),
-            ("LightningMax", hits_for(most[1])),
-            ("ColdMin", hits_for(least[2])),
-            ("ColdMax", hits_for(most[2])),
-            ("FireMin", hits_for(least[3])),
-            ("FireMax", hits_for(most[3])),
-            ("ChaosMin", hits_for(least[4])),
-            ("ChaosMax", hits_for(most[4])),
-            ("TotalMin", hits_for(least.iter().sum())),
-            ("TotalMax", hits_for(most.iter().sum())),
+            ("PhysicalMin", ranges_for(least[0])),
+            ("PhysicalMax", ranges_for(most[0])),
+            ("LightningMin", ranges_for(least[1])),
+            ("LightningMax", ranges_for(most[1])),
+            ("ColdMin", ranges_for(least[2])),
+            ("ColdMax", ranges_for(most[2])),
+            ("FireMin", ranges_for(least[3])),
+            ("FireMax", ranges_for(most[3])),
+            ("ChaosMin", ranges_for(least[4])),
+            ("ChaosMax", ranges_for(most[4])),
+            ("TotalMin", ranges_for(least.iter().sum())),
+            ("TotalMax", ranges_for(most.iter().sum())),
             ("AverageHit", hits_for(base_hit * crit_effect * pulse_more)),
             ("AverageDamage", hits_for(base_hit * crit_effect * hit_chance * pulse_more)),
         ]);
