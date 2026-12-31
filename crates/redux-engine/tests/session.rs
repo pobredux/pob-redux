@@ -118,6 +118,17 @@ fn a_chosen_boss_stays_after_the_build_is_saved() {
 }
 
 #[test]
+fn the_damage_type_of_a_boss_skill_leaves_with_it() {
+    let Some(mut session) = opened() else { return };
+    let kind = |session: &Session| session.build().active_config_set_ref().unwrap().inputs.get("enemyDamageType").map(|own| format!("{own:?}"));
+    session.call("set_config", &json!({ "var": "presetBossSkills", "value": "Shaper Beam" })).unwrap();
+    assert_eq!(kind(&session), Some("String(\"DamageOverTime\")".to_string()));
+    session.call("set_config", &json!({ "var": "presetBossSkills", "value": "None" })).unwrap();
+    assert_eq!(kind(&session), Some("String(\"Average\")".to_string()));
+    assert!(!session.saved_xml().unwrap().contains("enemyDamageType"));
+}
+
+#[test]
 fn a_kept_build_comes_back_with_its_state() {
     let Some(mut session) = opened() else { return };
     let start = session.saved_xml().unwrap();

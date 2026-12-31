@@ -137,7 +137,7 @@ impl Session {
             out.extend(sockets);
         }
         if game == Game::Poe1 {
-            out.extend(POE1_WICKERMAN.map(|name| Slot::plain(name)));
+            out.extend(POE1_WICKERMAN.map(Slot::plain));
         }
         let holds = |node: &&Node| node.kind == NodeKind::Socket || node.contains_jewel_socket;
         let mut sockets: Vec<NodeId> = self.tree().nodes().iter().filter(holds).map(|node| node.id).collect();
