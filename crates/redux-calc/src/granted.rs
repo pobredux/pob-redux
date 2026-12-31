@@ -545,7 +545,15 @@ fn fit_weapon_sets(build: &mut Build, refit: Refit, tree: &PassiveTree, bases: O
         changed
     };
     let (in_use, mut known) = calculated(&own.groups);
-    pass(&mut own.groups, Refit::InUse, in_use, &mut known);
+    let mut changed = pass(&mut own.groups, Refit::InUse, in_use, &mut known);
+    // PoB calculates a build it opens more than once.
+    for _ in 0..3 {
+        if !changed || refit != Refit::Opened {
+            break;
+        }
+        let (in_use, mut known) = calculated(&own.groups);
+        changed = pass(&mut own.groups, Refit::InUse, in_use, &mut known);
+    }
     // What the first pass found out still counts in the one for the edited group.
     if matches!(refit, Refit::Every | Refit::Group(_)) && pass(&mut own.groups, refit, in_use, &mut known) {
         let (in_use, mut known) = calculated(&own.groups);
