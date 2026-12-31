@@ -66,7 +66,7 @@ pub(crate) struct Read<'a> {
 }
 
 /// Modifiers these commands count, which calculations do not need.
-pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins", "ExtraPoints", "PassivePointsToWeaponSetPoints", "SkillSlots"];
+pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins", "SkillSlots"];
 
 type Answer = fn(&Read) -> Result<Value>;
 

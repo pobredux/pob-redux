@@ -173,7 +173,11 @@ impl<'a> ShownTree<'a> {
     fn conquer(&self, change: &ConqueredNode, out: &mut Shown) {
         let own = change.becomes.as_ref().and_then(|id| self.changed.conquered.get(id));
         if let Some(own) = own {
+            let (overlay, effect) = (out.overlay.clone(), out.effect.clone());
             out.become_passive(own, self.poe2);
+            if self.poe2 {
+                (out.overlay, out.effect) = (overlay, out.effect.take().or(effect));
+            }
             out.lines = change.lines.iter().take(change.own_lines).cloned().collect();
         }
         for line in change.lines.iter().skip(change.own_lines) {

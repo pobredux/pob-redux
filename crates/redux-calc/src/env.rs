@@ -4914,12 +4914,14 @@ pub fn conquered_passives(build: &Build, tree: &PassiveTree, bases: &ItemBaseInd
     if build.game == Game::Poe2 {
         for (socket, item) in conquering_jewels(build) {
             let Some(change) = poe2_conqueror_keystone(item).and_then(|id| bases.timeless.turned_into(id)) else { continue };
-            let near = |node: &&redux_core::Node| {
-                node.kind == redux_core::NodeKind::Keystone
-                    && node.ascendancy.is_none()
-                    && tree.node_distance(node.id, socket).is_some_and(|d| d <= POE2_CONQUEST_RADIUS)
-            };
-            nodes.extend(tree.nodes().iter().filter(near).map(|node| (node.id, change.clone())));
+            for node in tree.nodes() {
+                let is_near = || node.ascendancy.is_none() && tree.node_distance(node.id, socket).is_some_and(|d| d <= POE2_CONQUEST_RADIUS);
+                match node.kind {
+                    redux_core::NodeKind::Keystone if is_near() => _ = nodes.insert(node.id, change.clone()),
+                    redux_core::NodeKind::OnlyImage if is_near() => _ = nodes.entry(node.id).or_default(),
+                    _ => {}
+                }
+            }
         }
     }
     nodes

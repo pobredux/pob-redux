@@ -3,6 +3,7 @@ use std::collections::BTreeSet;
 use redux_core::{PassiveSpec, Result};
 use serde_json::{json, Value};
 
+use crate::session::progress::{lines_in_use, points_of_line};
 use super::tree_words::NodeType;
 use super::{wrong, Answer, Read};
 
@@ -99,7 +100,10 @@ pub(super) struct ExtraPoints {
 
 impl Read<'_> {
     pub(super) fn extra_points(&self) -> Result<ExtraPoints> {
-        let always = self.total("ExtraPoints")?;
+        let (mut always, mut to_weapon_sets) = (0.0, 0.0);
+        for (count, for_sets) in lines_in_use(self.engine, self.build).iter().filter_map(|line| points_of_line(line)) {
+            *if for_sets { &mut to_weapon_sets } else { &mut always } += count as f64;
+        }
         if !self.is_poe2() {
             let kept_all_alive = matches!(self.config_text("bandit")?.as_deref(), Some("Alira" | "Kraityn" | "Oak"));
             return Ok(ExtraPoints { always: always + if kept_all_alive { 0.0 } else { 1.0 }, optional: 0.0, to_weapon_sets: 0.0, for_bandits: !kept_all_alive });
@@ -109,7 +113,7 @@ impl Read<'_> {
         Ok(ExtraPoints {
             always: always + logbook + on("fishPassivePoint")?,
             optional: on("martyrPassivePoint")?,
-            to_weapon_sets: self.total("PassivePointsToWeaponSetPoints")? + logbook,
+            to_weapon_sets: to_weapon_sets + logbook,
             for_bandits: false,
         })
     }
@@ -175,6 +179,8 @@ fn progress(poe2: bool, points: &PointsUsed, weapon_sets: u32, extra: i64, optio
 
 pub(super) fn get_build(read: &Read) -> Result<Value> {
     let (spec, poe2, session) = (read.spec()?, read.is_poe2(), read.session);
+    let import = read.build.unread.get("").and_then(|root| root.xml.iter().find(|xml| xml.starts_with("<Import ")));
+    let is_linked = import.and_then(|xml| super::path::attribute(xml, "lastCharacterHash")).is_some_and(|hash| !hash.is_empty());
     let points = read.points_used(spec)?;
     let ExtraPoints { always: extra, optional, to_weapon_sets, .. } = read.extra_points()?;
     let weapon_sets = read.weapon_set_count(&points)?;
@@ -223,7 +229,7 @@ pub(super) fn get_build(read: &Read) -> Result<Value> {
         "findingsRev": session.findings_rev,
         "title": format!("{} ({shown}) - {app}", session.name),
         "targetVersion": read.build.target_version,
-        "characterLinked": read.unread_attr("Import", "lastCharacterHash").is_some_and(|hash| !hash.is_empty()),
+        "characterLinked": is_linked,
     }))
 }
 

@@ -314,6 +314,9 @@ fn reason(field: &str, sample: &str) -> Option<&'static str> {
     if sample.starts_with("\"table: 0x") && sample.ends_with("/ \"table\"") {
         return Some("PoB gives the address of a Lua table");
     }
+    if field.starts_with(".config.quest") && sample.ends_with(": false / no field") {
+        return Some("PoB's save leaves out a quest option that is off");
+    }
     if field.ends_with(".reminder[] count") && sample.starts_with("0 / ") {
         return Some("PoB empties the reminder text of a passive that a jewel changed once");
     }

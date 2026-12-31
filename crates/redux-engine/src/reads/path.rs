@@ -19,7 +19,7 @@ struct Step {
     remove: bool,
 }
 
-fn attribute<'x>(element: &'x str, name: &str) -> Option<&'x str> {
+pub(super) fn attribute<'x>(element: &'x str, name: &str) -> Option<&'x str> {
     let open = format!(" {name}=\"");
     let from = element.find(&open)? + open.len();
     element[from..].split('"').next()

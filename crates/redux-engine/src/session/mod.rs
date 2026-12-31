@@ -5,7 +5,7 @@ mod companion;
 mod config;
 mod file;
 mod gear;
-mod progress;
+pub(crate) mod progress;
 mod sets;
 mod skills;
 mod tree;
