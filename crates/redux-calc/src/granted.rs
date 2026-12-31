@@ -84,6 +84,12 @@ fn granted_by_line<'a>(game: Game, line: &str, skills: &'a SkillDatabase) -> Opt
     if text.eq_ignore_ascii_case("You can hire a Mercenary permanently") {
         return Some((1, skills.effects.get("CallMercenary")?));
     }
+    let text = text.strip_suffix(", which will be used by Shaper Memory").unwrap_or(text);
+    let usable = |effect: &&GrantedEffectDef| (!effect.hidden || effect.from_item || effect.from_tree) && !effect.id.ends_with("Mercenary");
+    let named = |name: &str| skills.effects.values().filter(usable).filter(|effect| effect.name == name).max_by_key(|effect| &effect.id);
+    if let Some(name) = text.strip_prefix("Grants ").map(|rest| rest.strip_suffix(" Skill").unwrap_or(rest)).filter(|name| !name.contains(|c: char| c.is_ascii_digit())) {
+        return Some((1, named(name)?));
+    }
     let known = text.strip_prefix("Grants Level ").map(|rest| rest.strip_suffix(" Skill").unwrap_or(rest));
     let Some(granted) = known else {
         if POE1_UNREAD.iter().any(|end| text.ends_with(end)) {
@@ -92,8 +98,7 @@ fn granted_by_line<'a>(game: Game, line: &str, skills: &'a SkillDatabase) -> Opt
         return poe1_triggered_skill(text, skills);
     };
     let (level, name) = granted.split_once(' ')?;
-    let usable = |effect: &&GrantedEffectDef| (!effect.hidden || effect.from_item || effect.from_tree) && !effect.id.ends_with("Mercenary") && effect.name == name;
-    Some((level.parse().ok()?, skills.effects.values().filter(usable).max_by_key(|effect| &effect.id)?))
+    Some((level.parse().ok()?, named(name)?))
 }
 
 /// False for a line such as "if 5 Warlord Items are Equipped" while fewer are worn.
@@ -271,6 +276,14 @@ fn restored(set: &mut SkillSet, grant: &Grant, skills: &SkillDatabase) -> Option
 }
 
 /// The group a grant takes, and the group that goes because that one replaces it.
+fn level_in_table(effect: &GrantedEffectDef, level: u32) -> u32 {
+    if effect.levels.contains_key(&level) {
+        return level;
+    }
+    let known = (1..).take_while(|level| effect.levels.contains_key(level)).count() as u32;
+    if known > 0 { level.clamp(1, known) } else { effect.levels.keys().min().copied().unwrap_or(level) }
+}
+
 fn matching(build: &Build, set: &SkillSet, grant: &Grant, taken: &[bool], (sets, opened): (u32, bool), skills: &SkillDatabase) -> (Option<usize>, Option<usize>) {
     let same_skill = |group: &SocketGroup| group.gems.first().is_some_and(|gem| gem.skill_id == grant.skill_id);
     let owned = |group: &SocketGroup| group.source.as_deref() == Some(&grant.source) && group.slot == grant.slot && same_skill(group);
@@ -283,7 +296,8 @@ fn matching(build: &Build, set: &SkillSet, grant: &Grant, taken: &[bool], (sets,
     let adopts = |group: &SocketGroup| {
         let in_all = (1..=sets).all(|set| !group.excluded_weapon_sets[set as usize - 1]);
         let own_set = Some(group.weapon_set(build.active_weapon_set())) == grant.weapon_set;
-        group.source.is_none() && same_skill(group) && if default { in_all || own_set } else { from_here && group.gems[0].level == grant.level }
+        let same_level = |level: u32| level == grant.level || effect.is_some_and(|effect| level == level_in_table(effect, grant.level));
+        group.source.is_none() && same_skill(group) && if default { in_all || own_set } else { from_here && same_level(group.gems[0].level) }
     };
     // Older builds keep a default attack under the weapon that grants it.
     let older = |group: &SocketGroup| default && same_skill(group) && group.slot == grant.slot && group.source.is_some() && group.source == grant.held;
@@ -324,6 +338,7 @@ fn chosen_form<'a>(build: &Build, set: &SkillSet, slot: &str, (weapon_set, sets)
     let best = SHAPESHIFT_ATTACKS.iter().rev().max_by_key(|id| rank(id))?;
     skills.effects.get(*best)
 }
+
 
 fn regrant(build: &mut Build, calcs_group: &mut usize, opened: bool, tree: &PassiveTree, bases: Option<&ItemBaseIndex>, skills: &SkillDatabase) {
     let mut usable = Cow::Borrowed(&*build);
@@ -376,11 +391,12 @@ fn regrant(build: &mut Build, calcs_group: &mut usize, opened: bool, tree: &Pass
             None => group.gems.push(grant.gem(game, skills)),
         }
     }
-    // A grant this list cannot name keeps its group for as long as its item or passive stays.
+    // A grant this list cannot name keeps its group for as long as its item stays.
     let has_source = |group: &SocketGroup| {
         let Some(source) = group.source.as_deref().filter(|source| is_ours(source)) else { return true };
         if let Some(node) = source.strip_prefix("Tree:") {
-            return game == Game::Poe1 && !granted.iter().any(|grant| grant.source == source) && node.parse().is_ok_and(|node: NodeId| passives.contains(&node));
+            let no_skill = group.gems.first().is_some_and(|gem| gem.skill_id.is_empty());
+            return no_skill && game == Game::Poe1 && node.parse().is_ok_and(|node: NodeId| passives.contains(&node));
         }
         if game == Game::Poe2 && source.starts_with("Item:") {
             return false;

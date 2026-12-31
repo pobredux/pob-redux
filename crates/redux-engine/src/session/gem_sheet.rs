@@ -174,13 +174,17 @@ fn paste_group(session: &mut Session, params: &Value) -> Result<Value> {
             None => (None, line),
         };
         let Some(mut gem) = read_gem(line) else { continue };
-        if let Some((kind, minion)) = gem.name_spec.split_once(": ").filter(|_| poe2) {
-            let (skill, library) = if kind == "Spectre" { ("SummonSpectrePlayer", &mut minions.0) } else { ("SummonBeastPlayer", &mut minions.1) };
-            let own = session.engine.skills().minions.values().filter(|own| own.name == minion).map(|own| &own.id).min().cloned();
+        let of_minion = [("Spectre", "SummonSpectrePlayer", &mut minions.0), ("Companion", "SummonBeastPlayer", &mut minions.1)].into_iter().find(|(kind, ..)| poe2 && gem.name_spec.contains(kind));
+        if let Some((_, skill, library)) = of_minion {
+            let minion = gem.name_spec.split_once(": ").map(|(_, minion)| minion.to_string());
+            let own = session.engine.skills().minions.values().filter(|own| Some(&own.name) == minion.as_ref()).map(|own| &own.id).min().cloned();
             library.extend(own.clone());
             gem.skill_minion = own;
             if let Some(info) = session.engine.skills().gem_for_effect("", skill).cloned() {
                 session.become_gem(&mut gem, &info);
+            }
+            if minion.is_none() {
+                gem.name_spec = if skill == "SummonSpectrePlayer" { "Summon Spectre" } else { "Tamed Companion" }.into();
             }
             session.check_level(&mut gem);
             group.gems.push(gem);
