@@ -65,6 +65,10 @@ pub(super) fn settle_gems(build: &mut Build, skills: &SkillDatabase) {
             }
             if let Some((kind, minion)) = kind.zip(gem.skill_minion.as_ref().and_then(|id| skills.minions.get(id))) {
                 gem.name_spec = format!("{kind}: {}", minion.name);
+            } else if gem.name_spec == "Spectre: {0}" {
+                gem.name_spec = "Summon Spectre".into();
+            } else if gem.name_spec == "Companion: {0}" {
+                gem.name_spec = "Tamed Companion".into();
             }
         }
         gem.skill_part = match own.parts_area.len() as u32 {
