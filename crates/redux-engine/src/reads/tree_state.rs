@@ -62,12 +62,12 @@ fn socket_row(read: &Read, on: &ShownTree, id: NodeId, jewel: &Item) -> Value {
         "rarity": rarity_of(jewel),
         "radiusIndex": read.radius_index(jewel),
         "radiusLabel": radius_label(jewel),
-        "conqueror": conqueror_of(jewel),
+        "conqueror": conqueror_of(jewel, !read.is_poe2()),
         "radiusKeystones": (!keystones.is_empty()).then_some(keystones),
     })
 }
 
-fn conqueror_of(jewel: &Item) -> Option<&'static str> {
+fn conqueror_of(jewel: &Item, poe1: bool) -> Option<&'static str> {
     jewel.all_mod_lines().find_map(|line| {
         let name = line.text.split_whitespace().next_back()?.to_ascii_lowercase();
         Some(match name.as_str() {
@@ -77,6 +77,11 @@ fn conqueror_of(jewel: &Item) -> Option<&'static str> {
             "venarius" | "maxarius" | "dominus" | "avarius" => "templar",
             "cadiro" | "victario" | "chitus" | "caspiro" => "eternal",
             "vorana" | "medved" | "olroth" | "uhtred" => "kalguur",
+            "tecrod" if poe1 => "abyss_murderous",
+            "ulaman" if poe1 => "abyss_searching",
+            "kurgal" if poe1 => "abyss_hypnotic",
+            "amanamu" if poe1 => "abyss_ghastly",
+            "zorath" if poe1 => "abyss_special",
             "amanamu" | "kulemak" | "kurgal" | "tecrod" | "ulaman" => "abyss",
             _ => return None,
         })

@@ -36,9 +36,12 @@ pub(super) fn radius_label(item: &Item) -> Option<&str> {
 
 /// The keystones whose surroundings a jewel affects in place of its own.
 pub(super) fn keystones_named(item: &Item) -> Vec<String> {
-    let text = item.all_mod_lines().map(|line| line.text.trim()).collect::<Vec<_>>().join(" ").replace("Passives in radius of", "Passives in Radius of");
-    let named = text.split_once("Passives in Radius of ").and_then(|(_, rest)| rest.split_once(" can be Allocated"));
-    named.map(|(name, _)| name.to_string()).into_iter().collect()
+    let text = item.all_mod_lines().map(|line| line.text.trim()).collect::<Vec<_>>().join(" ");
+    let named = |start: &str| {
+        let at = text.to_ascii_lowercase().find(start)? + start.len();
+        text[at..].split_once(" can be Allocated").map(|(name, _)| name.to_string())
+    };
+    named("passives in radius of ").or_else(|| named("passive skills in radius of ")).into_iter().collect()
 }
 
 pub(super) fn rarity_of(item: &Item) -> &'static str {

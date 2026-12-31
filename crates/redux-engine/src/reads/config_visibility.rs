@@ -164,7 +164,10 @@ impl Shown<'_> {
         if let Some(ailment) = name.strip_prefix("inflict") {
             return self.used.main_flags.contains("hit") && self.can_inflict(ailment);
         }
+        let changes = |names: &[&str]| names.iter().any(|name| self.uses_modifier(name));
         match name {
+            "impale" => return self.used.main_flags.contains("hit") && changes(&["ImpaleChance"]),
+            "randomPhys" => return changes(&["PhysicalDamageGainAsRandom", "PhysicalDamageConvertToRandom", "PhysicalDamageGainAsColdOrLightning"]),
             "Condition:CreatesShades" if self.used.skill_types.contains("CreatesShades") => return true,
             "Condition:HaveMercenary" if self.used.skills.contains("Order: To me!") => return true,
             "CanParry" if uses(name) => return true,

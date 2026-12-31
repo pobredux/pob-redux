@@ -135,6 +135,7 @@ impl ConqueredNode {
 #[serde(default)]
 pub struct LegionStat {
     pub index: usize,
+    pub order: usize,
     pub min: f64,
     pub max: f64,
     pub is_decimal: bool,
@@ -556,6 +557,7 @@ fn read_seed_index(src: &str) -> SeedIndex {
 impl LegionPassive {
     fn with_rolls(&self, roll: impl Fn(&LegionStat) -> Option<f64>) -> Vec<String> {
         let mut lines = self.lines.clone();
+        let one_each = lines.len() == self.stats.len();
         for stat in &self.stats {
             let Some(mut value) = roll(stat) else {
                 continue;
@@ -577,7 +579,8 @@ impl LegionPassive {
             } else {
                 format!("({}-{})", stat.min, stat.max)
             };
-            for line in &mut lines {
+            let place = self.stats.iter().filter(|other| other.order < stat.order).count();
+            for (_, line) in lines.iter_mut().enumerate().filter(|(at, _)| !one_each || *at == place) {
                 *line = line.replace(&shown, &value.to_string());
             }
         }
@@ -641,6 +644,7 @@ fn legion_stat(key: String, stat: LuaVal) -> Option<LegionStat> {
     for (name, value) in fields {
         match (name.as_deref(), value) {
             (Some("index"), LuaVal::Num(n)) => out.index = n as usize,
+            (Some("statOrder"), LuaVal::Num(n)) => out.order = n as usize,
             (Some("min"), LuaVal::Num(n)) => out.min = n,
             (Some("max"), LuaVal::Num(n)) => out.max = n,
             (Some("fmt"), LuaVal::Str(fmt)) => out.is_decimal = fmt == "g",
@@ -662,6 +666,22 @@ mod tests {
             TimelessJewel { conqueror: Conqueror::Karui, keystone: "karui_keystone_2", seed: 14500 }
         );
         assert_eq!(TimelessJewel::from_line("Passives in radius are Conquered by the Karui"), None);
+    }
+
+    #[test]
+    fn each_line_takes_the_roll_of_its_own_stat() {
+        let stat = |index, order, min, max| LegionStat { index, order, min, max, ..LegionStat::default() };
+        let passive = |lines: [&str; 2], stats: [LegionStat; 2]| LegionPassive {
+            lines: lines.map(str::to_string).to_vec(),
+            stats: stats.to_vec(),
+            ..LegionPassive::default()
+        };
+        let alike = passive(["(8-10)% to avoid Ailments", "(8-10)% to avoid Stun"], [stat(1, 5, 8.0, 10.0), stat(2, 9, 8.0, 10.0)]);
+        let rolls = [0.0, 8.0, 10.0];
+        assert_eq!(alike.with_rolls(|stat| rolls.get(stat.index).copied()), ["8% to avoid Ailments", "10% to avoid Stun"]);
+        let turned = passive(["+1% to maximum", "+(20-30)% to Cold"], [stat(1, 1304, 20.0, 30.0), stat(2, 1302, 1.0, 1.0)]);
+        let rolls = [0.0, 26.0, 1.0];
+        assert_eq!(turned.with_rolls(|stat| rolls.get(stat.index).copied()), ["+1% to maximum", "+26% to Cold"]);
     }
 
     #[test]
