@@ -863,7 +863,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                 let per_power = stat_vals.get("rallying_cry_weapon_damage_%_for_allies_per_5_monster_power");
                 if let Some(pct) = per_power.filter(|_| scope.shares_warcry_buffs()) {
                     let inc = scope.sum(mod_db, ModType::Inc, s.buff_effect) / 100.0
-                        + minion_on_self(mod_db, &scope.ctx, &[s.buff_effect_on_self]);
+                        + minion_on_self(build, mod_db, &scope.ctx, &[s.buff_effect_on_self]);
                     let on_minions = stat_vals.get("rallying_cry_buff_effect_on_minions_+%_final").copied().unwrap_or(0.0);
                     let uptime = warcry_scale(&scope, mod_db, parser, &[], (warcry_power, warcry_always), &stat_vals, lvl_row.as_ref());
                     res.rallied_minions = Some(RalliedMinions {
@@ -1831,9 +1831,9 @@ pub(crate) fn apply_global_auras_and_buffs(
                 let more: f64 = stats.iter().map(|&stat| scope.more(mod_db, stat)).product();
                 magnitude * (scope.effect(mod_db, stats) / more + inc) * more
             };
-            let minion_buff_scale = on_minion(minion_on_self(mod_db, &scope.ctx, &[s.buff_effect_on_self]), &[s.buff_effect]);
+            let minion_buff_scale = on_minion(minion_on_self(build, mod_db, &scope.ctx, &[s.buff_effect_on_self]), &[s.buff_effect]);
             let minion_aura_scale = on_minion(
-                minion_on_self(mod_db, &scope.ctx, &[s.buff_effect_on_self, s.aura_effect_on_self]),
+                minion_on_self(build, mod_db, &scope.ctx, &[s.buff_effect_on_self, s.aura_effect_on_self]),
                 &[s.aura_effect, s.buff_effect],
             );
             let through_flame_wall = ["FlameWallAddedDamage", "FlameWallInfused"].map(|var| parser.cond_id(var));
@@ -2083,7 +2083,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                                     s.buff_effect_on_self,
                                 ],
                             );
-                        let on_self = minion_on_self(mod_db, &add_scope.ctx, &[s.buff_effect_on_self, s.aura_effect_on_self]);
+                        let on_self = minion_on_self(build, mod_db, &add_scope.ctx, &[s.buff_effect_on_self, s.aura_effect_on_self]);
                         let shared_effects = [s.aura_effect, s.buff_effect];
                         let more: f64 = shared_effects.iter().map(|&stat| add_scope.more(mod_db, stat)).product();
                         let banner_minion_scale = add_magnitude * (add_scope.effect(mod_db, &shared_effects) / more + on_self) * more;
@@ -2388,7 +2388,7 @@ fn apply_relic_auras(
         ctx.set_condition(cond, true);
         let mut aura_ctx = ctx.clone();
         crate::skill_scope::set_skill_identity(&mut aura_ctx, parser, skills, eff);
-        let minion_scale = 1.0 + minion_on_self(mod_db, &aura_ctx, &on_self);
+        let minion_scale = 1.0 + minion_on_self(build, mod_db, &aura_ctx, &on_self);
         share_minion_buffs(build, skills, parser, mod_db, eff, build.level.min(MAX_RELIC_LEVEL), [scale, minion_scale]);
     }
 }
@@ -2513,7 +2513,7 @@ fn apply_minion_auras<'a>(
             }
             let mut aura_ctx = ctx.clone();
             crate::skill_scope::set_skill_identity(&mut aura_ctx, parser, skills, own);
-            let minion_scale = 1.0 + minion_on_self(mod_db, &aura_ctx, &on_self);
+            let minion_scale = 1.0 + minion_on_self(build, mod_db, &aura_ctx, &on_self);
             let spares_caster = group
                 .gems
                 .iter()
@@ -2549,10 +2549,10 @@ fn beyond_hidden_minions(parser: &ModParser, mut m: Modifier) -> Modifier {
     m.on_ally()
 }
 
-fn minion_on_self(mod_db: &ModDb, ctx: &EvalContext, stats: &[StatId]) -> f64 {
-    mod_db
-        .minion_mods()
-        .iter()
+fn minion_on_self(build: &Build, mod_db: &ModDb, ctx: &EvalContext, stats: &[StatId]) -> f64 {
+    let is_mercenary = build.mercenary_groups.as_ref().is_some_and(|hired| hired.chosen.is_some());
+    let mods = if is_mercenary { mod_db.mercenary_mods() } else { mod_db.minion_mods() };
+    mods.iter()
         .filter_map(|m| m.settle(ctx))
         .filter(|m| m.ty == ModType::Inc && stats.contains(&m.stat) && m.applies(ctx))
         .map(|m| m.value / 100.0)
