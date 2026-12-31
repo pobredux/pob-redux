@@ -386,3 +386,92 @@ pub fn maxroll_planner(text: &str, link: Option<&str>, only: Option<usize>, name
     let name = name.filter(|own| !own.trim().is_empty()).unwrap_or(&first.name).to_string();
     Ok((parts, name))
 }
+
+/// A character of an account, as pathofexile.com gives it.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Character {
+    pub name: String,
+    pub class: String,
+    pub league: String,
+    pub level: Option<u32>,
+    pub passives: Vec<NodeId>,
+    /// The passives of one weapon set only, which `passives` lists as well.
+    pub weapon_set_passives: BTreeMap<NodeId, u32>,
+    pub masteries: BTreeMap<NodeId, u32>,
+    /// The name of the attribute, choice or tattoo a passive has.
+    pub choices: BTreeMap<NodeId, String>,
+    /// PoE1 gives the bloodline by name or by number.
+    pub bloodline: Option<Value>,
+    pub cluster_passives: Vec<NodeId>,
+    pub jewel_data: Value,
+    pub quest_stats: Vec<String>,
+    pub equipment: Vec<Value>,
+    pub jewels: Vec<Value>,
+    pub skills: Vec<Value>,
+}
+
+pub fn character(text: &str) -> Result<Character> {
+    let unread = || wrong("the character data from pathofexile.com could not be read");
+    let all: Value = serde_json::from_str(text).map_err(|_| unread())?;
+    let own = all.get("passives").filter(|own| own.is_object() || own.is_array()).ok_or_else(unread)?;
+    let ids = |list: &[Value]| -> Vec<NodeId> { list.iter().filter_map(|id| id.as_u64()?.try_into().ok()).collect() };
+    let by_node = |name: &str| own[name].as_object().into_iter().flatten().filter_map(|(id, value)| Some((id.parse::<NodeId>().ok()?, value)));
+    let mut passives = ids(list(own, "hashes"));
+    let mut weapon_set_passives = BTreeMap::new();
+    for (name, taken) in own["specialisations"].as_object().into_iter().flatten() {
+        let set = name.strip_prefix("set").and_then(|rest| rest.chars().next()?.to_digit(10));
+        for id in ids(taken.as_array().map_or(&[], Vec::as_slice)) {
+            passives.push(id);
+            weapon_set_passives.extend(set.map(|set| (id, set)));
+        }
+    }
+    let said = |name: &str| all[name].as_str().unwrap_or_default().to_string();
+    Ok(Character {
+        name: said("name"),
+        class: said("class"),
+        league: said("league"),
+        level: all["level"].as_u64().and_then(|level| level.try_into().ok()),
+        passives,
+        weapon_set_passives,
+        // Larger numbers are codes of the website, not effects.
+        masteries: by_node("mastery_effects").filter_map(|(id, effect)| Some((id, number(effect).filter(|effect| *effect < 65536.0)? as u32))).collect(),
+        choices: by_node("skill_overrides").filter_map(|(id, choice)| Some((id, choice["name"].as_str()?.to_string()))).collect(),
+        bloodline: own.get("alternate_ascendancy").filter(|own| !own.is_null()).cloned(),
+        cluster_passives: ids(list(own, "hashes_ex")),
+        jewel_data: own["jewel_data"].clone(),
+        quest_stats: list(own, "quest_stats").iter().filter_map(|own| own.as_str().map(str::to_string)).collect(),
+        equipment: list(&all, "equipment").to_vec(),
+        jewels: list(&all, "jewels").to_vec(),
+        skills: list(&all, "skills").to_vec(),
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_character_keeps_what_each_weapon_set_takes() {
+        let text = json!({
+            "name": "Tester", "class": "Sorceress", "level": 40, "league": "Standard", "skills": [{ "typeLine": "Spark" }],
+            "passives": {
+                "hashes": [1, 2], "specialisations": { "set1": [3], "set2": [4], "other": [5] }, "hashes_ex": [70000],
+                "skill_overrides": { "2": { "name": "Intelligence" } }, "mastery_effects": { "9": 1234, "10": 70000 }, "alternate_ascendancy": "Aul"
+            }
+        });
+        let own = character(&text.to_string()).unwrap();
+        assert_eq!(own.passives.iter().copied().collect::<BTreeSet<_>>(), BTreeSet::from([1, 2, 3, 4, 5]));
+        assert_eq!(own.weapon_set_passives, BTreeMap::from([(3, 1), (4, 2)]));
+        assert_eq!((own.masteries, own.choices), (BTreeMap::from([(9, 1234)]), BTreeMap::from([(2, "Intelligence".to_string())])));
+        assert_eq!((own.bloodline, own.cluster_passives, own.level), (Some(json!("Aul")), vec![70000], Some(40)));
+        assert_eq!((own.skills.len(), own.equipment.len()), (1, 0));
+    }
+
+    #[test]
+    fn text_that_is_no_character_gives_an_error() {
+        for text in ["", "[]", "{}", "{\"passives\":4}", "{\"error\":{\"code\":1}}"] {
+            assert!(character(text).is_err(), "{text}");
+        }
+        assert!(character("{\"passives\":{}}").is_ok());
+    }
+}
