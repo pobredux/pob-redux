@@ -8,7 +8,7 @@ pub(super) const METHODS: &[(&str, Answer)] = &[("list_bosses", list_bosses)];
 
 const MOST_RESISTANCE: f64 = 75.0;
 
-fn list_bosses(read: &Read) -> Result<Value> {
+pub(super) fn list_bosses(read: &Read) -> Result<Value> {
     let library = bosses(read.game());
     let rules = redux_calc::GameRules::for_game(read.game());
     let rows = library.bosses.iter().map(|own| {

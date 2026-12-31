@@ -1,7 +1,10 @@
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
+use crate::calc_sections::colour_texts;
+use crate::display_stats::{display_stats, DisplayStat};
 use crate::{Error, Result};
 
 /// The numbers a player can put in the sidebar or the overview.
@@ -10,6 +13,13 @@ use crate::{Error, Result};
 pub struct SidebarWords {
     pub player: Vec<SidebarStat>,
     pub minion: Vec<SidebarStat>,
+    pub player_rows: Vec<DisplayStat>,
+    pub minion_rows: Vec<DisplayStat>,
+    /// The colour codes by name.
+    pub colours: BTreeMap<String, String>,
+    /// The lowest area level of each act.
+    pub act_starts: BTreeMap<i64, i64>,
+    pub last_story_level: i64,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -27,12 +37,46 @@ impl SidebarWords {
         let path = root.join("Modules/BuildDisplayStats.lua");
         let source = std::fs::read_to_string(&path).map_err(|e| Error::InvalidPack(format!("{}: {e}", path.display())))?;
         let source = without_block_comments(&source);
-        let own = Self { player: stats_in(&source, "local displayStats = {"), minion: stats_in(&source, "local minionDisplayStats = {") };
-        if own.player.is_empty() || own.minion.is_empty() {
+        let globals = root.join("Data/Global.lua");
+        let globals = std::fs::read_to_string(&globals).map_err(|e| Error::InvalidPack(format!("{}: {e}", globals.display())))?;
+        let own = Self {
+            player: stats_in(&source, "local displayStats = {"),
+            minion: stats_in(&source, "local minionDisplayStats = {"),
+            player_rows: display_stats(&source, "local displayStats = {"),
+            minion_rows: display_stats(&source, "local minionDisplayStats = {"),
+            colours: colour_texts(&globals),
+            ..story_levels(root)?
+        };
+        if own.player.is_empty() || own.minion.is_empty() || own.player_rows.is_empty() || own.minion_rows.is_empty() {
             return Err(Error::InvalidPack(format!("{}: no sidebar stats", path.display())));
         }
         Ok(own)
     }
+}
+
+/// Story areas are named after their act: PoE2 `G<act>_`, PoE1 `<part>_<act>_`.
+fn is_story_area(id: &str) -> bool {
+    let digits = |text: &str| !text.is_empty() && text.bytes().all(|byte| byte.is_ascii_digit());
+    let mut parts = id.split('_');
+    let (first, second) = (parts.next().unwrap_or_default(), parts.next());
+    let of_poe2 = first.strip_prefix('G').is_some_and(digits) && second.is_some();
+    (of_poe2 || digits(first) && second.is_some_and(digits) && parts.next().is_some()) && !id.contains("town")
+}
+
+fn story_levels(root: &Path) -> Result<SidebarWords> {
+    let path = root.join("Data/WorldAreas.lua");
+    let source = std::fs::read_to_string(&path).map_err(|e| Error::InvalidPack(format!("{}: {e}", path.display())))?;
+    let mut out = SidebarWords::default();
+    for area in source.split("\nworldAreas[\"").skip(1) {
+        let number = |name: &str| area.split_once(&format!("\n\t{name} = "))?.1.split(',').next()?.trim().parse::<i64>().ok();
+        let (Some(act), Some(level)) = (number("act"), number("level")) else { continue };
+        if act <= 10 && level > 1 && area.split_once('"').is_some_and(|(id, _)| is_story_area(id)) {
+            let start = out.act_starts.entry(act).or_insert(level);
+            *start = level.min(*start);
+            out.last_story_level = out.last_story_level.max(level);
+        }
+    }
+    Ok(out)
 }
 
 fn without_block_comments(source: &str) -> String {

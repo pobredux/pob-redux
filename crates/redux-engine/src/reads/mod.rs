@@ -21,6 +21,7 @@ mod path;
 mod planner;
 mod progress;
 mod sets;
+mod sidebar;
 mod skills;
 mod tattoos;
 mod tree_state;
@@ -66,7 +67,7 @@ pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins
 
 type Answer = fn(&Read) -> Result<Value>;
 
-const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS, damage::METHODS];
+const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS, damage::METHODS, sidebar::METHODS];
 
 pub fn methods() -> impl Iterator<Item = &'static str> {
     AREAS.iter().copied().flatten().map(|&(name, _)| name)

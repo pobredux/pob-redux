@@ -2,6 +2,7 @@ use std::hash::{Hash, Hasher};
 
 use redux_calc::{CalcOutput, CalcedBase, FullDps, SkillInput};
 use redux_core::Game;
+use redux_data::display_stats::Answered;
 use redux_mods::parser::is_minion_limit;
 use redux_mods::{KeywordFlags, ModFlags, ModParser, ModTag, Modifier};
 use rustc_hash::{FxHashMap, FxHasher};
@@ -1224,6 +1225,17 @@ impl Shown {
     pub(crate) fn add_full_dps(&mut self, full: Option<&FullDps>) {
         self.player.put("FullDPS", full.map_or(0.0, |full| full.total));
         self.player.put("FullDotDPS", full.map_or(0.0, |full| full.dot));
+    }
+
+    /// A number or a flag as PoB's sidebar rules read it.
+    pub(crate) fn stat(&self, minion: bool, name: &str) -> Answered {
+        let Some(own) = (if minion { self.minion.as_ref() } else { Some(&self.player) }) else { return Answered::Nothing };
+        match own.values.get(name) {
+            _ if own.set.contains(&name) => Answered::Is(true),
+            _ if own.none.contains(&name) => Answered::Nothing,
+            Some(&value) => Answered::Number(value),
+            None => Answered::Nothing,
+        }
     }
 
     pub(crate) fn has_full_dps(&self) -> bool {

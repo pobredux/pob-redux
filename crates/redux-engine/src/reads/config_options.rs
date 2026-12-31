@@ -22,7 +22,7 @@ fn shown_list(row: &Map<String, Value>) -> Option<Vec<Value>> {
     Some(list.iter().map(shown).collect())
 }
 
-fn list_config_options(read: &Read) -> Result<Value> {
+pub(super) fn list_config_options(read: &Read) -> Result<Value> {
     let (mut options, mut section, mut group, mut group_is_skill) = (Vec::new(), Value::Null, Value::Null, false);
     for row in &read.engine.words().config()?.0 {
         let own = |name: &str| row.get(name).cloned().unwrap_or_default();

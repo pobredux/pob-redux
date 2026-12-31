@@ -462,7 +462,7 @@ impl ReduxEngine {
         self.with_calc_threads(|| changes.par_iter().map(calculated).collect())
     }
 
-    fn shown(&self, build: &Build, view: &CalcedView) -> Result<Shown> {
+    pub(crate) fn shown(&self, build: &Build, view: &CalcedView) -> Result<Shown> {
         Shown::new(&view.base, &view.out, &view.outputs, &self.parser, gems_hash(build))
             .ok_or_else(|| Error::Backend("the calculation recorded no state".into()))
     }
