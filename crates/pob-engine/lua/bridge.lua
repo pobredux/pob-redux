@@ -1355,7 +1355,8 @@ end
 
 function M._overview.state()
 	local state = build.__reduxOverview
-	if not state then
+	-- PoB reuses the build table across loads; Build:Init gives each load a new xmlSectionList.
+	if not state or build.__reduxOverviewIn ~= build.xmlSectionList then
 		state = {}
 		for _, node in ipairs(build.xmlSectionList or {}) do
 			if type(node) == "table" and node.elem == "OverviewStats" then
@@ -1369,7 +1370,7 @@ function M._overview.state()
 				end
 			end
 		end
-		build.__reduxOverview = state
+		build.__reduxOverview, build.__reduxOverviewIn = state, build.xmlSectionList
 	end
 	if build.savers then
 		build.savers.OverviewStats = next(state) and {
@@ -1500,11 +1501,19 @@ M._enemy = {
 	-- The pick is not stored: the boss is whichever one the config inputs still describe, so a hand edit drops it.
 	matched = function(input)
 		local self = M._enemy
+		local picked = false
+		for _, var in ipairs(self.inputs) do picked = picked or input[var] ~= nil end
+		if not picked then return end
+		-- PoB saves no input that equals its default, so a reopened build misses those.
+		local function shown(var)
+			if input[var] ~= nil then return input[var] end
+			return build.configTab:GetDefaultState(var)
+		end
 		for _, b in ipairs(self.library().list) do
-			local same = input.enemyIsBoss == self.tier(b)
+			local same = shown("enemyIsBoss") == self.tier(b)
 			if same then
 				for var, value in pairs(self.defences(b)) do
-					if input[var] ~= value then same = false break end
+					if shown(var) ~= value then same = false break end
 				end
 			end
 			if same then return b end
@@ -1656,7 +1665,7 @@ end
 
 function M._health.state()
 	local state = build.__reduxIgnored
-	if not state then
+	if not state or build.__reduxIgnoredIn ~= build.xmlSectionList then
 		state = {}
 		for _, node in ipairs(build.xmlSectionList or {}) do
 			if type(node) == "table" and node.elem == "IgnoredFindings" then
@@ -1666,7 +1675,7 @@ function M._health.state()
 				end
 			end
 		end
-		build.__reduxIgnored = state
+		build.__reduxIgnored, build.__reduxIgnoredIn = state, build.xmlSectionList
 	end
 	if build.savers then build.savers.IgnoredFindings = next(state) and M._health.saver(state) or nil end
 	return state
@@ -3572,6 +3581,7 @@ M.import_tree_url = function(p)
 	if not p or type(p.url) ~= "string" or p.url == "" then error("params.url is required", 0) end
 	local err = build.spec:DecodeURL(p.url)
 	if err then error(err, 0) end
+	build.spec:BuildAllDependsAndPaths()
 	build.spec:AddUndoState()
 	refresh()
 	return M.get_tree_state()
@@ -5072,11 +5082,13 @@ function setUtil.apply(ops)
 	for _, t in ipairs(left) do
 		if not t.spec and t.from then
 			t.spec = tt:CopyTree(t.from.index, t.title)
+			t.spec:ResetUndo()
 		elseif not t.spec then
 			t.spec = new("PassiveSpec"):PassiveSpec(build, build.spec.treeVersion)
 			t.spec:SelectClass(build.spec.curClassId)
 			t.spec:SelectAscendClass(build.spec.curAscendClassId)
-			if M._rewards.start(t.spec) then t.spec:ResetUndo() end
+			M._rewards.start(t.spec)
+			t.spec:ResetUndo()
 			table.insert(tt.specList, t.spec)
 		end
 		if t.title ~= (t.spec.title or "Default") then t.spec.title = t.title end
@@ -5457,6 +5469,7 @@ M.equip_item_raw = function(p)
 	local held = build.itemsTab.items[build.itemsTab.slots[slotName].selItemId or 0]
 	build.itemsTab:AddItem(item, true)
 	itemUtil.fillSlot(build.itemsTab.slots[slotName], item.id)
+	build.itemsTab:PopulateSlots()
 	build.itemsTab:AddUndoState()
 	refresh()
 	gemUtil.dropUnusableSets(true)
@@ -5499,6 +5512,7 @@ M.equip_item = function(p)
 		error(string.format("%s is not allocated, so a jewel there would do nothing. Allocate node %d first.", slot.slotName, slot.nodeId), 0)
 	end
 	itemUtil.fillSlot(slot, id)
+	build.itemsTab:PopulateSlots()
 	if IS_POE2 and id ~= 0 then itemUtil.squireRelease(id) end
 	build.itemsTab:AddUndoState()
 	refresh()
@@ -5532,6 +5546,7 @@ M.move_item = function(p)
 			itemUtil.fillSlot(from, back)
 		end
 	end
+	tab:PopulateSlots()
 	tab:AddUndoState()
 	refresh()
 	gemUtil.dropUnusableSets(true)
@@ -5770,7 +5785,13 @@ M.set_squire_item = function(p)
 			if id ~= 0 and entry.selItemId == id then entry.selItemId = 0 end
 		end
 		set[itemUtil.squireKey(set, slotName)].selItemId = id
-		if set.id == build.itemsTab.activeItemSetId then build.itemsTab:SetActiveItemSet(set.id) end
+		if set.id == build.itemsTab.activeItemSetId then
+			for _, name in ipairs(itemUtil.SQUIRE_SLOTS) do
+				local key = itemUtil.squireKey(set, name)
+				itemUtil.fillSlot(build.itemsTab.slots[key], set[key].selItemId)
+			end
+			build.itemsTab:PopulateSlots()
+		end
 		build.itemsTab:AddUndoState()
 	end
 	refresh()
@@ -16877,6 +16898,7 @@ M.compare_copy_item = function(p)
 		error(item.name .. " does not fit " .. slotName, 0)
 	end
 	itemUtil.fillSlot(build.itemsTab.slots[slotName], item.id)
+	build.itemsTab:PopulateSlots()
 	build.itemsTab:AddUndoState()
 	refresh()
 	gemUtil.dropUnusableSets(true)
