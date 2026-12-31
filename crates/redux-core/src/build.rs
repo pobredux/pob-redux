@@ -423,54 +423,7 @@ impl Build {
             return out;
         };
         let ws = self.active_weapon_set();
-        let mageblood_flasks: usize = set
-            .slots
-            .get("Belt")
-            .and_then(|id| self.items.get(id))
-            .and_then(|belt| {
-                for line in belt.all_mod_lines().filter(|line| contains_ignoring_case(&line.text, "leftmost")) {
-                    let l = line.text.to_ascii_lowercase();
-                    if l.contains("leftmost") && l.contains("magic utility flasks constantly apply") {
-                        for tok in l.split_whitespace() {
-                            if let Ok(n) = tok.parse::<usize>() {
-                                return Some(n);
-                            }
-                        }
-                        return Some(4);
-                    }
-                }
-                None
-            })
-            .unwrap_or(0);
-        let mut mageblood_used = 0usize;
-        let mut mageblood_slots: [bool; 5] = [false; 5];
-        if mageblood_flasks > 0 {
-            for (idx, active_flag) in mageblood_slots.iter_mut().enumerate() {
-                let sname = match idx {
-                    0 => "Flask 1",
-                    1 => "Flask 2",
-                    2 => "Flask 3",
-                    3 => "Flask 4",
-                    _ => "Flask 5",
-                };
-                if let Some(&fid) = set.slots.get(sname) {
-                    if let Some(flask) = self.items.get(&fid) {
-                        let bn = flask.base_name.to_ascii_lowercase();
-                        let is_utility = !bn.contains("life flask")
-                            && !bn.contains("mana flask")
-                            && !bn.contains("hybrid flask");
-                        if flask.rarity == crate::ItemRarity::Magic && is_utility {
-                            *active_flag = true;
-                            mageblood_used += 1;
-                            if mageblood_used >= mageblood_flasks {
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
+        let mageblood_slots = self.constant_flasks(set);
         for (slot, &item_id) in &set.slots {
             if !self.is_worn(set, ws, slot, item_id, mageblood_slots) {
                 continue;
@@ -481,6 +434,31 @@ impl Build {
         }
         out.extend(self.active_jewels().into_iter().map(|(_, item)| ("Jewel", item)));
         out
+    }
+
+    /// The flask slots that a belt such as Mageblood keeps in effect.
+    fn constant_flasks(&self, set: &ItemSet) -> [bool; 5] {
+        let mut held = [false; 5];
+        let Some(belt) = set.slots.get("Belt").and_then(|id| self.items.get(id)) else { return held };
+        let count = |side: &str| {
+            let lines = belt.all_mod_lines().filter(|line| contains_ignoring_case(&line.text, side) && contains_ignoring_case(&line.text, "magic utility flasks constantly apply"));
+            lines.map(|line| line.text.split_whitespace().find_map(|word| word.parse::<usize>().ok()).unwrap_or(4)).sum::<usize>()
+        };
+        let (left, right) = (count("leftmost"), count("rightmost"));
+        if left + right == 0 {
+            return held;
+        }
+        let is_utility = |slot: &&str| {
+            let flask = set.slots.get(*slot).and_then(|id| self.items.get(id));
+            let other = |flask: &Item| ["tincture", "life flask", "mana flask", "hybrid flask"].iter().any(|kind| contains_ignoring_case(&flask.base_name, kind));
+            flask.is_some_and(|flask| flask.rarity == crate::ItemRarity::Magic && !other(flask))
+        };
+        let slots = ["Flask 1", "Flask 2", "Flask 3", "Flask 4", "Flask 5"];
+        let utility: Vec<usize> = (0..5).filter(|&at| is_utility(&slots[at])).collect();
+        for &at in utility.iter().take(left).chain(utility.iter().rev().take(right)) {
+            held[at] = true;
+        }
+        held
     }
 
     fn is_worn(&self, set: &ItemSet, weapon_set: u32, slot: &str, item_id: u32, mageblood: [bool; 5]) -> bool {

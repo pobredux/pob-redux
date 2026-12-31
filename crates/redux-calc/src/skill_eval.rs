@@ -3887,9 +3887,6 @@ pub(crate) fn resolve_main_active_skill(
         if build.game == Game::Poe1 && link.summoner.is_none() && (sup_eff.id == "SupportArcaneSurge" || sup_gem.name_spec == "Arcane Surge") {
             ctx.set_condition(parser.conds.arcane_surge, true);
         }
-        if sup_eff.id == "SupportTrinity" && link.summoner.is_none() && combat.resonance_count <= 0.0 {
-            combat.resonance_count = 50.0;
-        }
         if sup_eff.add_flags.iter().any(|f| f == "mine") {
             sup_adds_mine = true;
         }
