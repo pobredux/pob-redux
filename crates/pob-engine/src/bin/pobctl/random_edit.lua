@@ -8,6 +8,15 @@ local function roll(n)
 	seed = (seed * 1103515245 + 12345) % 2147483648
 	return math.floor(seed / 65536) % n + 1
 end
+build.__reduxFirst = build.__reduxFirst or build:SaveDB("first")
+if os.getenv("REDUX_MERGE") and seed % 4 == 1 then
+	local function maybe() return roll(3) == 1 end
+	local tree = roll(2) == 1
+	return { "merge_build", {
+		xml = build.__reduxFirst, tree = tree, gear = not tree or roll(2) == 1,
+		deleteJewels = maybe(), deleteEquipment = maybe(), deleteSkills = maybe(), ignoreWeaponSwap = maybe(),
+	} }
+end
 local function pick(list) return list[roll(math.max(#list, 1))] end
 local function sorted(map, keep)
 	local ids = {}

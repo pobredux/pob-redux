@@ -132,7 +132,7 @@ impl Pair {
 
     fn open(&self, xml: &str) -> Result<(), Error> {
         // The bridge keeps the ignored findings of the build before.
-        self.pob.eval("local own = main and main.modes and main.modes.BUILD if own then own.__reduxIgnored = nil end")?;
+        self.pob.eval("local own = main and main.modes and main.modes.BUILD if own then own.__reduxIgnored, own.__reduxFirst = nil, nil end")?;
         self.pob.call("load_build_xml", json!({ "xml": xml }))?;
         self.pob.call("load_build_xml", json!({ "xml": xml }))?;
         self.session.borrow_mut().call("load_build_xml", &json!({ "xml": xml })).map_err(failed)?;

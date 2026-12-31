@@ -6,6 +6,7 @@ mod config;
 mod file;
 mod gear;
 mod gem_sheet;
+mod merge;
 mod party;
 mod path;
 mod progress;
@@ -29,7 +30,7 @@ const UNDO_STEPS: usize = 50;
 type Method = fn(&mut Session, &Value) -> Result<Value>;
 
 const AREAS: &[&[(&str, Method)]] =
-    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS];
+    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS];
 
 pub struct Session {
     engine: ReduxEngine,

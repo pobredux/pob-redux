@@ -109,7 +109,7 @@ fn drop_repeats<T>(sets: &mut Vec<T>, id: impl Fn(&T) -> u32) {
     });
 }
 
-fn fill_gaps(build: &mut Build, version: Option<&str>) {
+pub(super) fn fill_gaps(build: &mut Build, version: Option<&str>) {
     drop_repeats(&mut build.item_sets, |set| set.id);
     drop_repeats(&mut build.skill_sets, |set| set.id);
     drop_repeats(&mut build.config_sets, |set| set.id);

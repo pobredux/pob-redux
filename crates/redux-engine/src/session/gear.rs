@@ -151,7 +151,7 @@ impl Session {
         id.copied().filter(|id| self.build.items.contains_key(id)).unwrap_or(0)
     }
 
-    fn put(&mut self, slot: &str, item: u32) {
+    pub(super) fn put(&mut self, slot: &str, item: u32) {
         if let Some(node) = slot.strip_prefix("Jewel ").and_then(|node| node.parse::<NodeId>().ok()) {
             let index = self.active_spec_index();
             if let Some(spec) = self.build.specs.get_mut(index) {
@@ -275,7 +275,7 @@ impl Session {
     }
 
     /// Takes off what a change of gear leaves no place for.
-    fn drop_misfits(&mut self) {
+    pub(super) fn drop_misfits(&mut self) {
         for slot in self.slot_list() {
             let held = self.held(&slot.name);
             let Some(item) = self.build.items.get(&held) else { continue };
@@ -446,20 +446,24 @@ fn move_item(session: &mut Session, params: &Value) -> Result<Value> {
     })
 }
 
-fn delete_item(session: &mut Session, params: &Value) -> Result<Value> {
-    let id = whole(&params["itemId"]).filter(|id| session.build.items.contains_key(id)).ok_or_else(|| failed("unknown item id"))?;
-    session.gear_edit(|own| {
-        own.build.item_sets.iter_mut().for_each(|set| set.slots.retain(|_, held| *held != id));
-        let active = own.active_spec_index();
-        for (index, spec) in own.build.specs.iter_mut().enumerate() {
+impl Session {
+    pub(super) fn lose_item(&mut self, id: u32) {
+        self.build.item_sets.iter_mut().for_each(|set| set.slots.retain(|_, held| *held != id));
+        let active = self.active_spec_index();
+        for (index, spec) in self.build.specs.iter_mut().enumerate() {
             // PoB gives the socket's own passive back with the jewel in the trees that are not shown.
             let sockets: Vec<u32> = spec.jewel_sockets.iter().filter(|(_, held)| **held == id && index != active).map(|(socket, _)| *socket).collect();
             spec.allocated.retain(|passive| !sockets.contains(passive));
             spec.jewel_sockets.retain(|_, held| *held != id);
         }
-        own.build.item_order.retain(|held| *held != id);
-        own.build.items.remove(&id);
-    })?;
+        self.build.item_order.retain(|held| *held != id);
+        self.build.items.remove(&id);
+    }
+}
+
+fn delete_item(session: &mut Session, params: &Value) -> Result<Value> {
+    let id = whole(&params["itemId"]).filter(|id| session.build.items.contains_key(id)).ok_or_else(|| failed("unknown item id"))?;
+    session.gear_edit(|own| own.lose_item(id))?;
     Ok(session.answer("get_items"))
 }
 
