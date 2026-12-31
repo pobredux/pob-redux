@@ -298,8 +298,8 @@ pub fn finalize_weapon(
         let hi = base_phys_max + acc.phys_max;
         let _ = game;
         let phys_qual = if acc.no_quality_phys { 0.0 } else { qual };
-        let mult = (1.0 + acc.phys_inc / 100.0).max(0.0) * (1.0 + phys_qual / 100.0);
-        ((lo * mult).round(), (hi * mult).round())
+        let scaled = |damage: f64| (damage * (1.0 + acc.phys_inc / 100.0).max(0.0) * (1.0 + phys_qual / 100.0)).round();
+        (scaled(lo), scaled(hi))
     } else {
         (base_phys_min, base_phys_max)
     };

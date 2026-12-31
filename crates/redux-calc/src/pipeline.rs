@@ -1795,28 +1795,28 @@ fn calculate_hand<B: BreakdownSink>(
             }
             let s_inc = st.map_or(0.0, |id| store.sum(ModType::Inc, id, &ctx, sink));
             let s_more = st.map_or(1.0, |id| store.more(id, &ctx, sink));
-            v * (1.0 + (arm_inc_global + s_inc) / 100.0).max(0.0) * arm_more * s_more
+            v * ((1.0 + (arm_inc_global + s_inc) / 100.0).max(0.0) * (arm_more * s_more))
         };
         let eva_slot = |v: f64, st: Option<redux_mods::StatId>, sink: &mut B| -> f64 {
             if v <= 0.0 {
                 return 0.0;
             }
             let s_inc = st.map_or(0.0, |id| store.sum(ModType::Inc, id, &ctx, sink));
-            v * (1.0 + (eva_inc_global + s_inc) / 100.0).max(0.0) * eva_more
+            v * ((1.0 + (eva_inc_global + s_inc) / 100.0).max(0.0) * eva_more)
         };
-        let total_arm = (arm_slot(base.body_def.armour, Some(s.armour_from_body), sink)
-            + arm_slot(base.helmet_def.armour, Some(s.armour_from_helmet), sink)
+        let total_arm = (arm_slot(base.helmet_def.armour, Some(s.armour_from_helmet), sink)
             + arm_slot(base.gloves_def.armour, Some(s.armour_from_gloves), sink)
             + arm_slot(base.boots_def.armour, Some(s.armour_from_boots), sink)
+            + arm_slot(base.body_def.armour, Some(s.armour_from_body), sink)
             + arm_slot(base.shield_def.armour, Some(s.armour_from_shield), sink)
             + arm_slot(arm_flat_global, None, sink)
             + arm_from_mana
             + arm_from_life)
             .round();
-        let total_eva = (eva_slot(base.body_def.evasion, Some(s.evasion_from_body), sink)
-            + eva_slot(base.helmet_def.evasion, Some(s.evasion_from_helmet), sink)
+        let total_eva = (eva_slot(base.helmet_def.evasion, Some(s.evasion_from_helmet), sink)
             + eva_slot(base.gloves_def.evasion, Some(s.evasion_from_gloves), sink)
             + eva_slot(base.boots_def.evasion, Some(s.evasion_from_boots), sink)
+            + eva_slot(base.body_def.evasion, Some(s.evasion_from_body), sink)
             + eva_slot(base.shield_def.evasion, Some(s.evasion_from_shield), sink)
             + eva_slot(eva_flat_global, None, sink))
             .round();
@@ -4569,9 +4569,9 @@ fn calculate_hand<B: BreakdownSink>(
             let highs = conversion.summed(std::array::from_fn(|i| raw[i] + spreads[i]));
             let hits: [f64; 5] = std::array::from_fn(|i| {
                 let (inc, more, (min_more, max_more)) = types[i];
-                let scale = (1.0 + inc / 100.0).max(0.0) * gen_more * more / after_rounding;
-                let low = (lows[i] * scale * min_more * min_dmg_more).round();
-                let high = (highs[i] * scale * max_more * max_dmg_more).round();
+                let (inc, more) = ((1.0 + inc / 100.0).max(0.0), gen_more * more / after_rounding);
+                let low = (lows[i] * inc * more * (min_more * min_dmg_more)).round();
+                let high = (highs[i] * inc * more * (max_more * max_dmg_more)).round();
                 let average = (low + high) * 0.5 * after_rounding;
                 spread_shares[i] = if average > 0.0 { (high - low) / (high + low) } else { 0.0 };
                 rolls[i] = [low * after_rounding, high * after_rounding];
@@ -6231,21 +6231,22 @@ fn calculate_hand<B: BreakdownSink>(
                 ("ChaosEffMult", taken[4]),
             ]);
         }
+        let hits_for = |amount: f64| if skill.no_hit_damage { 0.0 } else { amount };
         sink.hit_outputs([
-            ("PhysicalMin", least[0]),
-            ("PhysicalMax", most[0]),
-            ("LightningMin", least[1]),
-            ("LightningMax", most[1]),
-            ("ColdMin", least[2]),
-            ("ColdMax", most[2]),
-            ("FireMin", least[3]),
-            ("FireMax", most[3]),
-            ("ChaosMin", least[4]),
-            ("ChaosMax", most[4]),
-            ("TotalMin", least.iter().sum()),
-            ("TotalMax", most.iter().sum()),
-            ("AverageHit", if skill.no_hit_damage { 0.0 } else { base_hit * crit_effect * pulse_more }),
-            ("AverageDamage", if skill.no_hit_damage { 0.0 } else { base_hit * crit_effect * hit_chance * pulse_more }),
+            ("PhysicalMin", hits_for(least[0])),
+            ("PhysicalMax", hits_for(most[0])),
+            ("LightningMin", hits_for(least[1])),
+            ("LightningMax", hits_for(most[1])),
+            ("ColdMin", hits_for(least[2])),
+            ("ColdMax", hits_for(most[2])),
+            ("FireMin", hits_for(least[3])),
+            ("FireMax", hits_for(most[3])),
+            ("ChaosMin", hits_for(least[4])),
+            ("ChaosMax", hits_for(most[4])),
+            ("TotalMin", hits_for(least.iter().sum())),
+            ("TotalMax", hits_for(most.iter().sum())),
+            ("AverageHit", hits_for(base_hit * crit_effect * pulse_more)),
+            ("AverageDamage", hits_for(base_hit * crit_effect * hit_chance * pulse_more)),
         ]);
         let as_percent = |multiplier: f64| (multiplier - 1.0) * 100.0;
         let more_of = |stat: redux_mods::StatId| store.more(stat, &ctx, &mut NoopBreakdown);

@@ -54,7 +54,11 @@ pub(super) fn skill(c: &Character, base: &CalcedBase, out: &mut Found) {
     }
     out.push(("DurationMod", c.scale(&["Duration", "PrimaryDuration"]).max(0.0)));
     if base.off_weapon.is_none() {
-        out.push(("ManaOnKill", if c.flag("CannotGainMana") { 0.0 } else { c.base("ManaOnKill").floor() }));
+        let used_through = base.skill.flags.intersects(match base.game {
+            Game::Poe1 => ModFlags::TOTEM | ModFlags::MINE | ModFlags::TRAP,
+            Game::Poe2 => ModFlags::TOTEM,
+        });
+        out.push(("ManaOnKill", if used_through || c.flag("CannotGainMana") { 0.0 } else { c.base("ManaOnKill").floor() }));
     }
 }
 

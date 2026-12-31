@@ -2253,14 +2253,15 @@ impl CalcedBase {
                 sum_alike(mods, parser)
             };
             let adds_share = matches!(index, 5 | 6);
+            // PoB subtracts after adding, and the last bit decides a floor.
+            let share = if adds_share { (1.0 + effect / 100.0) - 1.0 } else { effect / 100.0 };
             for mut m in mods {
                 if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
                     m.value = if m.ty == ModType::More {
-                        let share = effect / 100.0;
                         let scaled = if adds_share { m.value + scale_mod_value(parser, &m, share) } else { scale_mod_value(parser, &m, 1.0 + share) };
                         ((100.0 + scaled) / (100.0 + m.value) - 1.0) * 100.0
                     } else {
-                        scale_mod_value(parser, &m, effect / 100.0)
+                        scale_mod_value(parser, &m, share)
                     };
                     if build.game == Game::Poe2 {
                         m.source_id = redux_mods::store::BONUS_EFFECT_SOURCE;
@@ -2886,7 +2887,7 @@ fn interp_base(range: Option<(u32, u32)>, percentile: Option<f64>) -> f64 {
         return lo as f64;
     }
     let p = percentile.unwrap_or(1.0).clamp(0.0, 1.0);
-    (lo as f64 + (hi as f64 - lo as f64) * p).round()
+    lo as f64 + (hi as f64 - lo as f64) * p
 }
 
 fn apply_local_armour_mod(

@@ -344,5 +344,5 @@ pub(crate) fn scale_buff_value(name: &str, value: f64, scale: f64) -> f64 {
         _ => return ((value * scale * 100.0).round() / 100.0).trunc(),
     };
     let power = 10f64.powi(precision);
-    (value * scale * power + 1e-9).floor() / power
+    (value * scale * power).floor() / power
 }
