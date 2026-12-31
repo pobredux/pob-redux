@@ -1230,6 +1230,11 @@ impl Shown {
         self.player.values.contains_key("FullDPS")
     }
 
+    pub(crate) fn number(&self, of_minion: bool, name: &str) -> Option<f64> {
+        let actor = if of_minion { self.minion.as_ref()? } else { &self.player };
+        actor.values.get(name).copied()
+    }
+
     /// Everything by name: a number, `true` for a flag that is set, or `false` for what PoB leaves out.
     pub(crate) fn all(&self) -> Value {
         json!({ "player": self.player.all(), "minion": self.minion.as_ref().map(Compared::all) })
