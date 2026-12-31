@@ -68,7 +68,7 @@ impl ListedGem {
         }
     }
 
-    fn effect<'a>(&self, read: &Read<'a>) -> Option<&'a GrantedEffectDef> {
+    pub(super) fn effect<'a>(&self, read: &Read<'a>) -> Option<&'a GrantedEffectDef> {
         read.engine.skills().effects.get(&self.row.effect)
     }
 
@@ -180,15 +180,24 @@ impl<'a> Read<'a> {
     }
 }
 
+/// Gains from high to low, and what has none after them.
+fn most_first(a: Option<f64>, b: Option<f64>) -> Ordering {
+    match (a, b) {
+        (Some(a), Some(b)) => b.total_cmp(&a),
+        _ => b.is_some().cmp(&a.is_some()),
+    }
+}
+
 fn gem_search(read: &Read) -> Result<Value> {
     let on = |name: &str| read.params.get(name).and_then(Value::as_bool);
     let limit = read.params.get("limit").and_then(Value::as_u64).unwrap_or(100) as usize;
     let query = GemQuery::new(read.params.get("query").and_then(Value::as_str).unwrap_or_default());
     let build = read.settled();
     let picker = read.picker(&build)?;
-    if on("sortByDps") == Some(true) && picker.group.is_some() {
-        return Err(super::wrong("the native engine does not rank gems by damage here"));
-    }
+    let ranking = match picker.group {
+        Some(_) if on("sortByDps") == Some(true) => Some(read.ranking(&build, read.group_place(&build)?, read.unread_attr("Skills", "sortGemsByDPSField").unwrap_or("CombinedDPS"))?),
+        _ => None,
+    };
     let imbued = on("imbued") == Some(true);
     let skills = read.engine.skills();
     let effect = picker.skill.as_ref().and_then(|skill| skills.effects.get(&skill.effect));
@@ -230,7 +239,7 @@ fn gem_search(read: &Read) -> Result<Value> {
             3 => INTELLIGENCE,
             _ => "^7",
         };
-        let row = json!({
+        let mut row = json!({
             "gemId": gem.id,
             "name": gem.row.name,
             "support": gem.is_support,
@@ -245,12 +254,17 @@ fn gem_search(read: &Read) -> Result<Value> {
             "lineage": gem.is_lineage(read),
             "legacy": gem.is_legacy,
         });
-        rows.push((rank, needed, gem.row.name.as_str(), row));
+        let gain = ranking.as_ref().and_then(|own| own.gain(&gem.id));
+        if let (Some(ranking), Some(gain)) = (&ranking, gain) {
+            row["dps"] = json!(gain + ranking.base);
+            row["dpsDiff"] = json!(gain);
+        }
+        rows.push((rank, gain, needed, gem.row.name.as_str(), row));
     }
-    rows.sort_by(|a, b| (a.0, a.1, a.2).cmp(&(b.0, b.1, b.2)));
+    rows.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| most_first(a.1, b.1)).then_with(|| (a.2, a.3).cmp(&(b.2, b.3))));
     let total = rows.len();
-    let gems: Vec<Value> = rows.into_iter().take(limit).map(|(_, _, _, row)| row).collect();
-    Ok(json!({ "truncated": total > gems.len(), "gems": gems, "total": total, "baseDps": null }))
+    let gems: Vec<Value> = rows.into_iter().take(limit).map(|(_, _, _, _, row)| row).collect();
+    Ok(json!({ "truncated": total > gems.len(), "gems": gems, "total": total, "baseDps": ranking.map(|own| own.base) }))
 }
 
 fn list_gems(read: &Read) -> Result<Value> {
@@ -333,9 +347,11 @@ fn list_valid_supports(read: &Read) -> Result<Value> {
     if imbued && read.is_poe2() {
         return Err(super::wrong("imbued supports are a PoE1 mechanic"));
     }
-    if on("sortByDps") {
-        return Err(super::wrong("the native engine does not rank supports by damage here"));
+    if imbued && on("sortByDps") {
+        return Err(super::wrong("sort_by_dps scores socketed supports; try an imbued support with set_imbued_support and read its delta"));
     }
+    let as_main = redux_core::Build { main_socket_group: place as u32 + 1, ..build.clone() };
+    let ranking = if on("sortByDps") { Some(read.ranking(&as_main, place, "CombinedDPS")?) } else { None };
     let skills = read.engine.skills();
     let mercenary_supports = skills.effects.get(&skill.effect).map_or(&[][..], |own| &own.mercenary_supports);
     let shows_legacy = read.unread_attr("Skills", "showLegacyGems") == Some("true");
@@ -352,21 +368,26 @@ fn list_valid_supports(read: &Read) -> Result<Value> {
             continue;
         }
         if (is_gem || !own.support_gems_only) && skill.accepts(read.game(), skills, own, imbued) {
-            rows.push(json!({
+            let mut row = json!({
                 "gemId": gem.id,
                 "name": gem.row.name,
                 "tier": gem.row.tier.filter(|tier| *tier > 0),
                 "req_level": needed,
                 "attr": gem.attribute(),
                 "socketed": held.contains(&gem.id.as_str()),
-            }));
+            });
+            if let Some(gain) = ranking.as_ref().and_then(|own| own.gain(&gem.id)) {
+                row["dps_delta"] = json!(gain);
+            }
+            rows.push(row);
         }
     }
-    rows.sort_by(|a, b| a["name"].as_str().cmp(&b["name"].as_str()));
+    let gain = |row: &Value| row.get("dps_delta").and_then(Value::as_f64);
+    rows.sort_by(|a, b| most_first(gain(a), gain(b)).then_with(|| a["name"].as_str().cmp(&b["name"].as_str())));
     if let Some(limit) = read.param_number("limit").filter(|limit| *limit > 0.0) {
         rows.truncate(limit as usize);
     }
-    let mut answer = json!({ "supports": rows, "characterLevel": build.level, "dpsField": null, "baseDps": null });
+    let mut answer = json!({ "supports": rows, "characterLevel": build.level, "dpsField": ranking.as_ref().map(|_| "CombinedDPS"), "baseDps": ranking.as_ref().map(|own| own.base) });
     if read.is_poe2() {
         answer["attributeCostPerSupport"] = 5.into();
     }

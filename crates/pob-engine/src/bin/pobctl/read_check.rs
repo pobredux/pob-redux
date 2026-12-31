@@ -254,7 +254,7 @@ fn cases(method: &str, build: &Build, native: &ReduxEngine, file: &Path) -> Vec<
         }
         "gem_search" => {
             let groups = build.active_skill_set_ref().map_or(0, |set| set.groups.len()).min(8);
-            let mut calls = vec![json!({ "limit": 3000 }), json!({ "query": "fire:-spell", "limit": 3000 }), json!({ "query": "aoe", "limit": 3000, "sortByUncut": true, "onlySupports": false })];
+            let mut calls = vec![json!({ "limit": 3000, "groupIndex": build.main_group_index() + 1, "sortByDps": true }), json!({ "limit": 3000 }), json!({ "query": "fire:-spell", "limit": 3000 }), json!({ "query": "aoe", "limit": 3000, "sortByUncut": true, "onlySupports": false })];
             calls.extend((1..=groups).map(|index| json!({ "groupIndex": index, "limit": 3000 })));
             calls.extend((1..=groups.min(2)).filter(|_| build.game == Game::Poe1).map(|index| json!({ "groupIndex": index, "limit": 3000, "imbued": true, "onlySupports": true, "validOnly": true })));
             calls

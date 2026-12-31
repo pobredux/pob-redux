@@ -1,5 +1,6 @@
 use rayon::prelude::*;
-use redux_core::{Build, Result, SocketGroup};
+use redux_core::{Build, Gem, Result, SocketGroup};
+use rustc_hash::FxHashMap;
 use serde_json::{json, Value};
 
 use super::{Answer, Read};
@@ -23,6 +24,52 @@ impl Read<'_> {
         let view = self.engine.view_of(build)?;
         let of_minion = view.outputs.minion.as_ref().and_then(|minion| minion.get("CombinedDPS"));
         Ok(of_minion.or_else(|| view.outputs.player.get(stat)).unwrap_or(0.0))
+    }
+}
+
+/// The damage of a build with each gem that a group could still take, and without any.
+pub(super) struct Ranking {
+    pub base: f64,
+    pub with: FxHashMap<String, f64>,
+}
+
+impl Ranking {
+    pub fn gain(&self, gem: &str) -> Option<f64> {
+        self.with.get(gem).map(|own| own - self.base)
+    }
+}
+
+impl Read<'_> {
+    pub(super) fn ranking(&self, build: &Build, place: usize, stat: &str) -> Result<Ranking> {
+        let skills = self.engine.skills();
+        let group = &build.active_skill_set_ref().ok_or_else(|| super::wrong("the build has no skill set"))?.groups[place];
+        let shown = self.shown_skills(build, place, group);
+        let quality = self.default_quality();
+        let mut candidates = Vec::new();
+        for gem in self.gem_book()?.gems.values() {
+            let Some(own) = gem.effect(self).filter(|own| !own.hidden) else { continue };
+            let is_scored = if own.support { shown.iter().any(|skill| skill.accepts(self.game(), skills, own, false)) } else { own.has_global_effect() };
+            if is_scored {
+                let level = self.default_level(gem);
+                let added = Gem {
+                    gem_id: gem.row.game_id.clone(),
+                    variant_id: gem.row.variant.clone(),
+                    skill_id: gem.row.effect.clone(),
+                    name_spec: gem.row.name.clone(),
+                    level,
+                    quality,
+                    count: 1,
+                    enabled: true,
+                    enable_global: [true, true],
+                    ..Gem::default()
+                };
+                candidates.push((gem.id.clone(), added));
+            }
+        }
+        let base = self.damage_of(build, stat)?;
+        let scored = |(id, gem): (String, Gem)| Ok((id, self.damage_of(&changed(build, place, |group| group.gems.push(gem)), stat)?));
+        let with = self.engine.with_calc_threads(|| candidates.into_par_iter().map(scored).collect::<Result<FxHashMap<_, _>>>())??;
+        Ok(Ranking { base, with })
     }
 }
 

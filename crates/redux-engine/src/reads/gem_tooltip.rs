@@ -549,7 +549,7 @@ impl Writer<'_, '_> {
 
 impl<'b> Read<'b> {
     /// The level that the Skills tab gives a gem when it is added.
-    fn default_level(&self, listed: &ListedGem) -> u32 {
+    pub(super) fn default_level(&self, listed: &ListedGem) -> u32 {
         let most = listed.max_level;
         let is_plus = || self.gem_book().is_ok_and(|book| book.skills.get(&listed.row.effect).is_some_and(|own| own.plus_version_of.is_some()));
         match self.unread_attr("Skills", "defaultGemLevel").unwrap_or("normalMaximum") {
@@ -565,6 +565,10 @@ impl<'b> Read<'b> {
         }
     }
 
+    pub(super) fn default_quality(&self) -> u32 {
+        self.unread_attr("Skills", "defaultGemQuality").and_then(|own| own.parse::<f64>().ok()).unwrap_or(0.0).clamp(0.0, 23.0) as u32
+    }
+
     /// A gem that is in no group.
     fn loose_gem(&self, name: &str) -> Result<ShownGem<'b>> {
         let book = self.gem_book()?;
@@ -572,7 +576,7 @@ impl<'b> Read<'b> {
         let named = || book.gems.values().filter(is_shown).find(|own| own.row.name.eq_ignore_ascii_case(name));
         let listed = book.gems.get(name).or_else(named).ok_or_else(|| wrong(format!("unknown gem {name}; see list_gems")))?;
         let level = self.default_level(listed);
-        let quality = self.unread_attr("Skills", "defaultGemQuality").and_then(|own| own.parse::<f64>().ok()).unwrap_or(0.0).clamp(0.0, 23.0) as u32;
+        let quality = self.default_quality();
         let gem = Gem { level, quality, name_spec: listed.row.name.clone(), skill_id: listed.row.effect.clone(), enabled: true, count: 1, ..Gem::default() };
         Ok(ShownGem { listed, is_max: level >= listed.max_level, gem, standing: None, minion: None, skill: None })
     }

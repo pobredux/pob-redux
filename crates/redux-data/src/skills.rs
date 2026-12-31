@@ -472,12 +472,18 @@ impl GrantedEffectDef {
         self.base_flags.iter().any(|t| t == f)
     }
 
+    pub fn is_awakened_form_of(&self, other: &Self) -> bool {
+        self.id != other.id && self.id.replacen("Awakened", "", 1) == other.id
+    }
+
     pub fn has_global_effect(&self) -> bool {
         // The stats of these shields map to nothing here because their own rule reads them.
         matches!(self.id.as_str(), "MoltenShell" | "VaalMoltenShell")
             || std::iter::once(&self.local_stat_map)
             .chain(self.extra_stat_sets.iter().map(|set| &set.local_stat_map))
             .flat_map(|map| map.values().flatten())
+            .chain(&self.base_mods)
+            .chain(self.extra_stat_sets.iter().flat_map(|set| &set.base_mods))
             .any(|m| {
                 matches!(
                     m,
