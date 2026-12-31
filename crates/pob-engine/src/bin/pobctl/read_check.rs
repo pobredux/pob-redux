@@ -244,6 +244,10 @@ fn cases(method: &str, build: &Build, native: &ReduxEngine, file: &Path) -> Vec<
             let nodes = some_nodes(build, native).into_iter();
             nodes.map(|id| json!({ "node": id, "legacy": id % 2 == 0 })).chain([json!({}), json!({ "node": 1 })]).collect()
         }
+        "gem_toggle_dps" | "skill_choice_damage" => {
+            let groups = build.active_skill_set_ref().map_or(0, |set| set.groups.len());
+            (0..=groups).map(|index| json!({ "groupIndex": index })).collect()
+        }
         "list_valid_supports" => {
             let groups = build.active_skill_set_ref().map_or(0, |set| set.groups.len());
             (0..=groups + 1).map(|index| json!({ "groupIndex": index })).chain([json!({ "groupIndex": 1, "imbued": true })]).collect()

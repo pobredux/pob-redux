@@ -326,9 +326,8 @@ fn list_gems(read: &Read) -> Result<Value> {
 fn list_valid_supports(read: &Read) -> Result<Value> {
     let on = |name: &str| read.params.get(name).and_then(Value::as_bool) == Some(true);
     let build = read.settled();
-    let unknown = || super::wrong(format!("unknown socket group index {}", read.params.get("groupIndex").map_or("nil".into(), Value::to_string)));
-    let place = read.param_number("groupIndex").and_then(|own| (own as usize).checked_sub(1)).ok_or_else(unknown)?;
-    let group = build.active_skill_set_ref().and_then(|set| set.groups.get(place)).ok_or_else(unknown)?;
+    let place = read.group_place(&build)?;
+    let group = &build.active_skill_set_ref().ok_or_else(|| super::wrong("the build has no skill set"))?.groups[place];
     let Some(skill) = read.picker(&build)?.skill else { return Ok(json!({ "supports": [] })) };
     let imbued = on("imbued");
     if imbued && read.is_poe2() {

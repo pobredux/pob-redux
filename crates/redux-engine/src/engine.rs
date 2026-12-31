@@ -417,7 +417,7 @@ impl ReduxEngine {
         Ok(self.ensure_numbers(&mut st))
     }
 
-    fn calculates_mercenary(&self, build: &Build) -> Result<()> {
+    pub(crate) fn calculates_mercenary(&self, build: &Build) -> Result<()> {
         redux_calc::uncalculated_mercenary(build, &self.skills).map_or(Ok(()), |reason| Err(Error::Backend(reason.into())))
     }
 
@@ -574,6 +574,12 @@ impl ReduxEngine {
         st.output.get_or_insert_with(|| view.out.clone());
         st.sidebar = Some(view.clone());
         Ok(view)
+    }
+
+    /// The calculation of a build that is not the open one.
+    pub(crate) fn view_of(&self, build: &Build) -> Result<CalcedView> {
+        self.calculates_mercenary(build)?;
+        Ok(self.recorded(build, Arc::new(self.base_of(build))))
     }
 
     fn recorded(&self, build: &Build, base: Arc<CalcedBase>) -> CalcedView {
