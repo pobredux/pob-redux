@@ -10,7 +10,7 @@ use serde_json::{json, Map, Value};
 use crate::lua_literal::{Expression, LuaLiteral, LuaTable};
 use crate::{Error, Result};
 
-fn text_of(path: &Path) -> Result<String> {
+pub(crate) fn text_of(path: &Path) -> Result<String> {
     std::fs::read_to_string(path).map_err(|e| Error::InvalidPack(format!("{}: {e}", path.display())))
 }
 
@@ -344,6 +344,7 @@ fn json_of(value: &LuaLiteral) -> Option<Value> {
         LuaLiteral::Bool(own) => json!(own),
         LuaLiteral::Number(own) => json!(own),
         LuaLiteral::Text(own) => json!(own),
+        LuaLiteral::Code(own) if own.starts_with("SkillType.") => json!(own.trim_start_matches("SkillType.").trim()),
         LuaLiteral::Table(own) if own.fields.is_empty() => own.list.iter().filter_map(json_of).collect(),
         LuaLiteral::Table(own) => own.fields.iter().filter_map(|(name, value)| Some((name.clone(), json_of(value)?))).collect::<Map<_, _>>().into(),
         LuaLiteral::Nil | LuaLiteral::Code(_) => return None,

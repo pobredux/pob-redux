@@ -5,6 +5,7 @@ mod build_info;
 mod loadouts;
 mod clusters;
 mod config_options;
+mod config_visibility;
 mod gem_lists;
 mod gems;
 mod jewels;
@@ -19,6 +20,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock};
 
 use redux_core::{Build, Error, Game, PassiveSpec, Result};
+use redux_data::line_uses::LineUses;
 use redux_data::words::{ChangedPassives, ClusterWords, ConfigWords, PassiveMods, UnreadLines};
 use rustc_hash::FxHashMap;
 use serde_json::Value;
@@ -51,7 +53,7 @@ pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins
 
 type Answer = fn(&Read) -> Result<Value>;
 
-const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, skills::METHODS, gem_lists::METHODS, tree_state::METHODS, node_reads::METHODS];
+const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, tree_state::METHODS, node_reads::METHODS];
 
 pub fn methods() -> impl Iterator<Item = &'static str> {
     AREAS.iter().copied().flatten().map(|&(name, _)| name)
@@ -74,6 +76,7 @@ pub(crate) struct Words {
     clusters: OnceLock<ClusterWords>,
     gems: OnceLock<gems::GemBook>,
     changed_passives: OnceLock<ChangedPassives>,
+    line_uses: OnceLock<LineUses>,
 }
 
 /// The value of a cell, filled when it is empty. A failure is not kept.
@@ -92,6 +95,10 @@ impl Words {
 
     fn config(&self) -> Result<&ConfigWords> {
         filled(&self.config, self.source.as_ref(), WordsSource::config)
+    }
+
+    fn line_uses(&self) -> Result<&LineUses> {
+        filled(&self.line_uses, self.source.as_ref(), WordsSource::line_uses)
     }
 
     fn changed_passives(&self) -> Result<&ChangedPassives> {

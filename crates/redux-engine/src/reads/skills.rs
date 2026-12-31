@@ -135,12 +135,25 @@ impl<'a> Read<'a> {
         self.group_reader(build, &[]).skills_of(group)
     }
 
+    /// The lines of the taken passives and of the worn items.
+    fn lines_on<'b>(on: &'b ShownTree, build: &'b Build) -> impl Iterator<Item = String> + 'b {
+        let taken = on.taken.iter().filter_map(|&id| on.node(id)).flat_map(|node| node.lines);
+        let worn = build.equipped_items().into_iter().flat_map(|(_, item)| item.all_mod_lines().map(|line| line.text.clone()));
+        taken.chain(worn)
+    }
+
+    /// Those lines and the custom modifiers that are on.
+    pub(super) fn active_lines(&self, build: &Build) -> Result<Vec<String>> {
+        let on = self.shown_tree()?;
+        let custom = build.active_config_set_ref().into_iter().flat_map(|set| &set.custom_mods).filter(|block| block.enabled);
+        let custom = custom.flat_map(|block| block.text.lines()).map(|line| line.trim().to_string());
+        Ok(Self::lines_on(&on, build).chain(custom).collect())
+    }
+
     fn groups<'b>(&'b self, build: &'b Build) -> Result<Groups<'b>> {
         let main = build.main_group_index();
         let on = self.shown_tree()?;
-        let taken = on.taken.iter().filter_map(|&id| on.node(id)).flat_map(|node| node.lines);
-        let worn = build.equipped_items().into_iter().flat_map(|(_, item)| item.all_mod_lines().map(|line| line.text.clone()));
-        let lines: Vec<String> = taken.chain(worn).map(|line| line.to_lowercase()).collect();
+        let lines: Vec<String> = Self::lines_on(&on, build).map(|line| line.to_lowercase()).collect();
         let reader = self.group_reader(build, &lines);
         let own = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
         let list = own.iter().enumerate().map(|(index, group)| {
