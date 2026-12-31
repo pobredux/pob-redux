@@ -33,6 +33,8 @@ const BARBS: [(&str, &str); 3] = [
 ];
 
 /// Skills that a line of a passive or an item adds to every minion.
+const ADDED_BY_SUPPORTS: [(&str, &str); 2] = [("SupportInfernalLegion", "InfernalLegion"), ("SupportMinionInstability", "MinionInstability")];
+
 const ADDED_TO_MINIONS: [(&str, &str); 3] = [
     ("minions explode when reduced to low life", "MinionInstability"),
     ("your minions spread caustic ground on death", "SiegebreakerCausticGround"),
@@ -130,7 +132,8 @@ impl GroupReader<'_> {
         }
         skill.socketed_skills = skill.minion_skills.len();
         skill.minion_skills.extend(minion.skills.iter().filter(|id| self.skills.effects.contains_key(*id)).cloned());
-        skill.minion_skills.extend(supports.iter().filter(|support| support.id.starts_with("SupportInfernalLegion")).map(|_| "InfernalLegion".to_string()));
+        let of_supports = supports.iter().filter_map(|support| ADDED_BY_SUPPORTS.iter().find(|(start, _)| support.id.starts_with(start)));
+        skill.minion_skills.extend(of_supports.map(|(_, id)| id.to_string()).filter(|id| self.skills.effects.contains_key(id)));
         let added = ADDED_TO_MINIONS.iter().filter(|(start, _)| self.lines.iter().any(|line| line.starts_with(start)));
         skill.minion_skills.extend(added.map(|(_, id)| id.to_string()).filter(|id| self.skills.effects.contains_key(id)));
         if skill.minion_skills.is_empty() {
