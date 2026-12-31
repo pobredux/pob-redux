@@ -72,6 +72,8 @@ fn socketed(gems: &[Gem]) -> impl Iterator<Item = (usize, &Gem)> {
     gems.iter().enumerate().filter(|(_, gem)| !gem.imbued)
 }
 
+const THORNS_SKILLS: [&str; 3] = ["ScavengedPlatingPlayer", "SupportMorrigansInsight", "SupportCracklingBarrierPlayer"];
+
 fn kept_number(group: &SocketGroup, name: &str) -> Option<u32> {
     group.unread.attrs.iter().find(|(own, _)| own == name).and_then(|(_, value)| value.parse().ok())
 }
@@ -99,6 +101,50 @@ fn usable_level(info: &GemInfo, effect: Option<&GrantedEffectDef>, character: u3
 }
 
 impl Session {
+    /// Thorns and exploding enemies have a group of their own for as long as something gives them.
+    pub(super) fn settle_reactions(&mut self) -> Result<()> {
+        let poe2 = self.game() == Game::Poe2;
+        let explosions = self.engine.explosion_sources(&self.build);
+        let own_thorns = |group: &SocketGroup| {
+            group.source.as_deref() != Some("Thorns") && group.enabled && group.gems.iter().any(|gem| gem.enabled && THORNS_SKILLS.contains(&gem.skill_id.as_str()))
+        };
+        let thorns = poe2 && (self.engine.deals_thorns()? || self.skill_set()?.groups.iter().any(own_thorns));
+        let before = self.skill_set()?.groups.iter().map(|group| (group.source.clone(), group.gems.len())).collect::<Vec<_>>();
+        for (source, label, skill, count) in [("Explode", "On Kill Monster Explosion", "EnemyExplode", explosions), ("Thorns", "Thorns", "ThornsPlayer", usize::from(thorns))] {
+            let place = self.skill_set()?.groups.iter().position(|group| group.source.as_deref() == Some(source));
+            match place {
+                Some(index) if count == 0 => self.drop_group(index)?,
+                None if count == 0 => {}
+                _ => {
+                    let groups = self.groups_mut()?;
+                    let index = place.unwrap_or_else(|| {
+                        let known = SocketGroup { label: label.into(), source: Some(source.into()), enabled: true, main_active_skill: 1, ..Default::default() };
+                        groups.push(known);
+                        groups.len() - 1
+                    });
+                    let gem = Gem { skill_id: skill.into(), level: 1, count: 1, enabled: true, enable_global: [true; 2], ..Default::default() };
+                    groups[index].gems.resize(count, gem);
+                }
+            }
+        }
+        let after = self.skill_set()?.groups.iter().map(|group| (group.source.clone(), group.gems.len()));
+        if after.eq(before) {
+            return Ok(());
+        }
+        self.engine.set_build(self.build.clone())
+    }
+
+    fn drop_group(&mut self, index: usize) -> Result<()> {
+        let (main, calcs) = (self.build.main_group_index(), calcs_input(&self.build, "skill_number").map_or(0, |own| (own as usize).saturating_sub(1)));
+        let groups = self.groups_mut()?;
+        groups.remove(index);
+        let last = groups.len().saturating_sub(1);
+        let moved = |own: usize| if own > index { own - 1 } else { own }.min(last);
+        self.build.main_socket_group = moved(main) as u32 + 1;
+        set_calcs_group(&mut self.build, moved(calcs));
+        Ok(())
+    }
+
     fn effect_of(&self, gem: &Gem) -> Option<&GrantedEffectDef> {
         self.engine.skills().resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec)
     }

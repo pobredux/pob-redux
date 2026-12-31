@@ -888,6 +888,14 @@ impl CalcedBase {
         charm_slots(&self.mod_db, &self.stats, &self.ctx)
     }
 
+    pub fn deals_thorns(&self) -> bool {
+        let s = &self.stats;
+        let deals = |own: &Modifier| own.ty == ModType::Base && own.flags.contains(ModFlags::THORNS);
+        [s.phys_min, s.phys_max, s.fire_min, s.fire_max, s.cold_min, s.cold_max, s.lightning_min, s.lightning_max, s.chaos_min, s.chaos_max]
+            .into_iter()
+            .any(|stat| self.mod_db.slice(stat).iter().any(deals))
+    }
+
     pub fn minion_skill(&self) -> Option<(u32, &SkillInput)> {
         self.minion.as_ref().map(|minion| (minion.base.level, &minion.base.skill))
     }

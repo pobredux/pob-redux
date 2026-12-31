@@ -27,8 +27,8 @@ fn follow_gem(gem: &mut Gem) {
     gem.unread.xml.extend(sets.chain(lookups));
 }
 
-/// A gem without minions keeps no choice of one.
-pub(super) fn settle_minions(build: &mut Build, skills: &SkillDatabase) {
+/// A gem without minions or parts keeps no choice of one.
+pub(super) fn settle_gems(build: &mut Build, skills: &SkillDatabase) {
     let active = build.active_skill_set;
     let gear: Vec<u32> = build.item_sets.iter().map(|set| set.id).collect();
     let groups = build.skill_sets.iter_mut().filter(|set| set.id == active).flat_map(|set| &mut set.groups).filter(|group| group.enabled);
@@ -39,6 +39,11 @@ pub(super) fn settle_minions(build: &mut Build, skills: &SkillDatabase) {
         if !summons && !grants_more {
             (gem.skill_minion, gem.skill_minion_item_set, gem.skill_minion_skill) = (None, None, None);
         }
+        gem.skill_part = match own.parts_area.len() as u32 {
+            0 | 1 if grants_more => gem.skill_part,
+            0 | 1 => None,
+            count => gem.skill_part.map(|part| part.min(count)),
+        };
         if gem.skill_minion_item_set.is_some_and(|own| !gear.contains(&own)) {
             gem.skill_minion_item_set = gear.first().copied();
         }

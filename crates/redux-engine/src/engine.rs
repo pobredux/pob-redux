@@ -427,9 +427,26 @@ impl ReduxEngine {
 
     /// The stats of the open build after each change, calculated in parallel. The open build stays as it is.
     pub fn charm_slots(&self) -> Result<usize> {
-        let swaps = self.swap_base()?;
-        let build = swaps.build();
-        Ok(self.compile(build, self.tree_for_build(build), self.base_attrs_for(build)).charm_slots())
+        let mut st = self.state.lock().map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
+        Ok(self.ensure_calced(&mut st).0.charm_slots())
+    }
+
+    pub fn deals_thorns(&self) -> Result<bool> {
+        let mut st = self.state.lock().map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
+        Ok(self.ensure_calced(&mut st).0.deals_thorns())
+    }
+
+    /// How many items and passives make killed enemies explode.
+    pub fn explosion_sources(&self, build: &Build) -> usize {
+        let explodes = |line: &str| {
+            line.to_ascii_lowercase().contains("explode") && self.parser.parse_line(line, 0).mods.iter().any(|own| self.parser.stats.explode.contains(&own.stat))
+        };
+        let tree = self.tree_for_build(build);
+        let lines = build.active_spec_ref().map(|spec| spec.resolved_stat_lines(tree, build.active_weapon_set(), &build.class_name, &build.ascend_class_name));
+        let passives: std::collections::BTreeSet<_> = lines.into_iter().flatten().filter(|(_, line)| explodes(line)).map(|(node, _)| node).collect();
+        let worn = build.active_item_set_ref().into_iter().flat_map(|set| set.slots.values()).filter_map(|id| build.items.get(id));
+        let gear = worn.chain(build.socketed_jewels().into_iter().map(|(_, jewel)| jewel));
+        passives.len() + gear.filter(|item| item.all_mod_lines().any(|line| explodes(&line.text))).count()
     }
 
     pub fn numbers_with(&self, changes: &[ItemChange], full_dps: bool) -> Result<Vec<Result<SavedNumbers>>> {

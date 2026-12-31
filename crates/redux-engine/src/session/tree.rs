@@ -213,8 +213,13 @@ impl Session {
 
     fn deallocate(&mut self, id: NodeId) {
         let is_start = self.tree().node_by_id(id).is_some_and(|node| matches!(node.kind, NodeKind::ClassStart | NodeKind::AscendancyStart));
-        if let Ok(spec) = self.spec_mut().map(|spec| (!is_start).then_some(spec)) {
-            remove(spec, id);
+        if is_start {
+            return;
+        }
+        let with = redux_calc::dependents(&self.build, self.tree(), id);
+        let mut spec = self.spec_mut().ok();
+        for own in with.into_iter().chain([id]) {
+            remove(spec.as_deref_mut(), own);
         }
     }
 

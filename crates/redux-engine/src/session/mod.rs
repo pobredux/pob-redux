@@ -169,7 +169,8 @@ impl Session {
             self.follow_from(before);
         }
         self.engine.set_build(self.build.clone())?;
-        self.drop_charms()
+        self.drop_charms()?;
+        self.settle_reactions()
     }
 
     fn follow_from(&mut self, before: &Build) {
@@ -182,7 +183,7 @@ impl Session {
         self.dress_companion();
         let build = &mut self.build;
         let tree = self.engine.tree_for_build(build);
-        calcs::settle_minions(build, self.engine.skills());
+        calcs::settle_gems(build, self.engine.skills());
         calcs::settle_main_choice(build, self.engine.skills());
         calcs::follow_main_view(build);
         calcs::show_gods(build);
