@@ -13,11 +13,12 @@ pub(super) struct AppOptions {
     pub gem_quality: f64,
     pub level: f64,
     affix_quality: f64,
+    pub campaign_rewards: Option<String>,
 }
 
 impl Default for AppOptions {
     fn default() -> Self {
-        Self { shows_thousands: true, thousands: ",".into(), decimal: ".".into(), gem_quality: 0.0, level: 1.0, affix_quality: 0.5 }
+        Self { shows_thousands: true, thousands: ",".into(), decimal: ".".into(), gem_quality: 0.0, level: 1.0, affix_quality: 0.5, campaign_rewards: None }
     }
 }
 
@@ -30,6 +31,7 @@ fn get(session: &mut Session, _: &Value) -> Result<Value> {
         "defaultGemQuality": own.gem_quality,
         "defaultCharLevel": own.level,
         "defaultItemAffixQuality": own.affix_quality,
+        "campaignRewards": own.campaign_rewards,
     } }))
 }
 
@@ -48,6 +50,7 @@ fn set(session: &mut Session, params: &Value) -> Result<Value> {
     own.gem_quality = asked(params, "defaultGemQuality", "number", Value::as_f64)?.unwrap_or(own.gem_quality);
     own.level = asked(params, "defaultCharLevel", "number", Value::as_f64)?.unwrap_or(own.level);
     own.affix_quality = asked(params, "defaultItemAffixQuality", "number", Value::as_f64)?.unwrap_or(own.affix_quality);
+    own.campaign_rewards = asked(params, "campaignRewards", "string", text)?.or(own.campaign_rewards);
     session.options = own;
     get(session, params)
 }

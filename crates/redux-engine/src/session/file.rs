@@ -259,6 +259,9 @@ fn new_build(session: &mut Session, params: &Value) -> Result<Value> {
     if class.is_some() || ascendancy.is_some() || secondary.is_some() {
         session.call("select_class", &json!({ "classId": class, "ascendClassId": ascendancy, "secondaryAscendClassId": secondary, "resetTree": true }))?;
     }
+    if matches!(params["withoutRewards"], Value::Null | Value::Bool(false)) {
+        session.start_build_with_rewards()?;
+    }
     let usual = session.options.level.clamp(1.0, 100.0);
     if !params["level"].is_null() {
         session.call("set_level", params)?;

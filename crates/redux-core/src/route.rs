@@ -134,6 +134,11 @@ impl<'a> Routes<'a> {
         links.iter().map(|&at| self.place(at)).filter(|place| !place.start).map(|place| place.id)
     }
 
+    pub fn next_to(&self, id: NodeId) -> impl Iterator<Item = NodeId> + '_ {
+        let links = self.find(id).map_or(&[][..], |at| &self.place(at).links);
+        links.iter().map(|&at| self.place(at).id)
+    }
+
     fn joined(&self, extra: &[u32]) -> Vec<bool> {
         let mut joined = vec![false; self.places.len()];
         if !self.places.iter().any(|place| place.leapt && place.taken.is_some()) {

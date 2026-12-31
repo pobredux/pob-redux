@@ -3,6 +3,7 @@
 
 mod bosses;
 mod build_info;
+mod calcs_tab;
 mod loadouts;
 mod clusters;
 mod codes;
@@ -14,6 +15,7 @@ mod facets;
 mod gem_lists;
 mod gem_tooltip;
 mod gems;
+pub(crate) mod host;
 mod items;
 mod keystones;
 mod jewels;
@@ -21,12 +23,13 @@ mod minions;
 mod names;
 mod node_reads;
 mod nodes;
-mod overview;
+pub(crate) mod overview;
 mod path;
 mod plan;
 mod planner;
 mod progress;
 mod requirements;
+pub(crate) mod rewards;
 mod sanity;
 mod sets;
 mod sidebar;
@@ -84,7 +87,7 @@ pub use items::{compare_models, ItemState, ModelComparison, ModelDifference};
 
 type Answer = fn(&Read) -> Result<Value>;
 
-const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS, damage::METHODS, sidebar::METHODS, comparison::METHODS, facets::METHODS, plan::METHODS, items::METHODS, summary::METHODS, sanity::METHODS, names::METHODS];
+const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS, damage::METHODS, sidebar::METHODS, comparison::METHODS, facets::METHODS, plan::METHODS, items::METHODS, summary::METHODS, sanity::METHODS, names::METHODS, host::METHODS, calcs_tab::METHODS, rewards::METHODS];
 
 pub fn methods() -> impl Iterator<Item = &'static str> {
     AREAS.iter().copied().flatten().map(|&(name, _)| name)

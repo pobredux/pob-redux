@@ -715,7 +715,14 @@ impl Session {
                 continue;
             }
             let old = tree.index.or(tree.from).and_then(|index| self.build.specs.get(index)).cloned();
-            let mut spec = old.unwrap_or_else(|| PassiveSpec { allocated: starts.iter().copied().collect(), ..class.clone() });
+            let mut spec = match old {
+                Some(old) => old,
+                None => {
+                    let mut fresh = PassiveSpec { allocated: starts.iter().copied().collect(), ..class.clone() };
+                    self.start_with_rewards(&mut fresh)?;
+                    fresh
+                }
+            };
             if tree.title != shown(spec.title.as_deref()) {
                 spec.title = Some(tree.title.clone());
             }
