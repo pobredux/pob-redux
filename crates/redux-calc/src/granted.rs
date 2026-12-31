@@ -280,7 +280,12 @@ fn restored(set: &mut SkillSet, grant: &Grant, skills: &SkillDatabase) -> Option
     Some(group)
 }
 
-/// The group a grant takes, and the group that goes because that one replaces it.
+/// As many minions as a granted skill asks for and gives without Spirit.
+fn free_minions(effect: &GrantedEffectDef) -> Option<u32> {
+    let constant = |name: &str| effect.constant_stats.iter().find(|(stat, _)| stat == name).map(|(_, value)| *value as u32);
+    effect.has_skill_type("MultipleReservation").then(|| Some(constant("skill_desired_initial_amount")?.min(constant("first_X_minions_have_0_base_spirit_reservation")?)))?
+}
+
 fn level_in_table(effect: &GrantedEffectDef, level: u32) -> u32 {
     if effect.levels.contains_key(&level) {
         return level;
@@ -289,6 +294,7 @@ fn level_in_table(effect: &GrantedEffectDef, level: u32) -> u32 {
     if known > 0 { level.clamp(1, known) } else { effect.levels.keys().min().copied().unwrap_or(level) }
 }
 
+/// The group a grant takes, and the group that goes because that one replaces it.
 fn matching(build: &Build, set: &SkillSet, grant: &Grant, taken: &[bool], (sets, opened): (u32, bool), skills: &SkillDatabase) -> (Option<usize>, Option<usize>) {
     let same_skill = |group: &SocketGroup| group.gems.first().is_some_and(|gem| gem.skill_id == grant.skill_id);
     let owned = |group: &SocketGroup| group.source.as_deref() == Some(&grant.source) && group.slot == grant.slot && same_skill(group);
@@ -375,7 +381,8 @@ fn regrant(build: &mut Build, calcs_group: &mut usize, opened: bool, tree: &Pass
         }
         let at = found.unwrap_or_else(|| {
             let known = (game == Game::Poe2).then(|| restored(set, grant, skills)).flatten();
-            set.groups.push(known.unwrap_or_else(|| SocketGroup { enabled: true, main_active_skill: 1, ..Default::default() }));
+            let group_count = skills.effects.get(&grant.skill_id).and_then(free_minions).filter(|_| game == Game::Poe2);
+            set.groups.push(known.unwrap_or_else(|| SocketGroup { enabled: true, main_active_skill: 1, group_count, ..Default::default() }));
             kept.push(false);
             set.groups.len() - 1
         });
