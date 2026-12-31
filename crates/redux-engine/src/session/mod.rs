@@ -5,6 +5,7 @@ mod companion;
 mod config;
 mod file;
 mod gear;
+mod options;
 pub(crate) mod progress;
 mod sets;
 mod skills;
@@ -25,7 +26,7 @@ const UNDO_STEPS: usize = 50;
 type Method = fn(&mut Session, &Value) -> Result<Value>;
 
 const AREAS: &[&[(&str, Method)]] =
-    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, config::METHODS, sets::METHODS];
+    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, config::METHODS, sets::METHODS, options::METHODS];
 
 pub struct Session {
     engine: ReduxEngine,
@@ -41,6 +42,7 @@ pub struct Session {
     companion: companion::Companion,
     /// The charm slots each item set last had.
     charm_limits: rustc_hash::FxHashMap<u32, u32>,
+    options: options::AppOptions,
     undo: Vec<Build>,
     redo: Vec<Build>,
 }
@@ -80,6 +82,7 @@ impl Session {
             refit: Refit::InUse,
             charm_limits: Default::default(),
             companion: Default::default(),
+            options: Default::default(),
             undo: Vec::new(),
             redo: Vec::new(),
         };
