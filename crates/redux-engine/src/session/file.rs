@@ -176,10 +176,7 @@ impl Session {
         super::calcs::take_gods(&mut self.build);
         super::calcs::start_on_main_skill(&mut self.build);
         let before = self.build.clone();
-        self.refit = redux_calc::Refit::Every;
-        let settled = self.settle(&before);
-        self.refit = redux_calc::Refit::InUse;
-        settled?;
+        self.settle(&before)?;
         self.trees = self.build.specs.iter().map(TreeHistory::new).collect();
         (self.name, self.file) = (name.into(), file);
         self.attribute = redux_core::spec::AttributeChoice::Str;

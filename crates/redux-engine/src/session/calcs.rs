@@ -30,6 +30,7 @@ fn follow_gem(gem: &mut Gem) {
 /// A gem without minions keeps no choice of one.
 pub(super) fn settle_minions(build: &mut Build, skills: &SkillDatabase) {
     let active = build.active_skill_set;
+    let gear: Vec<u32> = build.item_sets.iter().map(|set| set.id).collect();
     let groups = build.skill_sets.iter_mut().filter(|set| set.id == active).flat_map(|set| &mut set.groups).filter(|group| group.enabled);
     for gem in groups.flat_map(|group| &mut group.gems).filter(|gem| gem.enabled) {
         let Some(own) = skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec).filter(|own| !own.support) else { continue };
@@ -37,6 +38,9 @@ pub(super) fn settle_minions(build: &mut Build, skills: &SkillDatabase) {
         let summons = !own.minion_list.is_empty() || own.name.starts_with("Spectre") || own.name.starts_with("Companion") || own.id.starts_with("RaiseSpectre");
         if !summons && !grants_more {
             (gem.skill_minion, gem.skill_minion_item_set, gem.skill_minion_skill) = (None, None, None);
+        }
+        if gem.skill_minion_item_set.is_some_and(|own| !gear.contains(&own)) {
+            gem.skill_minion_item_set = gear.first().copied();
         }
     }
 }

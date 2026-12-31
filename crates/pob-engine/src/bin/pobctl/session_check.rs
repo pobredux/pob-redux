@@ -74,8 +74,8 @@ fn by_element(pob: &BTreeMap<String, String>, native: &BTreeMap<String, String>)
     for (key, text) in pob.iter().map(|entry| (entry, native)).chain(native.iter().map(|entry| (entry, pob))).filter(|((key, _), other)| !other.contains_key(*key)).map(|(entry, _)| entry) {
         let own = element(key);
         let (side, held, other) = if pob.contains_key(key) { ("PoB", pob, native) } else { ("native", native, pob) };
-        // PoB writes the first minion of a skill once a calculation reached it.
-        if side == "PoB" && key.contains(".skillMinion") {
+        // PoB writes the first minion and part of a skill once a calculation reached it.
+        if side == "PoB" && (key.contains(".skillMinion") || key.contains(".skillPart") && text == "1") {
             continue;
         }
         if own != *key && other.contains_key(&own) {
@@ -160,10 +160,13 @@ impl Pair {
     fn check(&self, stage: &Value, corpus_dir: &Path, o: &Opts) -> Result<Vec<String>, Error> {
         let file = std::fs::read_to_string(stage_file(stage, corpus_dir))?;
         self.open(&file)?;
-        let mut out: Vec<String> = self.difference()?.into_iter().take(6).map(|at| format!("open: {at}")).collect();
+        let mut out: Vec<String> = self.difference()?.into_iter().map(|at| format!("open: {at}")).collect();
         if !out.is_empty() {
             self.open(&self.pob_xml()?)?;
         }
+        // PoB writes the text of its items anew when it opens a build. The save check compares what both read from it.
+        out.retain(|at| !at.contains("/Items/Item["));
+        out.truncate(6);
         let id = stage["id"].as_str().unwrap_or_default();
         let own = id.bytes().fold(o.seed, |seed, byte| seed.wrapping_mul(31).wrapping_add(u64::from(byte)));
         for step in 0..o.steps {

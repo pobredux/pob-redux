@@ -115,10 +115,23 @@ impl Session {
             if gem.name_spec.starts_with("Companion:") || gem.name_spec.starts_with("Spectre:") {
                 continue;
             }
+            let older = ["Fire", "Cold", "Lightning"].iter().find_map(|element| gem.gem_id.strip_suffix(&format!("SupportGem{element}Penetration")));
+            if let Some(path) = older.filter(|_| self.build.game == Game::Poe2) {
+                gem.gem_id = format!("{path}SupportGemElementalPenetration");
+                (gem.skill_id, gem.variant_id) = Default::default();
+            }
+            if !self.engine.skills().effects.contains_key(&gem.skill_id) {
+                if let Some(own) = self.info_of(gem).cloned() {
+                    (gem.gem_id, gem.skill_id, gem.variant_id) = (own.game_id, own.granted_effect_id, own.variant_id);
+                }
+            }
             let known = self.engine.skills().gem_for_variant(gem.variant_id.as_deref(), &gem.skill_id);
             let known = known.or_else(|| self.info_of(gem).filter(|own| gem.variant_id.is_none() || own.variant_id == gem.variant_id));
             if let Some(name) = known.map(|own| own.name.clone()) {
-                gem.name_spec = name;
+                // A spectre's own name fills the gap.
+                if !name.contains("{0}") {
+                    gem.name_spec = name;
+                }
             }
         }
         self.build.skill_sets = sets;

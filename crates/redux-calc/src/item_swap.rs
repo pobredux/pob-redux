@@ -1,6 +1,6 @@
 use redux_core::item::parse_item_text;
 use redux_core::{Build, Error, Game, Gem, Item, Node, NodeKind, PassiveTree, Result, SocketGroup};
-use redux_data::{GrantedEffectDef, ItemBaseIndex, SkillDatabase};
+use redux_data::{GrantedEffectDef, ItemBaseIndex, GemInfo, SkillDatabase};
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::env::{drop_lost_cluster_sockets, forbidden_notable, poe1_radius, poe2_conqueror_keystone_stats, POE2_CONQUEST_RADIUS};
@@ -306,9 +306,41 @@ pub(crate) fn poe2_granted_skill<'a>(line: &str, skills: &'a SkillDatabase) -> O
     if name == "Sorcery Ward" {
         return None;
     }
-    let gem = skills.resolve_effect("", "", None, name).filter(|effect| !effect.support);
-    let effect = gem.or_else(|| skills.effects.values().find(|effect| effect.from_item && !effect.support && effect.name == name))?;
-    Some((level.parse().ok()?, effect))
+    Some((level.parse().ok()?, skill_named(name, skills)?))
+}
+
+/// A unique item's own triggered copy of a skill.
+fn own_trigger(effect: &GrantedEffectDef) -> bool {
+    effect.from_item && effect.skill_types.iter().any(|own| own == "InbuiltTrigger")
+}
+
+/// The copy of a granted skill that the rest of the item asks for.
+pub(crate) fn poe2_variant_on<'a>(item: &Item, granted: &'a GrantedEffectDef, skills: &'a SkillDatabase) -> &'a GrantedEffectDef {
+    let lines: Vec<String> = item.all_mod_lines().map(|line| line.text.to_ascii_lowercase()).collect();
+    if item.name == "Byrnabas" {
+        let immune = |ailment: &str| lines.iter().any(|line| line.contains(ailment) && (line.contains("immune") || line.contains("cannot be")));
+        let own = match (immune("chill"), immune("shock")) {
+            (true, false) => "ByrnabasTornadoColdPlayer",
+            (false, true) => "ByrnabasTornadoLightningPlayer",
+            _ => return granted,
+        };
+        return if granted.id.starts_with("ByrnabasTornado") { skills.effects.get(own).unwrap_or(granted) } else { granted };
+    }
+    let name = granted.name.to_ascii_lowercase();
+    let triggers = |line: &String| line.starts_with(&format!("trigger {name} skill on ")) || line.starts_with(&format!("trigger {name} every "));
+    if !lines.iter().any(triggers) {
+        return granted;
+    }
+    let copies = skills.gems_by_id.values().filter_map(|gem| Some((gem, skills.effects.get(&gem.granted_effect_id)?)));
+    copies.filter(|(gem, effect)| own_trigger(effect) && gem.name.eq_ignore_ascii_case(&name)).max_by_key(|(gem, _)| &gem.id).map_or(granted, |(_, effect)| effect)
+}
+
+/// Of the gems that share a name, PoB takes the last one by id.
+fn skill_named<'a>(name: &str, skills: &'a SkillDatabase) -> Option<&'a GrantedEffectDef> {
+    let named = |gem: &&GemInfo, effect: &GrantedEffectDef| gem.name.eq_ignore_ascii_case(name) || effect.from_item && effect.name.eq_ignore_ascii_case(name);
+    let gems = skills.gems_by_id.values().filter_map(|gem| Some((gem, skills.effects.get(&gem.granted_effect_id)?)));
+    let gem = gems.filter(|(gem, effect)| !effect.support && named(gem, effect)).max_by_key(|(gem, effect)| (!own_trigger(effect), &gem.id)).map(|(_, effect)| effect);
+    gem.or_else(|| skills.effects.values().filter(|effect| effect.from_item && !effect.support && effect.name == name).min_by_key(|effect| &effect.id))
 }
 
 /// Reads lines such as "Trigger Level 20 Bone Offering when Hit" and "Curse Enemies with Despair on Hit".
