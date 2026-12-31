@@ -43,6 +43,8 @@ pub struct Node {
     pub pos: Option<(f64, f64)>,
     pub stats: Vec<String>,
     pub effect_options: FxHashMap<u32, Vec<String>>,
+    /// The options of a passive that shows one of several texts, in the order of the tree.
+    pub variant_names: Vec<(u32, String)>,
     pub class_options: FxHashMap<String, Vec<String>>,
     pub is_free_allocate: bool,
     pub apply_to_armour: bool,
@@ -399,6 +401,13 @@ impl PassiveTree {
             } else {
                 NodeKind::Normal
             };
+            let variants = raw_node.options.as_ref().filter(|_| raw_node.is_multiple_choice_variant).and_then(serde_json::Value::as_array);
+            let variant = |option: &serde_json::Value| {
+                let id = u32::try_from(option.get("effectId")?.as_u64()?).ok()?;
+                Some((id, option.get("name").and_then(serde_json::Value::as_str).unwrap_or_default().to_string()))
+            };
+            let variant_names: Vec<(u32, String)> = variants.into_iter().flatten().filter_map(variant).collect();
+            let first_variant = variant_names.first().map(|(id, _)| *id);
             let mut effect_options = FxHashMap::default();
             let mut class_options = FxHashMap::default();
             if let Some(opts) = &raw_node.options {
@@ -508,6 +517,7 @@ impl PassiveTree {
                     .map(str::to_string)
                     .collect(),
                 effect_options,
+                variant_names,
                 class_options,
                 is_free_allocate: raw_node.is_free_allocate,
                 apply_to_armour: raw_node.apply_to_armour,
@@ -521,9 +531,7 @@ impl PassiveTree {
                     campaign_reward: raw_node.is_campaign_reward,
                     choice: raw_node.is_multiple_choice,
                     choice_option: raw_node.is_multiple_choice_option,
-                    first_variant: raw_node.options.as_ref().filter(|_| raw_node.is_multiple_choice_variant).and_then(|options| {
-                        options.get(0)?.get("effectId")?.as_u64().and_then(|id| u32::try_from(id).ok())
-                    }),
+                    first_variant,
                 },
                 neighbors: Vec::new(),
             });

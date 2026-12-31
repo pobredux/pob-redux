@@ -5,7 +5,7 @@ use redux_data::{GrantedEffectDef, ItemBaseIndex, SkillDatabase};
 use rustc_hash::FxHashSet;
 
 use crate::env::forbidden_notable;
-use crate::gear_state::{resettle_weapon_sets, slot_suffix, Hands, MainSkill, SHAPESHIFT_ATTACKS};
+use crate::gear_state::{resettle_weapon_sets, with_settled_weapon_sets, slot_suffix, Hands, MainSkill, SHAPESHIFT_ATTACKS};
 use crate::gem_level::{highest_level_at, NATURAL_MAX_LEVEL};
 use crate::item_swap::{held_beside, poe1_triggered_skill, poe2_granted_skill};
 use crate::passive_radius::{drop_items_the_tree_forbids, poe1_supported_nodes, without_orphans};
@@ -298,11 +298,20 @@ pub fn off_hands_that_leave(build: &Build, slot: &str, item: Option<&Item>, tree
     held_beside(build, slot, item, Some(tree), Some(bases))
 }
 
+/// The groups whose weapon sets PoB checks again. The others are checked for the weapon set in use only.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum Refit {
+    #[default]
+    InUse,
+    Group(u32),
+    Every,
+}
+
 /// What follows from an edit: passives without a route, items the tree forbids and the skills that gear and passives grant.
 pub fn after_edit(
     build: &mut Build,
     calcs_group: &mut usize,
-    fits_weapon_sets: bool,
+    refit: Refit,
     tree: &PassiveTree,
     bases: Option<&ItemBaseIndex>,
     skills: &SkillDatabase,
@@ -316,20 +325,46 @@ pub fn after_edit(
         let supported = poe1_supported_nodes(build, tree, bases);
         let index = build.active_spec.saturating_sub(1);
         if let Some(spec) = build.specs.get_mut(index) {
-            spec.allocated.retain(|id| supported.contains(id) || tree.node_by_id(*id).is_none());
+            // Passives of a cluster jewel, from 65536 on, go with the jewel.
+            spec.allocated.retain(|id| supported.contains(id) || *id < 1 << 16 && tree.node_by_id(*id).is_none());
         }
     }
     regrant(build, calcs_group, tree, bases, skills);
-    if fits_weapon_sets && build.game == Game::Poe2 {
-        fit_weapon_sets(build, tree, bases, skills);
+    if build.game == Game::Poe2 {
+        fit_weapon_sets(build, refit, tree, bases, skills);
     }
 }
 
-fn fit_weapon_sets(build: &mut Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>, skills: &SkillDatabase) {
-    let fitted = resettle_weapon_sets(build.clone(), (build.main_group_index(), MainSkill::Stays), Some(tree), bases, skills);
+fn fit_weapon_sets(build: &mut Build, refit: Refit, tree: &PassiveTree, bases: Option<&ItemBaseIndex>, skills: &SkillDatabase) {
+    let every = (refit != Refit::InUse)
+        .then(|| resettle_weapon_sets(build.clone(), (build.main_group_index(), MainSkill::Stays), Some(tree), bases, skills));
+    let in_use = with_settled_weapon_sets(build, Some(tree), bases, skills);
     let index = build.skill_sets.iter().position(|set| set.id == build.active_skill_set).unwrap_or(0);
-    let Some((own, fitted)) = build.skill_sets.get_mut(index).zip(fitted.skill_sets.get(index)) else { return };
-    for (group, fitted) in own.groups.iter_mut().zip(&fitted.groups) {
-        group.excluded_weapon_sets = fitted.excluded_weapon_sets;
+    let Some(own) = build.skill_sets.get_mut(index) else { return };
+    for group in &mut own.groups {
+        let again = refit == Refit::Every || refit == Refit::Group(group.id);
+        let fitted = every.as_ref().filter(|_| again).unwrap_or(&in_use);
+        let fitted = fitted.skill_sets.get(index).and_then(|set| set.groups.iter().find(|own| own.id == group.id));
+        if let Some(fitted) = fitted {
+            group.excluded_weapon_sets = fitted.excluded_weapon_sets;
+        }
     }
+}
+
+/// The skills a group can use, each with the place of its gem.
+pub fn active_skills_of<'a>(group: &'a SocketGroup, skills: &'a SkillDatabase) -> Vec<(usize, &'a GrantedEffectDef)> {
+    group.gems.iter().enumerate().filter(|(_, gem)| gem.enabled).flat_map(|(index, gem)| skills_of_gem(gem, skills).map(move |effect| (index, effect))).collect()
+}
+
+fn skills_of_gem<'a>(gem: &'a Gem, skills: &'a SkillDatabase) -> impl Iterator<Item = &'a GrantedEffectDef> {
+    let own = skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec);
+    let mut granted: Vec<&GrantedEffectDef> = Vec::new();
+    if let Some(own) = own {
+        granted.extend(skills.granted_effects(&gem.gem_id, gem.variant_id.as_deref(), &own.id));
+        if !granted.iter().any(|known| known.id == own.id) {
+            granted.insert(0, own);
+        }
+    }
+    let counts = |(at, effect): &(usize, &GrantedEffectDef)| !effect.support && (!effect.has_global_effect() || gem.enable_global.get(*at).copied().unwrap_or(false));
+    granted.into_iter().enumerate().filter(counts).map(|(_, effect)| effect)
 }

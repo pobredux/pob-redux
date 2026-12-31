@@ -1,0 +1,223 @@
+//! A build the native engine owns: opened, edited, undone and saved without PoB. One file per area.
+
+mod config;
+mod file;
+mod gear;
+mod progress;
+mod sets;
+mod skills;
+mod tree;
+mod tree_view;
+
+use std::path::PathBuf;
+
+use redux_calc::Refit;
+use redux_core::{Build, Error, Game, Result, SkillSet, SocketGroup};
+use serde_json::Value;
+
+use crate::ReduxEngine;
+use tree::TreeHistory;
+
+const UNDO_STEPS: usize = 50;
+
+type Method = fn(&mut Session, &Value) -> Result<Value>;
+
+const AREAS: &[&[(&str, Method)]] =
+    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, config::METHODS, sets::METHODS];
+
+pub struct Session {
+    engine: ReduxEngine,
+    build: Build,
+    trees: Vec<TreeHistory>,
+    name: String,
+    file: Option<PathBuf>,
+    revision: u64,
+    generation: u64,
+    unsaved: bool,
+    attribute: redux_core::spec::AttributeChoice,
+    refit: Refit,
+    undo: Vec<Build>,
+    redo: Vec<Build>,
+}
+
+fn failed(text: impl Into<String>) -> Error {
+    Error::InvalidData(text.into())
+}
+
+fn number(value: &Value) -> Option<f64> {
+    value.as_f64().or_else(|| value.as_str()?.trim().parse().ok())
+}
+
+fn whole(value: &Value) -> Option<u32> {
+    number(value).filter(|n| n.fract() == 0.0 && *n >= 0.0 && *n <= f64::from(u32::MAX)).map(|n| n as u32)
+}
+
+fn place(value: &Value, count: usize) -> Option<usize> {
+    whole(value).map(|n| n as usize).filter(|n| (1..=count).contains(n)).map(|n| n - 1)
+}
+
+fn or_null<T: Into<Value>>(value: Option<T>) -> Value {
+    value.map_or(Value::Null, Into::into)
+}
+
+impl Session {
+    pub fn new(engine: ReduxEngine) -> Result<Self> {
+        let mut session = Self {
+            build: Build::empty(engine.game()),
+            engine,
+            trees: Vec::new(),
+            name: "Unnamed build".into(),
+            file: None,
+            revision: 0,
+            generation: 0,
+            unsaved: false,
+            attribute: redux_core::spec::AttributeChoice::Str,
+            refit: Refit::InUse,
+            undo: Vec::new(),
+            redo: Vec::new(),
+        };
+        session.start_empty()?;
+        Ok(session)
+    }
+
+    pub fn methods() -> impl Iterator<Item = &'static str> {
+        AREAS.iter().copied().flatten().map(|&(name, _)| name)
+    }
+
+    /// Answers a bridge method. A failed edit leaves the build as it was.
+    pub fn call(&mut self, method: &str, params: &Value) -> Result<Value> {
+        let known = AREAS.iter().copied().flatten().find(|(name, _)| *name == method);
+        if let Some((_, run)) = known {
+            return run(self, params);
+        }
+        if let Some(crate::bridge::Handler::Native(run)) = crate::bridge::handler(method) {
+            return run(&self.engine, params);
+        }
+        Err(failed(format!("the native build does not answer {method} yet")))
+    }
+
+    pub fn engine(&self) -> &ReduxEngine {
+        &self.engine
+    }
+
+    pub fn build(&self) -> &Build {
+        &self.build
+    }
+
+    pub fn is_unsaved(&self) -> bool {
+        self.unsaved
+    }
+
+    pub fn revision(&self) -> u64 {
+        self.revision
+    }
+
+    fn game(&self) -> Game {
+        self.build.game
+    }
+
+    fn edit<T>(&mut self, change: impl FnOnce(&mut Self) -> Result<T>) -> Result<T> {
+        let before = self.build.clone();
+        let trees = self.trees.clone();
+        let result = change(self).and_then(|value| self.settle(&before).map(|()| value));
+        self.refit = Refit::InUse;
+        match result {
+            Ok(value) => {
+                self.record(before);
+                Ok(value)
+            }
+            Err(e) => {
+                self.build = before;
+                self.trees = trees;
+                self.engine.set_build(self.build.clone())?;
+                Err(e)
+            }
+        }
+    }
+
+    /// An edit that no calculation depends on.
+    fn note(&mut self, change: impl FnOnce(&mut Build)) {
+        let before = self.build.clone();
+        change(&mut self.build);
+        self.record(before);
+    }
+
+    fn record(&mut self, before: Build) {
+        self.undo.push(before);
+        if self.undo.len() > UNDO_STEPS {
+            self.undo.remove(0);
+        }
+        self.redo.clear();
+        self.unsaved = true;
+        self.revision += 1;
+    }
+
+    fn settle(&mut self, before: &Build) -> Result<()> {
+        let level = self.build.level;
+        self.follow_from(before);
+        if self.level_is_auto() {
+            self.build.level = self.progress().level;
+        }
+        if self.build.level != level {
+            self.follow_from(before);
+        }
+        self.engine.set_build(self.build.clone())
+    }
+
+    fn follow_from(&mut self, before: &Build) {
+        let build = &mut self.build;
+        let tree = self.engine.tree_for_build(build);
+        let bases = Some(self.engine.bases());
+        let mut calcs_group = calcs_input(build, "skill_number").map_or(0, |n| (n as usize).saturating_sub(1));
+        redux_calc::after_edit(build, &mut calcs_group, self.refit, tree, bases, self.engine.skills());
+        set_calcs_group(build, calcs_group);
+        tree::drop_lost_choices(build, before, tree);
+        tree::name_class(build, tree);
+    }
+
+    fn step(&mut self, back: bool) -> Result<Value> {
+        let (from, to) = if back { (&mut self.undo, &mut self.redo) } else { (&mut self.redo, &mut self.undo) };
+        if let Some(next) = from.pop() {
+            to.push(std::mem::replace(&mut self.build, next));
+            self.trees = self.build.specs.iter().map(TreeHistory::new).collect();
+            self.unsaved = true;
+            self.revision += 1;
+            self.engine.set_build(self.build.clone())?;
+        }
+        Ok(self.summary())
+    }
+
+    fn skill_set(&self) -> Result<&SkillSet> {
+        self.build.active_skill_set_ref().ok_or_else(|| failed("this build has no skill set"))
+    }
+
+    fn groups_mut(&mut self) -> Result<&mut Vec<SocketGroup>> {
+        let own = self.skill_set()?.id;
+        let set = self.build.skill_sets.iter_mut().find(|set| set.id == own);
+        set.map(|set| &mut set.groups).ok_or_else(|| failed("this build has no skill set"))
+    }
+}
+
+/// A number the Calcs tab keeps.
+fn calcs_input(build: &Build, name: &str) -> Option<f64> {
+    let calcs = build.unread.get("")?.xml.iter().find(|section| section.starts_with("<Calcs"))?;
+    let own = calcs.split_once(&format!("name=\"{name}\""))?.1.split('>').next()?;
+    own.split_once("number=\"")?.1.split('"').next()?.parse().ok()
+}
+
+fn set_calcs_group(build: &mut Build, group: usize) {
+    let sections = &mut build.unread.entry(String::new()).or_default().xml;
+    let input = format!("<Input name=\"skill_number\" number=\"{}\"/>", group + 1);
+    let Some(calcs) = sections.iter_mut().find(|section| section.starts_with("<Calcs")) else {
+        return sections.push(format!("<Calcs>{input}</Calcs>"));
+    };
+    if let Some(at) = calcs.find("name=\"skill_number\"") {
+        let start = calcs[..at].rfind('<').unwrap_or(at);
+        let end = calcs[at..].find('>').map_or(calcs.len(), |end| at + end + 1);
+        calcs.replace_range(start..end, &input);
+    } else if let Some(end) = calcs.find("</Calcs>") {
+        calcs.insert_str(end, &input);
+    } else {
+        *calcs = format!("<Calcs>{input}</Calcs>");
+    }
+}
