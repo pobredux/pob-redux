@@ -129,6 +129,11 @@ impl GemBook {
         self.gems.get(self.by_effect.get(effect)?)
     }
 
+    /// The gem the website calls so. A support has " Support" behind its name.
+    pub fn called(&self, name: &str) -> Option<&ListedGem> {
+        self.gems.get(self.by_name.get(&name.to_lowercase())?)
+    }
+
     pub fn imbued(&self, name: &str) -> Option<&ListedGem> {
         let name = name.to_lowercase();
         let id = self.by_name.get(&format!("{name} support")).or_else(|| self.by_name.get(&name))?;
@@ -259,7 +264,7 @@ impl<'a> Read<'a> {
 }
 
 impl Words {
-    pub(super) fn gem_book(&self, skills: &SkillDatabase, game: Game) -> Result<&GemBook> {
+    pub(crate) fn gem_book(&self, skills: &SkillDatabase, game: Game) -> Result<&GemBook> {
         if let Some(own) = self.gems.get() {
             return Ok(own);
         }

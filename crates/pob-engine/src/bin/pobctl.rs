@@ -25,6 +25,8 @@ mod save_check;
 mod saved_xml;
 #[path = "pobctl/session_check.rs"]
 mod session_check;
+#[path = "pobctl/import_check.rs"]
+mod import_check;
 #[path = "pobctl/edit_timing.rs"]
 mod edit_timing;
 #[path = "pobctl/item_timing.rs"]
@@ -311,6 +313,26 @@ enum Cmd {
         /// Makes these edits only.
         #[arg(long, value_delimiter = ',')]
         only: Vec<String>,
+    },
+    /// Turns each build into a made-up character and compares what PoB and the native engine take from it.
+    ImportCheck {
+        index: PathBuf,
+        #[arg(long, value_delimiter = ',')]
+        ids: Vec<String>,
+        #[arg(long)]
+        limit: Option<usize>,
+        #[arg(long, default_value_t = 4)]
+        jobs: usize,
+        #[arg(long)]
+        full: bool,
+        #[arg(long, default_value_t = 1)]
+        seed: u64,
+        /// Keeps the character and the last save of each engine in this folder.
+        #[arg(long)]
+        keep: Option<PathBuf>,
+        /// Starts the native engine from this folder of our own data files.
+        #[arg(long)]
+        data: Option<PathBuf>,
     },
     /// Compares the native routes over the passive tree with PoB's.
     RouteCheck {
@@ -2089,6 +2111,11 @@ fn main() {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             Some(save_check::run(cfg, save_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, full: *full }))
         }
+        Cmd::ImportCheck { index, ids, limit, jobs, full, seed, keep, data } => {
+            let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
+            let stages = save_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, full: *full };
+            Some(import_check::run(cfg, import_check::Opts { stages, seed: *seed, keep: keep.clone(), data: data.clone() }))
+        }
         Cmd::SessionCheck { index, ids, limit, jobs, full, steps, seed, answers, sidebar, keep, data, only } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             let stages = save_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, full: *full };
@@ -2199,7 +2226,7 @@ fn main() {
                 Ok(json!({ "iterations": iterations, "avg_ms": avg, "min_ms": min, "boot_ms": engine.boot_ms }))
             }),
         Cmd::Eval { code } => engine.eval(&code),
-        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::SwapCheck { .. } | Cmd::PowerCheck { .. } | Cmd::EditTiming { .. } | Cmd::RouteCheck { .. } | Cmd::ReadCheck { .. } | Cmd::ItemsCheck { .. } | Cmd::ItemTiming { .. } | Cmd::TooltipTiming { .. } | Cmd::PanicCheck | Cmd::EditCheck { .. } | Cmd::SaveCheck { .. } | Cmd::SessionCheck { .. } => {
+        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::SwapCheck { .. } | Cmd::PowerCheck { .. } | Cmd::EditTiming { .. } | Cmd::RouteCheck { .. } | Cmd::ReadCheck { .. } | Cmd::ItemsCheck { .. } | Cmd::ItemTiming { .. } | Cmd::TooltipTiming { .. } | Cmd::PanicCheck | Cmd::EditCheck { .. } | Cmd::SaveCheck { .. } | Cmd::SessionCheck { .. } | Cmd::ImportCheck { .. } => {
             unreachable!("handled above")
         }
     };

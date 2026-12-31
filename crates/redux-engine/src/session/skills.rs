@@ -68,11 +68,11 @@ pub(super) fn socketed(gems: &[Gem]) -> impl Iterator<Item = (usize, &Gem)> {
 
 const THORNS_SKILLS: [&str; 3] = ["ScavengedPlatingPlayer", "SupportMorrigansInsight", "SupportCracklingBarrierPlayer"];
 
-fn kept_number(group: &SocketGroup, name: &str) -> Option<u32> {
+pub(super) fn kept_number(group: &SocketGroup, name: &str) -> Option<u32> {
     group.unread.attrs.iter().find(|(own, _)| own == name).and_then(|(_, value)| value.parse().ok())
 }
 
-fn set_active(group: &mut SocketGroup, index: u32) {
+pub(super) fn set_active(group: &mut SocketGroup, index: u32) {
     if kept_number(group, CALCS_SKILL).unwrap_or(1) == group.main_active_skill.max(1) {
         group.unread.attrs.retain(|(name, _)| name != CALCS_SKILL);
         group.unread.attrs.push((CALCS_SKILL.into(), index.to_string()));

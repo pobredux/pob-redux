@@ -97,6 +97,8 @@ pub fn poe2_class_id(name: &str) -> Option<u32> {
 
 #[derive(Clone, Debug)]
 pub struct PassiveTree {
+    /// The jewel sockets in the order the game numbers them.
+    pub jewel_slots: Vec<NodeId>,
     pub classes: Vec<TreeClass>,
     pub secondary_ascendancies: Vec<TreeAscendancy>,
     nodes: Vec<Node>,
@@ -131,6 +133,8 @@ fn orbit_angle(nodes_in_orbit: u32, index: usize) -> f64 {
 #[derive(Deserialize)]
 struct RawTree {
     nodes: FxHashMap<String, RawNode>,
+    #[serde(default, rename = "jewelSlots")]
+    jewel_slots: Vec<NodeId>,
     #[serde(default)]
     classes: Vec<RawClassMeta>,
     #[serde(default)]
@@ -594,6 +598,7 @@ impl PassiveTree {
         // No player can get these any more, so PoB hides them.
         secondary_ascendancies.retain(|own| !matches!(own.key.as_str(), "Warden" | "Warlock" | "Primalist"));
         Ok(Self {
+            jewel_slots: raw.jewel_slots,
             classes,
             secondary_ascendancies,
             nodes,

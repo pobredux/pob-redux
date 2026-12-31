@@ -41,7 +41,7 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock};
 
 use redux_core::{Build, Error, Game, PassiveSpec, Result};
-use redux_data::describe::SkillTexts;
+use redux_data::describe::{SkillTexts, StatWords};
 use redux_data::line_uses::LineUses;
 use redux_data::monster_words::MonsterWords;
 use redux_data::sidebar_words::SidebarWords;
@@ -78,6 +78,8 @@ pub(crate) struct Read<'a> {
 pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins", "ExtraPoints", "MaxLineageCount", "PassivePointsToWeaponSetPoints", "SkillSlots"];
 
 pub(crate) use gem_tooltip::without_colours;
+pub(crate) use clusters::{cluster_places, ClusterPlace};
+pub(crate) use gems::ListedGem;
 pub(crate) use items::STATS as ITEM_STATS;
 pub(crate) use keystones::STATS as KEYSTONE_STATS;
 pub use items::{compare_models, ItemState, ModelComparison, ModelDifference};
@@ -109,6 +111,7 @@ pub(crate) struct Words {
     changed_passives: OnceLock<ChangedPassives>,
     line_uses: OnceLock<LineUses>,
     skill_texts: OnceLock<SkillTexts>,
+    item_stats: OnceLock<StatWords>,
     monsters: OnceLock<MonsterWords>,
     sidebar: OnceLock<SidebarWords>,
     items: OnceLock<ItemData>,
@@ -168,6 +171,10 @@ impl Words {
 
     fn sidebar(&self) -> Result<&SidebarWords> {
         filled(&self.sidebar, self.source.as_ref(), WordsSource::sidebar)
+    }
+
+    pub(crate) fn item_stats(&self) -> Result<&StatWords> {
+        filled(&self.item_stats, self.source.as_ref(), WordsSource::item_stats)
     }
 
     fn skill_texts(&self) -> Result<&SkillTexts> {

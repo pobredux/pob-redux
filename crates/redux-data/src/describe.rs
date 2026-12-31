@@ -245,7 +245,20 @@ impl Wording {
     }
 }
 
+pub const ITEM_STATS: &str = "stat_descriptions";
+
 impl StatWords {
+    /// What the stats of PoE2 item modifiers say. Characters in PoE1 come with the text of theirs.
+    pub fn read_pob_items(root: &Path) -> Result<Self> {
+        let is_poe1 = !root.join(FOLDERS[0]).is_dir();
+        let mut out = Self { is_poe1, ..Self::default() };
+        if !is_poe1 {
+            let path = root.join(FOLDERS[1]).join(format!("{ITEM_STATS}.lua"));
+            out.scopes.insert(ITEM_STATS.into(), scope_of(&text_of(&path)?, |_| true));
+        }
+        Ok(out)
+    }
+
     /// The scopes that describe a stat of a scope, the nearest first.
     fn chain<'a>(&'a self, name: &str) -> Vec<&'a Scope> {
         let mut out: Vec<&Scope> = Vec::new();
@@ -308,10 +321,10 @@ fn wording_of(own: &LuaTable) -> Option<Wording> {
 }
 
 /// A file of descriptors, with the descriptors about known stats only.
-fn scope_of(source: &str, wanted: &BTreeSet<String>) -> Scope {
+fn scope_of(source: &str, wanted: impl Fn(&str) -> bool) -> Scope {
     let Some(table) = LuaLiteral::table_after(source, "\nreturn ") else { return Scope::default() };
     let mut out = Scope { parent: table.text("parent").map(str::to_string), ..Scope::default() };
-    for (stat, place) in table.fields.iter().filter(|(stat, _)| wanted.contains(stat)) {
+    for (stat, place) in table.fields.iter().filter(|(stat, _)| wanted(stat)) {
         let LuaLiteral::Number(place) = place else { continue };
         let Some(own) = table.list.get(*place as usize - 1).and_then(LuaLiteral::as_table) else { continue };
         let Some(wordings) = own.list.first().and_then(LuaLiteral::as_table) else {
@@ -443,7 +456,7 @@ impl SkillTexts {
                 continue;
             }
             let Some(path) = FOLDERS.iter().map(|folder| root.join(folder).join(format!("{name}.lua"))).find(|path| path.is_file()) else { continue };
-            let scope = scope_of(&text_of(&path)?, &wanted);
+            let scope = scope_of(&text_of(&path)?, |stat| wanted.contains(stat));
             open.extend(scope.parent.clone());
             out.words.scopes.insert(name, scope);
         }
@@ -492,8 +505,8 @@ return {
 }"##;
 
     fn words() -> StatWords {
-        let wanted = ["speed", "time"].map(str::to_string).into();
-        StatWords { is_poe1: false, scopes: [("own".to_string(), scope_of(SCOPE, &wanted))].into() }
+        let wanted = ["speed", "time"];
+        StatWords { is_poe1: false, scopes: [("own".to_string(), scope_of(SCOPE, |stat| wanted.contains(&stat)))].into() }
     }
 
     fn told(stats: &[(&str, f64)]) -> Vec<String> {

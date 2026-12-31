@@ -37,7 +37,7 @@ pub use gem_level::GemParts;
 pub use gem_ranks::{GemStanding, GemStandings};
 pub use env::{cluster_links, cluster_parts, cluster_passives, conquered_passives, enemy_placeholders, engulfs_in_darkness, forbidden_notable, move_old_cluster_sockets, CalcedBase, ClusterParts, EnemyConfig, RepeatMode, SkillInput};
 pub use full_dps::{full_dps, FullDps, FullDpsLine};
-pub use granted::{active_skills_of, adds_weapon_set, after_edit, drop_orphans, number_groups, off_hands_that_leave, order_removed_groups, shown_name, Refit};
+pub use granted::{active_skills_of, adds_weapon_set, after_edit, drop_orphans, gear_skills, number_groups, off_hands_that_leave, order_removed_groups, shown_name, Refit};
 pub use item_swap::{disabled_slots, ItemChange, SwapBase};
 pub use mercenary::uncalculated_mercenary;
 pub use output::CalcOutput;

@@ -25,7 +25,7 @@ pub(super) const METHODS: &[(&str, Method)] = &[
 
 const SECTION: &str = "<LevellingPath";
 
-fn attribute<'x>(element: &'x str, name: &str) -> Option<&'x str> {
+pub(super) fn attribute<'x>(element: &'x str, name: &str) -> Option<&'x str> {
     element.split_once(&format!(" {name}=\""))?.1.split('"').next()
 }
 

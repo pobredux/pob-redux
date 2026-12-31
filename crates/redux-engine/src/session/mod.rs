@@ -6,6 +6,9 @@ mod config;
 mod file;
 mod gear;
 mod gem_sheet;
+mod import_character;
+mod import_items;
+mod import_skills;
 pub(crate) use gem_sheet::named_gem;
 mod items;
 mod merge;
@@ -33,7 +36,7 @@ const UNDO_STEPS: usize = 50;
 type Method = fn(&mut Session, &Value) -> Result<Value>;
 
 const AREAS: &[&[(&str, Method)]] =
-    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS];
+    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS, import_character::METHODS];
 
 pub struct Session {
     engine: ReduxEngine,

@@ -80,7 +80,7 @@ fn takes_activation(slot: &str) -> bool {
     slot.contains("Flask") || slot.contains("Charm")
 }
 
-const BODY_RUNES: [&str; 5] = ["Helmet Rune #1", "Body Armour Rune #1", "Body Armour Rune #2", "Gloves Rune #1", "Boots Rune #1"];
+pub(super) const BODY_RUNES: [&str; 5] = ["Helmet Rune #1", "Body Armour Rune #1", "Body Armour Rune #2", "Gloves Rune #1", "Boots Rune #1"];
 
 pub(super) fn empty_set(game: Game) -> ItemSet {
     let body_runes = if game == Game::Poe2 { BODY_RUNES.map(|slot| (slot.into(), "None".into())).into() } else { Vec::new() };

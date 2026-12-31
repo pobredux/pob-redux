@@ -69,7 +69,7 @@ pub(super) fn drop_lost_choices(build: &mut Build, before: &Build) {
     }
 }
 
-fn attribute(value: &Value) -> Option<AttributeChoice> {
+pub(super) fn attribute(value: &Value) -> Option<AttributeChoice> {
     match whole(value)? {
         1 => Some(AttributeChoice::Str),
         2 => Some(AttributeChoice::Dex),
@@ -100,7 +100,7 @@ fn ascendancy_key(tree: &PassiveTree, class: u32, id: u32) -> Option<&str> {
 }
 
 impl ReduxEngine {
-    pub(super) fn tree_for_spec(&self, spec: &PassiveSpec) -> &PassiveTree {
+    pub(crate) fn tree_for_spec(&self, spec: &PassiveSpec) -> &PassiveTree {
         self.tree_of_version(spec.tree_version.as_deref())
     }
 }
