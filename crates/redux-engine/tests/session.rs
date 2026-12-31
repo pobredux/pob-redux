@@ -84,6 +84,8 @@ fn a_tree_moves_to_another_version_and_keeps_the_old_one() {
     let build = session.build();
     let versions: Vec<_> = build.specs.iter().map(|spec| spec.tree_version.as_deref().unwrap_or_default()).collect();
     assert_eq!((versions, build.active_spec), (vec!["1_0", "0_5"], 2));
+    let trees = session.call("convert_tree", &json!({ "version": "0_1" })).unwrap();
+    assert!(trees["specs"].as_array().unwrap().iter().all(|spec| spec["className"] == "Warrior"));
 }
 
 #[test]

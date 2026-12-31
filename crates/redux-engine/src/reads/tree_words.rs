@@ -163,8 +163,9 @@ const RETIRED: [&str; 3] = ["Warden", "Warlock", "Primalist"];
 impl TreeWords {
     pub fn read(path: &Path) -> Result<Self> {
         let raw: RawTree = serde_json::from_slice(&std::fs::read(path)?)?;
+        let is_poe2 = raw.classes.iter().any(|class| class.name == "Monk");
         let classes = raw.classes.into_iter().zip(0..).map(|(class, place)| ClassWords {
-            id: class.integer_id.unwrap_or(place),
+            id: class.integer_id.or_else(|| redux_core::poe2_class_id(&class.name).filter(|_| is_poe2)).unwrap_or(place),
             name: class.name,
             attributes: [class.base_str, class.base_dex, class.base_int],
             ascendancies: class.ascendancies,
