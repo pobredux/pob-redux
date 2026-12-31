@@ -411,14 +411,23 @@ impl Session {
     pub(super) fn lose_item(&mut self, id: u32) {
         self.build.item_sets.iter_mut().for_each(|set| set.slots.retain(|_, held| *held != id));
         let active = self.active_spec_index();
+        let mut hidden = Vec::new();
         for (index, spec) in self.build.specs.iter_mut().enumerate() {
             // PoB gives the socket's own passive back with the jewel in the trees that are not shown.
             let sockets: Vec<u32> = spec.jewel_sockets.iter().filter(|(_, held)| **held == id && index != active).map(|(socket, _)| *socket).collect();
             spec.allocated.retain(|passive| !sockets.contains(passive));
+            hidden.extend((!sockets.is_empty()).then_some(index));
             spec.jewel_sockets.retain(|_, held| *held != id);
         }
         self.build.item_order.retain(|held| *held != id);
         self.build.items.remove(&id);
+        let shown = self.build.active_spec;
+        for index in hidden {
+            self.build.active_spec = index + 1;
+            let tree = self.engine.tree_for_spec(&self.build.specs[index]);
+            redux_calc::drop_orphans(&mut self.build, tree, Some(self.engine.bases()));
+        }
+        self.build.active_spec = shown;
     }
 }
 
