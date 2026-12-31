@@ -23,7 +23,7 @@ pub use leech::{LeechStats, LeechSteps, ResourceLeech, LEECHED};
 pub use id::{CondId, StatId, StatInterner};
 pub use modifier::{ModTag, ModType, Modifier};
 pub use parser::{normalize_numbers, ConfigTarget, ItemTest, GemProperty, ItemTestKind, ModParser, ModTemplate, ParseResult, ValueRef};
-pub use scaling::LineScaler;
+pub use scaling::{read_line_numbers, LineScaler, NumberFormat};
 pub use stats::{DamageStatTable, WellKnownConds, WellKnownStats};
 pub use store::{
     BreakdownEntry, BreakdownSink, EvalContext, LayeredModStore, ModDb, NoopBreakdown,

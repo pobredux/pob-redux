@@ -2,6 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use rustc_hash::FxHashMap;
+use serde::{Deserialize, Serialize};
 
 use crate::mod_cache::{LuaParser, LuaVal};
 
@@ -72,7 +73,8 @@ impl TinyMt {
     }
 }
 
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 struct Jewel {
     version: u32,
     revision: u32,
@@ -80,7 +82,8 @@ struct Jewel {
     pool: Vec<(String, u32)>,
 }
 
-#[derive(Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 struct Socket {
     slot: u32,
     hash: u32,
@@ -88,16 +91,18 @@ struct Socket {
     candidates: Vec<u32>,
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 struct Override {
     name: String,
     hash: u32,
     stats: Vec<(String, f64)>,
-    lines: OnceLock<Vec<String>>,
+    lines: Vec<String>,
 }
 
-#[derive(Debug, Default)]
-struct TreeSeeds {
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct TreeSeeds {
     jewels: FxHashMap<String, Jewel>,
     sockets: FxHashMap<u32, Socket>,
     overrides: Vec<Override>,
@@ -111,8 +116,23 @@ pub enum SeededNotable {
 
 #[derive(Debug, Default)]
 pub struct SeededConquest {
-    descriptions: PathBuf,
-    trees: FxHashMap<String, (PathBuf, OnceLock<TreeSeeds>)>,
+    trees: FxHashMap<String, SeedSource>,
+}
+
+#[derive(Debug)]
+struct SeedSource {
+    path: PathBuf,
+    pob_descriptions: Option<PathBuf>,
+    seeds: OnceLock<TreeSeeds>,
+}
+
+impl SeedSource {
+    fn seeds(&self) -> &TreeSeeds {
+        self.seeds.get_or_init(|| match &self.pob_descriptions {
+            Some(descriptions) => TreeSeeds::read_pob(&self.path, descriptions),
+            None => crate::stored::read(&self.path).unwrap_or_default(),
+        })
+    }
 }
 
 fn fields(value: LuaVal) -> Vec<(Option<String>, LuaVal)> {
@@ -176,7 +196,7 @@ fn read_socket(line: &str) -> Option<(u32, Socket)> {
 }
 
 fn read_override(value: LuaVal) -> Override {
-    let mut out = Override { name: String::new(), hash: 0, stats: Vec::new(), lines: OnceLock::new() };
+    let mut out = Override::default();
     for (key, value) in fields(value) {
         match (key.as_deref(), value) {
             (Some("dn"), LuaVal::Str(name)) => out.name = name.to_ascii_lowercase(),
@@ -191,7 +211,7 @@ fn read_override(value: LuaVal) -> Override {
 }
 
 impl TreeSeeds {
-    fn read(path: &Path) -> Self {
+    fn read_pob(path: &Path, descriptions: &Path) -> Self {
         let source = std::fs::read_to_string(path).unwrap_or_default();
         let mut out = Self::default();
         let table = source.find("return").and_then(|at| LuaParser::new(&source.as_bytes()[at + 6..]).parse_val());
@@ -206,6 +226,11 @@ impl TreeSeeds {
             }
         }
         out.sockets = source.lines().filter_map(read_socket).collect();
+        let descriptions = std::fs::read_to_string(descriptions).unwrap_or_default();
+        for entry in &mut out.overrides {
+            let described = entry.stats.iter().filter_map(|(stat, value)| describe(&descriptions, stat, *value));
+            entry.lines = described.flat_map(|text| text.lines().map(str::to_string).collect::<Vec<_>>()).collect();
+        }
         out
     }
 }
@@ -288,26 +313,22 @@ impl SeededConquest {
     pub(crate) fn load(data_dir: &Path) -> Self {
         let trees = data_dir.parent().map(|root| root.join("TreeData"));
         let versions = trees.and_then(|dir| std::fs::read_dir(dir).ok()).into_iter().flatten().flatten();
-        let trees = versions
-            .map(|entry| (entry.file_name().to_string_lossy().into_owned(), entry.path().join("timeless.lua")))
-            .filter(|(_, path)| path.is_file())
-            .map(|(version, path)| (version, (path, OnceLock::new())))
-            .collect();
-        Self { descriptions: data_dir.join("StatDescriptions/stat_descriptions.lua"), trees }
+        let files = versions.map(|entry| (entry.file_name().to_string_lossy().into_owned(), entry.path().join("timeless.lua")));
+        Self::from_files(files, Some(&data_dir.join("StatDescriptions/stat_descriptions.lua")))
     }
 
-    fn override_lines(&self, entry: &Override) -> Vec<String> {
-        let lines = entry.lines.get_or_init(|| {
-            let source = std::fs::read_to_string(&self.descriptions).unwrap_or_default();
-            let described = entry.stats.iter().filter_map(|(stat, value)| describe(&source, stat, *value));
-            described.flat_map(|text| text.lines().map(str::to_string).collect::<Vec<_>>()).collect()
-        });
-        lines.clone()
+    pub fn from_files(files: impl Iterator<Item = (String, PathBuf)>, pob_descriptions: Option<&Path>) -> Self {
+        let source = |path| SeedSource { path, pob_descriptions: pob_descriptions.map(Path::to_path_buf), seeds: OnceLock::new() };
+        Self { trees: files.filter(|(_, path)| path.is_file()).map(|(version, path)| (version, source(path))).collect() }
+    }
+
+    pub fn trees(&self) -> impl Iterator<Item = (&str, &TreeSeeds)> {
+        self.trees.iter().map(|(version, source)| (version.as_str(), source.seeds()))
     }
 
     pub fn notables(&self, version: &str, kind: &str, seed: u32, socket_id: u32, desecrated: &[String]) -> FxHashMap<u32, SeededNotable> {
         let mut out = FxHashMap::default();
-        let Some(tree) = self.trees.get(version).map(|(path, seeds)| seeds.get_or_init(|| TreeSeeds::read(path))) else {
+        let Some(tree) = self.trees.get(version).map(SeedSource::seeds) else {
             return out;
         };
         let (Some(jewel), Some(socket)) = (tree.jewels.get(kind), tree.sockets.get(&socket_id)) else {
@@ -326,7 +347,7 @@ impl SeededConquest {
             let (first_node, second_node) = place_overrides(socket, hidden, first, second);
             for (node, entry) in [(first_node, Some(first)), (second_node, second)] {
                 if let (Some(node), Some(entry)) = (node, entry) {
-                    out.insert(node, SeededNotable::Desecrated(self.override_lines(entry)));
+                    out.insert(node, SeededNotable::Desecrated(entry.lines.clone()));
                 }
             }
         }
@@ -342,9 +363,9 @@ mod tests {
     fn every_desecrated_notable_has_text() {
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src-tauri/resources/pob/Data");
         let seeded = SeededConquest::load(&data);
-        for (path, _) in seeded.trees.values() {
-            for entry in TreeSeeds::read(path).overrides {
-                let lines = seeded.override_lines(&entry);
+        for (_, tree) in seeded.trees() {
+            for entry in &tree.overrides {
+                let lines = &entry.lines;
                 assert_eq!(lines.len(), entry.stats.len(), "{}", entry.name);
                 assert!(lines.iter().all(|line| !line.contains('{') && line.contains("Tribute")), "{lines:?}");
             }

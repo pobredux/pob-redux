@@ -1,39 +1,45 @@
 use std::path::Path;
 
 use rustc_hash::FxHashMap;
+use serde::{Deserialize, Serialize};
 
 use crate::{Error, Result};
 
 /// The Calcs tab grid of PoB's `Modules/CalcSections.lua`: how each cell is written and where its number comes from.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct CalcSections {
     pub sections: Vec<CalcSection>,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CalcSection {
     pub id: String,
     pub parts: Vec<CalcPart>,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct CalcPart {
     pub extra: Option<String>,
     pub rows: Vec<CalcRow>,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct CalcRow {
     pub cells: Vec<CalcCell>,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct CalcCell {
     pub format: Option<String>,
     pub sources: Vec<CalcSource>,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct CalcSource {
     pub breakdown: Option<String>,
     pub mod_names: Vec<String>,

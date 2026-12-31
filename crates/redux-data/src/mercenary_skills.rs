@@ -119,9 +119,7 @@ fn level(row: &Table<'_>) -> SkillLevelDef {
     }
 }
 
-fn effect(id: &str, skill: &Table<'_>, base: Option<&GrantedEffectDef>) -> GrantedEffectDef {
-    let blank = GrantedEffectDef { first_part_dps_mult: 1.0, ..Default::default() };
-    let base = base.unwrap_or(&blank);
+fn effect(id: &str, skill: &Table<'_>) -> GrantedEffectDef {
     let support = skill.get("support").is_some();
     let skill_types = skill.texts("skillTypes");
     let stats = skill.texts("stats");
@@ -166,46 +164,57 @@ fn effect(id: &str, skill: &Table<'_>, base: Option<&GrantedEffectDef>) -> Grant
         stats,
         constant_stats,
         levels,
-        base_flags: if skill.get("baseFlags").is_some() { own_flags } else { base.base_flags.clone() },
-        local_stat_map: base.local_stat_map.clone(),
-        minion_list: base.minion_list.clone(),
-        first_part_area: base.first_part_area,
-        first_part_dps_mult: base.first_part_dps_mult,
-        parts_area: base.parts_area.clone(),
-        parts_melee: base.parts_melee.clone(),
-        parts_projectile: base.parts_projectile.clone(),
-        parts_spell: base.parts_spell.clone(),
-        parts_dps_mult: base.parts_dps_mult.clone(),
-        base_mod_flags: base.base_mod_flags.clone(),
-        base_mods: base.base_mods.clone(),
+        base_flags: own_flags,
+        first_part_dps_mult: 1.0,
         ..Default::default()
     }
 }
 
-/// Mercenary skills reuse what PoB wrote for the player skill they are based on.
-pub(crate) fn read_mercenary_skills(
-    src: &str,
+fn take_rules_of(eff: &mut GrantedEffectDef, base: &GrantedEffectDef) {
+    if eff.base_flags.is_empty() {
+        eff.base_flags.clone_from(&base.base_flags);
+    }
+    eff.local_stat_map.clone_from(&base.local_stat_map);
+    eff.minion_list.clone_from(&base.minion_list);
+    eff.first_part_area = base.first_part_area;
+    eff.first_part_dps_mult = base.first_part_dps_mult;
+    eff.parts_area.clone_from(&base.parts_area);
+    eff.parts_melee.clone_from(&base.parts_melee);
+    eff.parts_projectile.clone_from(&base.parts_projectile);
+    eff.parts_spell.clone_from(&base.parts_spell);
+    eff.parts_dps_mult.clone_from(&base.parts_dps_mult);
+    eff.base_mod_flags.clone_from(&base.base_mod_flags);
+    eff.base_mods.clone_from(&base.base_mods);
+}
+
+pub(crate) fn read_mercenary_skills(src: &str) -> Vec<GrantedEffectDef> {
+    let Some((root, _)) = src.split_once("return {").and_then(|(_, body)| table(body)) else { return Vec::new() };
+    let skills = root.fields.iter();
+    skills.filter_map(|(id, skill)| if let Value::Table(skill) = skill { Some(effect(id, skill)) } else { None }).collect()
+}
+
+/// Mercenary skills follow the rules of the player skill they are based on.
+pub(crate) fn with_player_rules(
+    mut skills: Vec<GrantedEffectDef>,
     players: &FxHashMap<String, GrantedEffectDef>,
     shared: &FxHashMap<String, Vec<SkillModMapping>>,
 ) -> Vec<GrantedEffectDef> {
-    let Some((root, _)) = src.split_once("return {").and_then(|(_, body)| table(body)) else { return Vec::new() };
     let sorted: BTreeMap<&String, &GrantedEffectDef> = players.iter().collect();
     let mut borrowed: FxHashMap<&String, &Vec<SkillModMapping>> = FxHashMap::default();
     for (stat, mods) in sorted.values().flat_map(|eff| &eff.local_stat_map) {
         borrowed.entry(stat).or_insert(mods);
     }
-    let mut found = Vec::with_capacity(root.fields.len());
-    for (id, skill) in &root.fields {
-        let Value::Table(skill) = skill else { continue };
-        let mut eff = effect(id, skill, players.get(&skill.text("baseSkillId")));
+    for eff in &mut skills {
+        if let Some(base) = eff.base_skill.as_ref().and_then(|id| players.get(id)) {
+            take_rules_of(eff, base);
+        }
         for stat in eff.stats.iter().chain(eff.constant_stats.iter().map(|(stat, _)| stat)) {
             if let Some(mods) = borrowed.get(stat).filter(|_| !shared.contains_key(stat)) {
                 eff.local_stat_map.entry(stat.clone()).or_insert_with(|| (*mods).clone());
             }
         }
-        found.push(eff);
     }
-    found
+    skills
 }
 
 #[cfg(test)]
@@ -255,7 +264,7 @@ return {
 "#;
         let base = GrantedEffectDef { id: "Arc".into(), base_flags: vec!["spell".into()], ..Default::default() };
         let players = FxHashMap::from_iter([("Arc".to_string(), base)]);
-        let found = read_mercenary_skills(src, &players, &FxHashMap::default());
+        let found = with_player_rules(read_mercenary_skills(src), &players, &FxHashMap::default());
         let [arc] = found.as_slice() else { panic!("expected one skill") };
         assert_eq!((arc.name.as_str(), arc.cast_time, arc.mercenary), ("The \"Arc\"", 0.7, true));
         assert_eq!(arc.base_flags, ["spell"]);
