@@ -136,8 +136,11 @@ impl<'a> Read<'a> {
                 holders.extend(extra.filter_map(|id| skills.effects.get(id)).filter(|effect| effect.support));
             }
         }
-        let shown = self.shown_skills(build, group);
-        let skill = shown.into_iter().nth(group.main_active_skill.max(1) as usize - 1);
+        let at = index.unwrap_or(1) as usize - 1;
+        let shown = self.shown_skills(build, at, group);
+        let chosen = group.main_active_skill.max(1) as usize - 1;
+        let chosen = if at == build.main_group_index() { chosen.min(shown.len().saturating_sub(1)) } else { chosen };
+        let skill = shown.into_iter().nth(chosen);
         Ok(Picker { group: Some(group), skill, holders })
     }
 
@@ -191,6 +194,7 @@ fn gem_search(read: &Read) -> Result<Value> {
     let effect = picker.skill.as_ref().and_then(|skill| skills.effects.get(&skill.effect));
     let mercenary = picker.group.is_some_and(|group| group.mercenary);
     let granted = picker.group.is_some_and(|group| group.source.is_some());
+    let is_gem = read.is_poe2() || !granted || picker.skill.as_ref().is_some_and(|skill| skill.gem > 0);
     let holds_skills = !picker.holders.is_empty();
     let mut rows = Vec::new();
     for gem in read.gem_book()?.gems.values() {
@@ -206,7 +210,7 @@ fn gem_search(read: &Read) -> Result<Value> {
             continue;
         }
         let valid = match &picker.skill {
-            Some(skill) if gem.is_support => skill.accepts(read.game(), skills, own, imbued),
+            Some(skill) if gem.is_support => (is_gem || !own.support_gems_only) && skill.accepts(read.game(), skills, own, imbued),
             _ if !gem.is_support && holds_skills => read.holds(&picker.holders, own),
             _ => true,
         };

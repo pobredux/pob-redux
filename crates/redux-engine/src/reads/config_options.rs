@@ -5,6 +5,9 @@ use super::{Answer, Read};
 
 pub(super) const METHODS: &[(&str, Answer)] = &[("list_config_options", list_config_options)];
 
+/// Options whose tooltip PoB works out from the build when it draws it.
+const COMPUTED_TOOLTIPS: [&str; 3] = ["conditionFullLife", "conditionLowLife", "impaleExtractionCount"];
+
 const CONDITIONS: [&str; 4] = ["ifSkill", "ifFlag", "ifCond", "ifMod"];
 
 fn shown_list(row: &Map<String, Value>) -> Option<Vec<Value>> {
@@ -35,8 +38,8 @@ fn list_config_options(read: &Read) -> Result<Value> {
                 "var": own("var"), "label": own("label"), "type": own("type"), "section": section, "group": group,
                 "defaultState": default,
             });
-            if let Some(text) = row.get("tooltip") {
-                option["tooltip"] = text.clone();
+            if !own("var").as_str().is_some_and(|var| COMPUTED_TOOLTIPS.contains(&var)) {
+                option["tooltip"] = own("tooltip");
             }
             for name in CONDITIONS {
                 option[name] = own(name);

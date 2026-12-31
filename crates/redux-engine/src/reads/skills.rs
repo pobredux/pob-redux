@@ -1,11 +1,14 @@
+use std::collections::BTreeSet;
+
 use redux_calc::group_skills::{GroupReader, GroupSkill};
 use redux_core::{Build, Gem, Item, Result, SocketGroup};
 use redux_data::gem_words::plain_name;
 use redux_data::skills::GrantedEffectDef;
+use redux_mods::{ModFlags, ModType};
 use serde_json::{json, Value};
 
 use super::gems::{is_generated, Socketed};
-use super::jewels::names_of;
+use super::jewels::{names_of, rarity_of};
 use super::nodes::ShownTree;
 use super::{Answer, Read};
 
@@ -125,7 +128,10 @@ impl<'a> Read<'a> {
         GroupReader { build, lines, tree: Some(self.engine.tree_for_build(self.build)), bases: Some(self.engine.bases()), skills: self.engine.skills() }
     }
 
-    pub(super) fn shown_skills(&self, build: &Build, group: &SocketGroup) -> Vec<GroupSkill> {
+    pub(super) fn shown_skills(&self, build: &Build, index: usize, group: &SocketGroup) -> Vec<GroupSkill> {
+        if index != build.main_group_index() && !(group.enabled && self.is_slot_active(build, group)) {
+            return Vec::new();
+        }
         self.group_reader(build, &[]).skills_of(group)
     }
 
@@ -227,27 +233,56 @@ impl<'a> Read<'a> {
         Ok(json!({ "grants": grants, "needs": needs }))
     }
 
-    fn granted_by(&self, groups: &Groups, group: &SocketGroup) -> Value {
+    fn granted_by(&self, groups: &Groups, group: &SocketGroup) -> Result<Value> {
         let build = groups.build;
-        let Some(source) = group.source.as_deref() else { return Value::Null };
+        let Some(source) = group.source.as_deref() else { return Ok(Value::Null) };
         let from = |kind: &str, item: Option<String>, node: Option<String>, sources: Value| {
             json!({ "kind": kind, "item": item, "node": node, "slot": group.slot, "source": source, "sources": sources })
         };
         if source == "Default Attack" {
             let weapon = group.slot.as_deref().and_then(|slot| self.item_in(build, slot));
             let name = weapon.map(names_of).map(|(name, title)| title.map_or(name, str::to_string));
-            return from("attack", name, None, Value::Null);
+            return Ok(from("attack", name, None, Value::Null));
         }
         let item = source.strip_prefix("Item:").and_then(|own| own.split_once(':'));
         if let Some((id, name)) = item {
             let own = id.parse().ok().and_then(|id: u32| build.items.get(&id)).map(|item| names_of(item).0);
-            return from("item", own.or_else(|| Some(name.to_string())), None, Value::Null);
+            return Ok(from("item", own.or_else(|| Some(name.to_string())), None, Value::Null));
         }
         let node = source.strip_prefix("Tree:").and_then(|id| id.parse().ok()).and_then(|id| groups.on.node(id).map(|node| node.name));
-        match node {
+        Ok(match node {
             Some(name) => from("node", None, Some(name), Value::Null),
-            None => from("mechanic", None, None, json!([])),
+            None => from("mechanic", None, None, self.mechanic_sources(groups, source)?),
+        })
+    }
+
+    /// The items and passives that make enemies explode or that give Thorns damage.
+    fn mechanic_sources(&self, groups: &Groups, mechanic: &str) -> Result<Value> {
+        let parser = self.engine.parser();
+        let explodes = mechanic == "Explode";
+        let stats: Vec<_> = if explodes {
+            parser.stats.explode.to_vec()
+        } else {
+            let kinds = ["Physical", "Fire", "Cold", "Lightning", "Chaos"];
+            kinds.iter().flat_map(|kind| ["Min", "Max"].map(|end| format!("{kind}{end}"))).flat_map(|name| parser.resolve_pob_stat(&name, None).to_vec()).collect()
+        };
+        let ids: BTreeSet<u32> = self.engine.with_base(|base| {
+            let own = stats.iter().flat_map(|&stat| base.mod_db.slice(stat)).filter(|m| m.ty == ModType::Base);
+            own.filter(|m| explodes || m.flags.contains(ModFlags::THORNS)).map(|m| m.source_id).collect()
+        })?;
+        let mut found: Vec<Value> = Vec::new();
+        for id in ids {
+            let row = match id {
+                1..100_000 => groups.on.node(id).map(|node| json!({ "name": node.name, "kind": "node", "rarity": null })),
+                100_000..200_000 => groups.build.items.get(&(id % 50_000)).map(|item| {
+                    let (name, title) = names_of(item);
+                    json!({ "name": title.map_or(name, str::to_string), "kind": "item", "rarity": rarity_of(item) })
+                }),
+                _ => None,
+            };
+            found.extend(row.filter(|row| !found.iter().any(|known| known["name"] == row["name"])));
         }
+        Ok(found.into())
     }
 
     fn weapon_sets(&self, groups: &Groups, shown: &ShownGroup) -> Value {
@@ -509,7 +544,7 @@ fn get_skills(read: &Read) -> Result<Value> {
             "imbued": read.imbued(&groups, group)?,
             "source": group.source,
             "groupCount": group.source.as_ref().map(|_| group.group_count.unwrap_or(1).max(1)),
-            "grantedBy": read.granted_by(&groups, group),
+            "grantedBy": read.granted_by(&groups, group)?,
             "mercenary": group.mercenary,
             "weaponSets": read.weapon_sets(&groups, shown),
             "attackForms": read.attack_forms(shown)?,

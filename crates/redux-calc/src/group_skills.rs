@@ -173,6 +173,9 @@ impl GroupSkill {
             types.extend(self.supports.iter().filter_map(|id| skills.effects.get(id)).flat_map(|own| own.add_skill_types.iter().cloned()));
         }
         let socketed = || self.minion_skills.iter().take(self.socketed_skills).filter_map(|id| skills.effects.get(id));
+        if support.id == "SupportBladeEruptionPlayer" {
+            return GrantedEffectDef { ignore_minion_types: true, ..support.clone() }.can_support_as(game, effect, &effect.skill_types);
+        }
         support.can_support_as(game, effect, &types) || socketed().any(|own| support.can_support(game, own))
     }
 }
