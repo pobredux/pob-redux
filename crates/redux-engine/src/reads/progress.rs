@@ -84,7 +84,7 @@ fn class_change_check(read: &Read) -> Result<Value> {
     let own_start = tree.class_start(spec.class_id);
     let held: BTreeSet<NodeIdx> = taken(spec).into_iter().filter_map(|id| tree.idx(id)).collect();
     let is_main = |at: NodeIdx| tree.node(at).ascendancy.is_none() && !matches!(tree.node(at).kind, NodeKind::ClassStart | NodeKind::AscendancyStart);
-    let connected = own_start.map(|start| reached(&tree, start, |at| held.contains(&at) && is_main(at))).unwrap_or_default();
+    let connected = own_start.map(|start| reached(tree, start, |at| held.contains(&at) && is_main(at))).unwrap_or_default();
     let touches = |at: NodeIdx| connected.contains(&at) && Some(at) != own_start;
     if class == spec.class_id || points.used == 0 || tree.node(target).neighbors.iter().any(|&at| touches(at)) {
         return Ok(out);

@@ -132,10 +132,10 @@ pub(super) const POE2_WEAPON_SET_POINTS: f64 = 24.0;
 fn lab_advice(level: i64) -> &'static str {
     match level {
         ..=32 => "",
-        ..=54 => "\nLabyrinth: Normal Lab",
-        ..=67 => "\nLabyrinth: Cruel Lab",
-        ..=74 => "\nLabyrinth: Merciless Lab",
-        ..=89 => "\nLabyrinth: Uber Lab",
+        33..=54 => "\nLabyrinth: Normal Lab",
+        55..=67 => "\nLabyrinth: Cruel Lab",
+        68..=74 => "\nLabyrinth: Merciless Lab",
+        75..=89 => "\nLabyrinth: Uber Lab",
         _ => "",
     }
 }

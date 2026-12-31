@@ -229,7 +229,7 @@ fn cases(method: &str, build: &Build, native: &ReduxEngine, file: &Path) -> Vec<
         "spec_alloc" => (1..=build.specs.len() + 1).map(|index| json!({ "index": index })).collect(),
         "list_classes" => vec![json!({}), json!({ "version": if build.game == Game::Poe2 { "0_5" } else { "3_28" } }), json!({ "version": "9_9" })],
         "node_info" | "node_path" | "alloc_cost" | "node_hover" => {
-            let sets = |id: u32| if build.game == Game::Poe2 && id % 3 == 0 { json!({ "id": id, "weaponSet": 1 + id % 2 }) } else { json!({ "id": id }) };
+            let sets = |id: u32| if build.game == Game::Poe2 && id.is_multiple_of(3) { json!({ "id": id, "weaponSet": 1 + id % 2 }) } else { json!({ "id": id }) };
             some_nodes(build, native).into_iter().map(|id| if method == "node_info" { json!({ "id": id }) } else { sets(id) }).chain([json!({ "id": 1 })]).collect()
         }
         "gem_tooltip" | "skill_info" => {

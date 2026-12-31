@@ -127,7 +127,8 @@ fn community_facets(read: &Read) -> Result<Value> {
     let on = &groups.on;
     let mut taken: Vec<NodeId> = on.taken.iter().copied().collect();
     taken.sort_unstable();
-    let (mut notables, mut keystones): (Vec<(String, NodeId)>, Vec<(String, Option<NodeId>)>) = Default::default();
+    let mut notables: Vec<(String, NodeId)> = Vec::new();
+    let mut keystones: Vec<(String, Option<NodeId>)> = Vec::new();
     for node in taken.into_iter().filter_map(|id| on.node(id)) {
         match node.kind {
             NodeType::Notable if node.ascendancy.is_none() => match notables.iter_mut().find(|(name, _)| *name == node.name) {

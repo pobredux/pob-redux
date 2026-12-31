@@ -144,7 +144,7 @@ fn get_tree_state(read: &Read) -> Result<Value> {
         let shown = read.has_flag("EnableProsperosCoins")?;
         let slots = ["Prospero's Coin 1", "Prospero's Coin 2"].iter().map(|&slot| {
             let item = read.build.active_item_set_ref().and_then(|set| read.build.items.get(set.slots.get(slot)?));
-            json!({ "slot": slot, "shown": shown, "itemId": item.map_or(0, |own| own.id), "name": item.map(|own| names_of(own).0), "rarity": item.map(|own| rarity_of(own)) })
+            json!({ "slot": slot, "shown": shown, "itemId": item.map_or(0, |own| own.id), "name": item.map(|own| names_of(own).0), "rarity": item.map(rarity_of) })
         });
         slots.collect()
     } else {

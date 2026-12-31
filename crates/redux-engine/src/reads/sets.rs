@@ -112,9 +112,7 @@ impl Read<'_> {
             LineStatus::Partly
         } else if known.unread.contains(line) {
             LineStatus::Unread
-        } else if self.engine.words().passive_mods()?.0.contains_key(line) {
-            LineStatus::Read
-        } else if self.engine.parser().parse_line(line, 0).recognized {
+        } else if self.engine.words().passive_mods()?.0.contains_key(line) || self.engine.parser().parse_line(line, 0).recognized {
             LineStatus::Read
         } else {
             LineStatus::Unread
