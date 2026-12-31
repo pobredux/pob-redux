@@ -4520,6 +4520,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "redux-items"
+version = "0.9.79"
+dependencies = [
+ "redux-core",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "zstd",
+]
+
+[[package]]
 name = "redux-mods"
 version = "0.9.79"
 dependencies = [
