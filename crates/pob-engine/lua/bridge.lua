@@ -3937,6 +3937,71 @@ M.switch_attribute = function(p)
 	return M.get_tree_state()
 end
 
+nodeUtil.fixedRoutes = {
+	on = false,
+	setPairs = function(method, own)
+		for i = 1, 255 do
+			local name = debug.getupvalue(method, i)
+			if not name then return end
+			if name == "pairs" then
+				debug.upvaluejoin(method, i, function() return own end, 1)
+				return
+			end
+		end
+	end,
+	pairs = function(list)
+		local first = next(list)
+		if type(first) ~= "number" or list == nodeUtil.fixedRoutes.nodes then return pairs(list) end
+		local ids = {}
+		for id in pairs(list) do ids[#ids + 1] = id end
+		table.sort(ids)
+		local at = 0
+		return function()
+			while true do
+				at = at + 1
+				local id = ids[at]
+				if id == nil then return nil end
+				if list[id] ~= nil then return id, list[id] end
+			end
+		end
+	end,
+	byId = function(a, b) return a.id < b.id end,
+	sortLinks = function(spec)
+		for _, node in pairs(spec.nodes) do
+			local linked = node.linked
+			for i = 2, #linked do
+				if linked[i].id < linked[i - 1].id then
+					table.sort(linked, nodeUtil.fixedRoutes.byId)
+					break
+				end
+			end
+		end
+	end,
+}
+
+M.fixed_routes = function(p)
+	local fixed, class = nodeUtil.fixedRoutes, common.classes.PassiveSpec
+	local on = p and p.on == true
+	if on ~= fixed.on then
+		fixed.on = on
+		fixed.build = fixed.build or class.BuildAllDependsAndPaths
+		local ordered = on and fixed.pairs or pairs
+		fixed.setPairs(fixed.build, ordered)
+		if class.GetAllocationPath then fixed.setPairs(class.GetAllocationPath, ordered) end
+		-- Compiled code holds on to the old `pairs`.
+		jit.flush()
+		class.BuildAllDependsAndPaths = on and function(spec)
+			fixed.nodes = spec.nodes
+			fixed.sortLinks(spec)
+			return fixed.build(spec)
+		end or fixed.build
+		if build and build.treeTab then
+			for _, spec in ipairs(build.treeTab.specList) do spec:BuildAllDependsAndPaths() end
+		end
+	end
+	return { on = fixed.on }
+end
+
 M.export_tree_url = function()
 	ensureBuild()
 	return { url = build.spec:EncodeURL("https://www.pathofexile.com/passive-skill-tree/") }

@@ -36,7 +36,7 @@ pub use full_dps::{full_dps, FullDps, FullDpsLine};
 pub use item_swap::{ItemChange, SwapBase};
 pub use mercenary::uncalculated_mercenary;
 pub use output::CalcOutput;
-pub use passive_radius::with_settled_passives;
+pub use passive_radius::{allocation, with_settled_passives};
 pub use pipeline::calculate;
 pub use reservation::{skill_reservations, Pool, SkillReservation};
 pub use rules::GameRules;

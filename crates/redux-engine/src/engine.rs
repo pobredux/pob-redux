@@ -10,7 +10,7 @@ use redux_calc::{
 };
 use redux_core::{
     calcs_tab, parse_build_xml, share_code, write_build_xml, BackendMode, Build, CalcsTab, EngineBackend, Error, Game,
-    PassiveSpec, PassiveTree, Result, SavedNumbers,
+    PassiveSpec, PassiveTree, Result, Routes, SavedNumbers,
 };
 use redux_data::{CalcSections, ClassDef, ConfigOptionIndex, GameDataPack, ItemBaseIndex, ModCacheIndex, SkillDatabase};
 use redux_mods::{LineScaler, ModParser, NoopBreakdown, RecordingBreakdown, StatInterner};
@@ -237,6 +237,12 @@ impl ReduxEngine {
 
     pub fn tree(&self) -> &PassiveTree {
         &self.tree
+    }
+
+    /// The routes from the passives of the build to every other passive.
+    pub fn routes(&self, build: &Build) -> Option<Routes<'_>> {
+        let tree = self.tree_for_build(build);
+        Some(Routes::new(tree, &redux_calc::allocation(build, tree, Some(&self.bases))?))
     }
 
     pub fn tree_for_build(&self, build: &Build) -> &PassiveTree {
