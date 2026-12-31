@@ -3418,6 +3418,11 @@ function nodeUtil.openMastery(node)
 	return not IS_POE2 and node.type == "Mastery" and node.allMasteryOptions and true or false
 end
 
+--- Nodes that change rules more often than amounts, so PoB checks each native score.
+function nodeUtil.changesRules(node)
+	return node.type == "Keystone" or node.ascendancyName ~= nil or nodeUtil.openMastery(node)
+end
+
 function nodeUtil.masteryEffectNodes(node)
 	local spec = build.spec
 	local list = {}
@@ -4356,12 +4361,13 @@ M.tree_power_partition = function(p)
 	end)
 	-- shortest paths can tie; ship this engine's choice so workers score the
 	-- same path PowerBuilder would here (pathPower depends on it)
-	local ids, dists, paths, fresh = array({}), array({}), array({}), array({})
+	local ids, dists, paths, fresh, rules = array({}), array({}), array({}), array({}), array({})
 	local needPaths = p.native or calcsTab.powerStat and calcsTab.powerStat.stat ~= nil
 	for i, e in ipairs(list) do
 		ids[i] = e.id
 		dists[i] = e.dist
 		fresh[i] = i == 1 or e.modKey ~= list[i - 1].modKey
+		rules[i] = nodeUtil.changesRules(build.spec.nodes[e.id])
 		if needPaths then
 			local node = build.spec.nodes[e.id]
 			local pathIds = array({})
@@ -4374,7 +4380,7 @@ M.tree_power_partition = function(p)
 			paths[i] = pathIds
 		end
 	end
-	return { ids = ids, dists = dists, paths = paths, fresh = fresh, stat = opt(calcsTab.powerStat.stat), rev = M._revision.now(), base = p.native and nodeUtil.powerBase(calcsTab) or nil }
+	return { ids = ids, dists = dists, paths = paths, fresh = fresh, rules = rules, stat = opt(calcsTab.powerStat.stat), rev = M._revision.now(), base = p.native and nodeUtil.powerBase(calcsTab) or nil }
 end
 
 -- Where each node hangs on the tree, for the point planner to score with another engine.
