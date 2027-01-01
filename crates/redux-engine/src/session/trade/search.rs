@@ -35,7 +35,7 @@ const COMPLEXITY: i32 = 200 - 54 - 4 - 4;
 const COMPLEXITY_KEPT: i32 = 8;
 const CANDIDATES_PER_STEP: usize = 4;
 const PEARL_STAT: &str = "4089743927";
-const PEARL_SLOTS: [&str; 4] = ["Helmet", "Body Armour", "Gloves", "Boots"];
+const PEARL_SLOTS: [&str; 4] = ["Socketed in your Helmet", "Socketed in your Gloves", "Socketed in your Boots", "granted by your Passive Tree"];
 
 /// Resistances and attributes in PoE1, which the site also sums over a whole item.
 const SUMMED_STATS: [(&str, &str); 7] = [
@@ -570,7 +570,7 @@ fn pearl_candidates(words: &TradeWords) -> Vec<Candidate> {
     let rows = PEARL_SLOTS.iter().enumerate().flat_map(|(slot, name)| words.pearl_supports.iter().enumerate().map(move |(at, support)| (slot + 1, *name, at + 1, support)));
     rows.map(|(slot, name, at, support)| Candidate {
         id: format!("explicit.stat_{PEARL_STAT}|{slot}|{at}"),
-        gives: Gives::Line(format!("Skills Socketed in your {name} are Supported by level 20 {}", support.replace(" Support", ""))),
+        gives: Gives::Line(format!("Skills {name} are Supported by level 20 {}", support.replace(" Support", ""))),
         value: 1.0,
         inverted: false,
     })
