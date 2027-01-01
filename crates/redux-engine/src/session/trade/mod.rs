@@ -5,7 +5,7 @@ pub(super) mod results;
 pub(super) mod search;
 pub(super) mod similar;
 
-use redux_core::{Build, Game, Result};
+use redux_core::{Build, Game, NodeId, Result};
 use redux_data::trade_words::TradeMod;
 use redux_items::bench::{Bench, Slot};
 use redux_items::data::ItemData;
@@ -13,7 +13,9 @@ use redux_items::item::Item;
 use serde_json::{json, Map, Value};
 
 use super::{failed, not_native, number, Method, Session};
+use crate::bridge::power::Change;
 use crate::reads::{ItemState, Tally};
+use crate::ReduxEngine;
 
 pub(super) const METHODS: &[(&str, Method)] = &[
     ("trade_status_options", |_, _| Ok(status_options())),
@@ -174,6 +176,12 @@ fn weighted(weights: &[Weight], before: &[f64], after: &[f64]) -> f64 {
         _ => (after / if before == 0.0 { 1.0 } else { before }).min(MAX_RATIO),
     };
     weights.iter().zip(before.iter().zip(after)).map(|(own, (&before, &after))| own.signed(ratio(before, after)) * own.by).sum()
+}
+
+/// The build with passives it has no way to. A build that is not settled yet would drop them again.
+fn with_passives(engine: &ReduxEngine, build: &Build, add: Vec<NodeId>) -> Build {
+    let settled = redux_calc::gear_state::with_settled_weapon_sets(build, Some(engine.tree_for_build(build)), Some(engine.bases()), engine.skills());
+    Change { add, ..Change::default() }.apply(&settled)
 }
 
 /// The change of one stat in percent, at most double.

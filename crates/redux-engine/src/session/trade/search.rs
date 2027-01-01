@@ -12,8 +12,7 @@ use redux_items::item::{flag, Item, ModLine};
 use redux_items::pattern::{capture, gsub, is_match};
 use serde_json::{json, Map, Value};
 
-use super::{category, currencies, failed, jewel_types, lua_number, number, table, text, values, weighted, Adjust, Method, Needs, Session, Target, Weight, STATUSES};
-use crate::bridge::power::Change;
+use super::{category, currencies, failed, jewel_types, lua_number, number, table, text, values, weighted, with_passives, Adjust, Method, Needs, Session, Target, Weight, STATUSES};
 use crate::reads::Tally;
 use crate::trade_ids::stat_hash;
 use crate::ReduxEngine;
@@ -214,7 +213,7 @@ impl Search {
     fn build_with(&self, engine: &ReduxEngine, data: &ItemData, gives: &Gives) -> Result<Build> {
         match gives {
             Gives::Line(line) => self.with_lines(engine, data, vec![ModLine { line: line.clone(), flags: flag::CUSTOM, ..ModLine::default() }]),
-            Gives::Passive(id) => Ok(Change { add: vec![*id], ..Change::default() }.apply(&engine.current_build()?)),
+            Gives::Passive(id) => Ok(with_passives(engine, &engine.current_build()?, vec![*id])),
             Gives::Lines(lines) => with_modifiers(&engine.current_build()?, "Passive", lines).ok_or_else(|| failed("this build has no configuration")),
         }
     }

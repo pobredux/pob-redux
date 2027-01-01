@@ -12,8 +12,7 @@ use redux_items::pattern::{capture, gsub};
 use serde_json::{json, Map, Value};
 
 use super::search::{in_link, link_state, with_modifiers};
-use super::{change, currencies, failed, lua_number, number, realm, text, values, weighted, Adjust, Method, Session, Target, Weight};
-use crate::bridge::power::Change;
+use super::{change, currencies, failed, lua_number, number, realm, text, values, weighted, with_passives, Adjust, Method, Session, Target, Weight};
 use crate::reads::Tally;
 use crate::ReduxEngine;
 
@@ -468,8 +467,8 @@ impl<'a> Judge<'a> {
         if self.engine.game() == Game::Poe2 {
             let tree = self.engine.tree_for_build(&self.build);
             let names: Vec<String> = text.lines().filter_map(|line| line.split_once("Allocates ")).map(|own| own.1.trim_end().to_lowercase()).collect();
-            let add = tree.nodes().iter().filter(|node| node.kind == redux_core::NodeKind::Notable && names.contains(&node.name.to_lowercase())).map(|node| node.id);
-            let build = Change { add: add.collect(), ..Change::default() }.apply(&self.build);
+            let add: Vec<_> = tree.nodes().iter().filter(|node| node.kind == redux_core::NodeKind::Notable && names.contains(&node.name.to_lowercase())).map(|node| node.id).collect();
+            let build = with_passives(self.engine, &self.build, add);
             return Some(self.judged(self.values_of(&build)?, 1.0));
         }
         let names = text.lines().filter_map(|line| line.split_once("1 Added Passive Skill is ")).map(|own| own.1.trim_end());
