@@ -58,6 +58,7 @@ pub(super) const SHOWN: &[&str] = &[
     "FireGuardAbsorbRate",
     "BleedStacksMax",
     "FissureBranchChance",
+    "FortifyDuration",
     "FistOfWarCooldown",
     "IgniteStacksMax",
     "PoisonStacksMax",
@@ -100,6 +101,7 @@ pub(super) const SHOWN: &[&str] = &[
 const TYPES: [&str; 5] = ["Physical", "Lightning", "Cold", "Fire", "Chaos"];
 const RECOUPED: [&str; 3] = ["Life", "Mana", "EnergyShield"];
 const BASE_SHADES: f64 = 3.0;
+const FORTIFY_DURATION: f64 = 6.0;
 const STUN_DURATION: f64 = 0.35;
 const STRIKE_SPLASH_RADIUS: f64 = 15.0;
 
@@ -184,13 +186,19 @@ impl CalcsTabNumbers {
         let evades = ["MeleeEvadeChance", "ProjectileEvadeChance", "SpellEvadeChance", "SpellProjectileEvadeChance"].map(|name| c.known.get(name));
         let is_split = evades[1..].iter().flatten().all(|own| Some(*own) != evades[0]) && evades[0].is_some() && evades[1].is_some();
         let is_known = c.known.get("EvadeChance").is_some() || !is_split;
-        self.set(if is_split { "splitEvade" } else { "noSplitEvade" }, is_known);
+        self.set(if is_split { "splitEvade" } else { "noSplitEvade" }, is_known && !c.flag("CannotEvade"));
         let recouped = RECOUPED.iter().map(|pool| {
             let typed = TYPES.iter().map(|kind| c.known(&format!("{kind}{pool}Recoup"))).sum::<f64>();
             c.known(&format!("{pool}Recoup")) + typed
         });
         let shifted = TYPES.iter().map(|kind| c.base(&format!("{kind}DamagePreventedLifeRecoup"))).sum::<f64>();
         self.put_if_any("anyRecoup", recouped.sum::<f64>() + shifted);
+        if let Some(stacks) = c.known.get("StepFortification") {
+            self.put_if_any("MaximumFortification", c.known("StepMostFortification"));
+            self.put_if_any("MinimumFortification", c.known("StepLeastFortification"));
+            self.put("FortifyDuration", c.fixed("FortifyDuration").unwrap_or(FORTIFY_DURATION) * (1.0 + c.inc(&["FortifyDuration"]) / 100.0));
+            self.put_if_any("FortificationEffect", stacks);
+        }
         self.put_if_any("LifeOnBlock", c.base("LifeOnBlock"));
         self.put_if_any("ManaOnBlock", c.base("ManaOnBlock"));
         self.put_if_any("EnergyShieldOnBlock", c.base("EnergyShieldOnBlock"));
@@ -356,8 +364,8 @@ impl CalcsTabNumbers {
                 let Some(steps) = known.ailment_steps(hand, ailment) else { continue };
                 let crit = steps.crit_chance;
                 let chance = steps.chance[0] * (1.0 - crit) + steps.chance[1] * crit;
-                self.put(format!("{prefix}{name}Chance"), chance);
-                self.numbers.entry(format!("{name}Chance")).or_insert(chance);
+                self.put(format!("{prefix}{name}Chance"), chance * 100.0);
+                self.numbers.entry(format!("{name}Chance")).or_insert(chance * 100.0);
                 let weight = if chance > 0.0 { steps.chance[1] * crit / chance } else { 0.0 };
                 self.put(format!("{prefix}{name}DotMulti"), steps.dot_multi[0] * (1.0 - weight) + steps.dot_multi[1] * weight);
                 if !source.is_empty() {

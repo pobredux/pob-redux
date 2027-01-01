@@ -814,6 +814,10 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         least_fortification
     };
+    if B::RECORDS && base.game == Game::Poe1 && (is_fortified || least_fortification > 0.0) {
+        let least = if flagged(base.has_max_fortification) { max_fortification } else { least_fortification };
+        sink.outputs([("StepMostFortification", max_fortification), ("StepLeastFortification", least), ("StepFortification", fortification)]);
+    }
     if fortification > 0.0 {
         ctx.set_condition(conds.fortified, true);
     }

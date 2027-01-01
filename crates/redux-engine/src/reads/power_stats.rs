@@ -37,7 +37,7 @@ fn power_stat_values(read: &Read) -> Result<Value> {
     let of_ailment = |name: &str| {
         let share = own.get(name).copied()?;
         let dealt = player(&name.replace("Chance", "DPS")).unwrap_or(0.0);
-        Some(if dealt > 0.0 { share * 100.0 } else { 0.0 })
+        Some(if dealt > 0.0 { share } else { 0.0 })
     };
     let value_of = |name: &str| match name {
         "FullDPS" => read.engine.full_dps(read.build).map(|full| full.total),

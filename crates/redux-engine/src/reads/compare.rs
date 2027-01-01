@@ -82,13 +82,19 @@ impl Side<'_> {
         }
     }
 
-    fn main_skill(&self) -> Result<Option<String>> {
+    fn main_skill(&self) -> Result<String> {
         let read = self.read();
         let build = read.settled();
         let groups = read.groups(&build)?;
-        let Some(shown) = groups.list.get(groups.main) else { return Ok(None) };
-        let place = (shown.group.main_active_skill.max(1) as usize - 1).min(shown.skills.len().saturating_sub(1));
-        Ok(shown.skills.get(place).map(|own| read.skill_name(own)))
+        let chosen = groups.list.get(groups.main).and_then(|shown| {
+            let place = (shown.group.main_active_skill.max(1) as usize - 1).min(shown.skills.len().saturating_sub(1));
+            shown.skills.get(place)
+        });
+        Ok(match chosen {
+            Some(own) => read.skill_name(own),
+            None if read.is_poe2() => "Punch".into(),
+            None => "Default Attack".into(),
+        })
     }
 }
 
