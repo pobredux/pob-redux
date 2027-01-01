@@ -60,11 +60,11 @@ fn cases(area: &str, id: &str) -> Vec<Case> {
         "gear" => {
             let at = turn(id);
             let preset = ["balanced", "defence", "damage"][at % 3];
-            of("optimise_gear", vec![json!({ "slots": [GEAR[at % GEAR.len()], GEAR[(at / 7 + 5) % GEAR.len()]], "preset": preset, "withScore": true, "replaceUniques": at % 2 == 0 })])
+            of("optimise_gear", vec![json!({ "slots": [GEAR[at % GEAR.len()], GEAR[(at / 7 + 5) % GEAR.len()]], "preset": preset, "withScore": true, "replaceUniques": at.is_multiple_of(2) })])
         }
         "skills" => {
             let (kinds, levels) = (["ALL", "NORMAL"][turn(id) % 2], ["match", "max", "default"][turn(id) / 2 % 3]);
-            of("optimise_skills", vec![json!({ "supportTypes": kinds, "gemLevelMode": levels, "respectAttributes": turn(id) % 4 == 0, "preserveUtility": turn(id) % 5 == 0, "passes": 1 + turn(id) / 6 % 2 })])
+            of("optimise_skills", vec![json!({ "supportTypes": kinds, "gemLevelMode": levels, "respectAttributes": turn(id).is_multiple_of(4), "preserveUtility": turn(id).is_multiple_of(5), "passes": 1 + turn(id) / 6 % 2 })])
         }
         "jewels" => {
             let at = turn(id);

@@ -145,7 +145,7 @@ impl JewelRun {
             all.push((Place { slot: slot.name.clone(), label, current: item.map(|own| own.name.clone()), holds_cluster }, node, is_sinister));
         }
         let picked = wanted_places(params, &all)?;
-        let mut all: Vec<Option<Place>> = all.into_iter().map(|(place, _, is_sinister)| Some(place).filter(|_| !is_sinister)).collect();
+        let mut all: Vec<Option<Place>> = all.into_iter().map(|(place, _, is_sinister)| (!is_sinister).then_some(place)).collect();
         let places: Vec<Place> = picked.into_iter().filter_map(|at| all[at].take()).collect();
         let preset = params["preset"].as_str().unwrap_or("balanced").to_string();
         let mut out = Self {

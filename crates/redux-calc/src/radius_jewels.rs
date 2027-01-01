@@ -31,7 +31,7 @@ impl ToBow {
         for own in mods {
             let is_handed = own.flags.contains(ModFlags::WEAPON_MELEE) && own.flags.intersects(ModFlags::ONE_HAND | ModFlags::TWO_HAND);
             if own.flags.intersects(kinds) || is_handed {
-                own.flags = own.flags - kinds - hands | ModFlags::BOW;
+                own.flags = (own.flags - kinds - hands) | ModFlags::BOW;
                 continue;
             }
             let held = own.tags.iter_mut().find_map(|tag| match tag {
@@ -91,6 +91,6 @@ impl<'a> PerAttribute<'a> {
 
 /// The dexterity and intelligence around a jewel that count as strength for melee damage.
 pub(crate) fn melee_bonus(line: &str, parser: &ModParser, source: u32, totals: impl Iterator<Item = [f64; 3]>) -> Option<Modifier> {
-    let total: f64 = Some(totals).filter(|_| line == BONUS)?.map(|own| own[1] + own[2]).sum();
+    let total: f64 = (line == BONUS).then_some(totals)?.map(|own| own[1] + own[2]).sum();
     Some(Modifier::new(parser.stats.dex_int_to_melee, ModType::Base, total).with_source(source))
 }

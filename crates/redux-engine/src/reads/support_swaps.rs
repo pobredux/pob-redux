@@ -66,7 +66,7 @@ fn role_of(effect: &GrantedEffectDef, name: &str) -> Option<Role> {
     }
     let name = name.to_lowercase();
     let is_named = |word: &&str| word.strip_prefix('^').map_or_else(|| name.contains(word), |start| name.starts_with(start));
-    ROLES.iter().find(|(_, words)| words.iter().any(|word| is_named(word))).map(|(role, _)| *role)
+    ROLES.iter().find(|(_, words)| words.iter().any(&is_named)).map(|(role, _)| *role)
 }
 
 fn changes_delivery(effect: &GrantedEffectDef) -> bool {

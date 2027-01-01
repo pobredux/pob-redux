@@ -91,7 +91,7 @@ impl Read<'_> {
         let row = stats.iter().find(|own| own.stat.as_deref() == wanted).or(stats.first()).ok_or_else(|| wrong("no stats to score passives by"))?;
         let is_unread = |name: &str| !self.is_poe2() && UNREAD_POE1.contains(&name) || name.strip_prefix("Minion").is_some_and(|own| UNREAD_OF_MINIONS.contains(&own));
         if let Some(name) = wanted.filter(|name| is_unread(name)) {
-            return Err(wrong(&format!("passives cannot be scored by {name} yet")));
+            return Err(wrong(format!("passives cannot be scored by {name} yet")));
         }
         let (stat, label, goal) = if wanted == Some(IDENTITY) {
             (Some(IDENTITY.to_string()), "Identity (Offence + Defence)".to_string(), Goal::Identity(self.weights(&self.settled())?))
