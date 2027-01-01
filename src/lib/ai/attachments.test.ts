@@ -14,10 +14,12 @@ test("short text is included and cannot close its own block", () => {
 test("long text and builds are named by path", () => {
   const long = file("filter.txt", "text", 50_000);
   const build = file("My build.XML", "text", 50_000);
-  const note = describeAttachments([long, build], { [long.file]: "x".repeat(50_000) });
+  const planner = file("Plan.build", "text", 50_000);
+  const note = describeAttachments([long, build, planner], { [long.file]: "x".repeat(50_000) });
   assert.ok(note.length < 600);
   assert.ok(note.includes(`read_local_file, path: ${long.path}`));
-  assert.ok(note.includes(`load_build and read_build_source take its path: ${build.path}`));
+  assert.ok(note.includes(`compare_build and read_local_file take its path: ${build.path}`));
+  assert.ok(note.includes(`"Plan.build". read_local_file takes its path: ${planner.path}`));
 });
 
 test("only images are sent as image references", () => {

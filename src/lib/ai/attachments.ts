@@ -121,7 +121,10 @@ export function describeAttachments(files: Attachment[], texts: Record<string, s
   if (!files.length) return "";
   const lines = files.map((f) => {
     if (f.kind === "image") return `- Image "${f.name}", included with this message.`;
-    if (isBuildFile(f.name)) return `- Build file "${f.name}". load_build and read_build_source take its path: ${f.path}`;
+    if (isBuildFile(f.name)) {
+      const tools = /\.xml$/i.test(f.name) ? "compare_build and read_local_file take" : "read_local_file takes";
+      return `- Build file "${f.name}". ${tools} its path: ${f.path}`;
+    }
     const text = texts[f.file];
     if (text === undefined || text.length > INLINE_CHARS) return `- Text file "${f.name}" (${f.size} bytes). Read it with read_local_file, path: ${f.path}`;
     return `- Text file "${f.name}":\n<attached-file>\n${text.replaceAll("</attached-file>", "<\\/attached-file>")}\n</attached-file>`;

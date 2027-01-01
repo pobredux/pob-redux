@@ -45,11 +45,7 @@ export async function loadToolDefs(): Promise<ToolDef[]> {
   return all.filter((d) => ALLOWED.has(d.name) || d.assistant);
 }
 
-/**
- * Why a call must not run, or null if it may. A model can call a tool it was
- * never offered, and `ai_call_tool` runs anything in the registry. `defs` is
- * every tool the panel may use, so one that is not loaded yet still runs.
- */
+/** A model can call a tool it was never offered, and `ai_call_tool` would run it. */
 export function refuseCall(defs: ToolDef[], name: string): string | null {
   if (name === FIND_TOOLS || defs.some((d) => d.name === name)) return null;
   return `${name} is not available in the assistant.`;
