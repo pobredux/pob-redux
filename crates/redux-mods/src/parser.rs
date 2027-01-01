@@ -2527,6 +2527,11 @@ impl ModParser {
             "adds # to # physical damage",
             &[m(s.phys_min, ModType::Base, arg0), m(s.phys_max, ModType::Base, arg1)],
         );
+        let on_traps_and_mines = |stat, value| ModTemplate { keyword_flags: KeywordFlags::TRAP | KeywordFlags::MINE, ..m(stat, ModType::Base, value) };
+        self.register_many(
+            "traps and mines deal # to # added physical damage",
+            &[on_traps_and_mines(s.phys_min, arg0), on_traps_and_mines(s.phys_max, arg1)],
+        );
         self.register_many(
             "adds # to # fire damage",
             &[m(s.fire_min, ModType::Base, arg0), m(s.fire_max, ModType::Base, arg1)],

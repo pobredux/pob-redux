@@ -5712,10 +5712,12 @@ fn apply_radius_jewels(
         if build.game == Game::Poe2 {
             continue;
         }
+        let radius = poe1_radius(jewel.radius.as_deref());
         for line in jewel.all_mod_lines() {
             let text = line.text.trim();
             let (kind_filter, grant_text) = if let Some(rest) = text
                 .strip_prefix("Passive Skills in Radius also grant ")
+                .or_else(|| text.strip_prefix("Passive Skills in Radius also grant: "))
                 .or_else(|| text.strip_prefix("Allocated Passive Skills in Radius also grant "))
             {
                 (0u8, rest)
@@ -5731,7 +5733,7 @@ fn apply_radius_jewels(
                 .filter(|&&nid| {
                     nid != socket_id
                         && !conquest.nodes.contains_key(&nid)
-                        && tree.node_distance(nid, socket_id).is_some_and(|d| d <= LARGE_RADIUS)
+                        && tree.node_distance(nid, socket_id).is_some_and(|d| d <= radius)
                         && tree.node_by_id(nid).is_some_and(|n| match kind_filter {
                             1 => n.kind == redux_core::NodeKind::Notable,
                             2 => n.kind == redux_core::NodeKind::Normal,
