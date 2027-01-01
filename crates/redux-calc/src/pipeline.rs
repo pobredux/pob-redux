@@ -1909,6 +1909,8 @@ fn calculate_hand<B: BreakdownSink>(
         let scale = (1.0 + store.sum(ModType::Inc, stat, &ctx, sink) / 100.0).max(0.0) * store.more(stat, &ctx, sink);
         if scale == 1.0 { evasion } else { (evasion * scale).round().max(0.0) }
     });
+    let evade_from_ward = store.sum(ModType::Base, s.evade_from_ward, &ctx, sink);
+    let from_ward = |own: f64| if evade_from_ward > 0.0 { ward * evade_from_ward / 100.0 } else { own };
     let mut evades = |evasion: f64, own: &[StatId]| if store.flag(s.cannot_evade, &ctx) || base.enemy.unevadable {
         0.0
     } else if store.flag(s.always_evade, &ctx) {
@@ -1926,11 +1928,11 @@ fn calculate_hand<B: BreakdownSink>(
         let chance = (chance * scale).clamp(0.0, cap);
         if store.flag(s.evade_unlucky, &ctx) { chance * chance } else { chance }
     };
-    let evade_frac = evades(evasion, &[]);
+    let evade_frac = evades(from_ward(evasion), &[]);
     let [melee, projectile, spell, spell_projectile] = s.evade_chance_against;
     let evade_against = [
-        evades(evasion_against[0], &[melee]),
-        evades(evasion_against[1], &[projectile]),
+        evades(from_ward(evasion_against[0]), &[melee]),
+        evades(from_ward(evasion_against[1]), &[projectile]),
         evades(evasion_against[2], &[spell]),
         evades(evasion_against[3], &[projectile, spell_projectile]),
     ];
@@ -2265,6 +2267,10 @@ fn calculate_hand<B: BreakdownSink>(
     for (total, share) in other_armour.iter_mut().zip(armour_shares) {
         let share = if base.game == Game::Poe1 { share.min(1.0) } else { share };
         *total = (*total + defended_armour * share).max(0.0);
+    }
+    let phys_from_ward = store.sum(ModType::Base, s.phys_reduction_from_ward, &ctx, sink);
+    if phys_from_ward > 0.0 {
+        other_armour[0] = ward * phys_from_ward / 100.0;
     }
 
     let reduction_max = store

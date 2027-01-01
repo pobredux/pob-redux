@@ -3983,6 +3983,14 @@ impl ModParser {
             ],
         );
         self.register_one(
+            "chance to evade hits is based off of #% of your ward instead of your evasion rating",
+            m(s.evade_from_ward, ModType::Base, arg0),
+        );
+        self.register_one(
+            "physical damage reduction from hits is based off of #% of your ward instead of your armour",
+            m(s.phys_reduction_from_ward, ModType::Base, arg0),
+        );
+        self.register_one(
             "armour applies to fire, cold and lightning damage taken from hits instead of physical damage",
             m(s.armour_applies_to_ele_instead, ModType::Flag, ValueRef::Const(1.0)),
         );
