@@ -311,10 +311,10 @@ impl Session {
         *self.spec_mut()? = spec;
         self.take_cluster_passives(passives)?;
         // Passives out of reach leave before their points are counted. The skills they grant come with the items.
-        let before = self.build.clone();
+        let (before, refit) = (self.build.clone(), self.refit);
         self.settle_groups();
         let settled = self.spec()?.clone();
-        self.build = before;
+        (self.build, self.refit) = (before, refit);
         *self.spec_mut()? = settled;
         let level = whole(&own["level"]).unwrap_or(100).clamp(1, 100);
         self.build.level = level;
