@@ -45,6 +45,12 @@ export async function loadToolDefs(): Promise<ToolDef[]> {
   return all.filter((d) => ALLOWED.has(d.name) || d.assistant);
 }
 
+/** A model can call a tool it was never offered, and `ai_call_tool` would run it. */
+export function refuseCall(defs: ToolDef[], name: string): string | null {
+  if (name === FIND_TOOLS || defs.some((d) => d.name === name)) return null;
+  return `${name} is not available in the assistant.`;
+}
+
 /**
  * AI SDK tools with no `execute`. The loop runs them itself so a write can be
  * held for approval first — an `execute` callback would fire before the user
