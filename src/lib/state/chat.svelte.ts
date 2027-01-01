@@ -36,6 +36,7 @@ import {
   toToolSet,
   type ToolDef,
 } from "$lib/ai/tools";
+import { withoutSdkResults } from "$lib/ai/replies";
 import { engine, writeTextFile } from "$lib/engine.svelte";
 import { stripPobText } from "$lib/pobtext";
 import { build } from "$lib/state/build.svelte";
@@ -2002,8 +2003,9 @@ class ChatStore {
           cacheWrite: this.usage.cacheWrite + (u.inputTokenDetails?.cacheWriteTokens ?? 0),
         };
 
-        this.history.push(...(await result.responseMessages));
+        const replies = await result.responseMessages;
         const finish = await result.finishReason;
+        this.history.push(...(finish === "tool-calls" ? withoutSdkResults(replies) : replies));
         if (finish === "stop" && !nudged && at >= 0) {
           const last = this.turns[at];
           const text = last?.kind === "assistant" ? last.text.trim() : "";
