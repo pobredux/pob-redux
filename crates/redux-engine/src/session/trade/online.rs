@@ -16,7 +16,7 @@ const HOUR: u64 = 60 * 60;
 const RATES_LAST: u64 = 61 * 60;
 
 /// Reads the page at an address for the session.
-pub type Fetch = Box<dyn Fn(&str) -> std::result::Result<String, String> + Send>;
+pub type Fetch = Box<dyn Fn(&str) -> std::result::Result<String, String> + Send + Sync>;
 
 /// The price of each currency in divines, by league.
 type Prices = BTreeMap<String, BTreeMap<String, f64>>;

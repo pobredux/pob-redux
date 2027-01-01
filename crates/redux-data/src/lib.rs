@@ -24,6 +24,7 @@ pub mod schema;
 pub mod sidebar_words;
 pub mod skills;
 pub mod timeless;
+mod timeless_search;
 pub mod trade_words;
 pub mod words;
 
@@ -34,6 +35,7 @@ pub use config_options::{load_skill_type_ids, ConfigEffect, ConfigOptionIndex, C
 pub use error::{Error, Result};
 pub use game_export::{GameExport, LineNumbers};
 pub use timeless::{LegionPassive, LegionStat};
+pub use timeless_search::{AbyssRows, SeedPart, SeedRows};
 pub use mercenary_builds::MercenaryStats;
 pub use mod_cache::{CachedItemTest, CachedMod, CachedModEntry, CachedTag, ModCacheIndex, ALLY_LINE, HIDDEN_MINION};
 pub use pack::{read_pack, read_pack_bytes, write_pack, write_pack_bytes, PACK_VERSION};
@@ -43,6 +45,6 @@ pub use schema::{
 };
 pub use affix_tags::{Affix, AffixLines, AffixTags};
 pub use runes::{AugmentKind, AugmentMods, RuneIndex};
-pub use seeded_conquest::{SeededConquest, SeededNotable, TreeSeeds};
-pub use timeless::{AbyssJewel, ConqueredKind, ConqueredNode, SeedIndex, TimelessData, TimelessJewel, TimelessPassives};
+pub use seeded_conquest::{Desecrated, SeededConquest, SeededNotable, TreeSeeds};
+pub use timeless::{AbyssJewel, ConqueredKind, ConqueredNode, Conqueror, SeedIndex, TimelessData, TimelessJewel, TimelessPassives};
 pub use skills::{mapped_value, ActorLevel, GemInfo, GemPropertyGate, GemQuality, GrantedEffectDef, MinionDef, MinionRules, MonsterLevels, SkillDatabase, SkillLevelDef, SkillModMapping, SkillModTag, SkillParts, SkillRules, StatSetDef, StatSetRules};

@@ -690,6 +690,9 @@ pub(crate) fn apply_global_auras_and_buffs(
         if grants_flag(build, skills, held, grp, "Condition:CanGainRage") {
             mod_db.add(Modifier::new(parser.stats.can_gain_rage, ModType::Flag, 1.0).with_source(350_000));
         }
+        if let Some(flag) = crate::env::gains_darkness(parser).filter(|_| grants_flag(build, skills, held, grp, "Condition:CanGainDarkness")) {
+            mod_db.add(Modifier::new(flag, ModType::Flag, 1.0).with_source(350_000));
+        }
         if grants_flag(build, skills, held, grp, "Condition:CanWither") {
             mod_db.add(Modifier::new(s.can_wither, ModType::Flag, 1.0).with_source(BUFF_SOURCES.start + (g_idx as u32) * 100));
         }
@@ -2666,6 +2669,9 @@ fn scope_allows(parser: &ModParser, ctx: &EvalContext, tags: &[SkillModTag]) -> 
 
 const SERVER_TICK_RATE: f64 = 1.0 / 0.033;
 
+/// Flags of skills whose projectiles never come one after the other.
+const FIRES_AT_ONCE: [&str; 3] = ["NoAdditionalProjectiles", "OneShotProj", "TriggeredBySnipe"];
+
 #[derive(Clone, Copy, Debug)]
 pub struct Barrage {
     pub repeats: f64,
@@ -4398,11 +4404,10 @@ pub(crate) fn resolve_main_active_skill(
     } else {
         0.0
     };
-    let is_barrageable = main_eff.has_skill_type("Barrageable")
-        && !stat_vals.keys().filter_map(|name| skills.stat_mappings(main_eff, name)).flatten().any(|m| {
-            matches!(m, SkillModMapping::Flag { name, .. }
-                if matches!(name.as_str(), "NoAdditionalProjectiles" | "OneShotProj" | "TriggeredBySnipe"))
-        });
+    let fires_at_once = stat_vals.keys().filter_map(|name| skills.stat_mappings(main_eff, name)).flatten().any(|m| {
+        matches!(m, SkillModMapping::Flag { name, .. } if FIRES_AT_ONCE.contains(&name.as_str()))
+    });
+    let is_barrageable = main_eff.has_skill_type("Barrageable") && !fires_at_once;
     let can_rapid_fire = main_eff.has_skill_type("CanRapidFire");
     let is_unleashable = main_eff.is_spell()
         && main_eff.has_skill_type("Unleashable")
@@ -5038,6 +5043,7 @@ pub(crate) fn resolve_main_active_skill(
         let sequential = linked_supports.iter().find(|sup| sup.id == "SupportBarrage");
         let shoots = sk.flags.intersects(ModFlags::BOW | ModFlags::WAND);
         sk.sequential_time_per_projectile = sequential.filter(|_| is_attack && shoots).map(|_| 10.0);
+        sk.fires_at_once = fires_at_once || main_eff.base_mod_flags.iter().any(|name| FIRES_AT_ONCE.contains(&name.as_str()));
         let is_self_cast = !is_thrown && !is_totem && !is_triggered;
         let has_fanaticism = config_checked(build, "buffFanaticism")
             && parser
@@ -5184,6 +5190,7 @@ pub(crate) fn resolve_main_active_skill(
                 ctx.set_stat_value(stat, consumed);
             }
         }
+        sk.darkness_cost = s_stats.get("support_dark_torture_darkness_cost").copied().or(sk.darkness_cost);
         let crit_wait = |suffix: &str| s_stats.get(&format!("support_inevitable_criticals_critical_strike_chance_+%_{suffix}"));
         if let (Some(per_second), Some(cap)) = (crit_wait("per_second"), crit_wait("cap")) {
             if let Some(stat) = parser.named_multiplier("SecondsSinceInevitableCrit") {

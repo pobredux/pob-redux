@@ -202,7 +202,7 @@ impl Session {
         }
     }
 
-    fn allocate(&mut self, id: NodeId, mode: u8) -> Result<()> {
+    pub(super) fn allocate(&mut self, id: NodeId, mode: u8) -> Result<()> {
         self.allocate_along(id, mode, None)
     }
 

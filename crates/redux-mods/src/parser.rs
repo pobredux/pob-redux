@@ -2532,6 +2532,11 @@ impl ModParser {
             "adds # to # physical damage",
             &[m(s.phys_min, ModType::Base, arg0), m(s.phys_max, ModType::Base, arg1)],
         );
+        let on_traps_and_mines = |stat, value| ModTemplate { keyword_flags: KeywordFlags::TRAP | KeywordFlags::MINE, ..m(stat, ModType::Base, value) };
+        self.register_many(
+            "traps and mines deal # to # added physical damage",
+            &[on_traps_and_mines(s.phys_min, arg0), on_traps_and_mines(s.phys_max, arg1)],
+        );
         self.register_many(
             "adds # to # fire damage",
             &[m(s.fire_min, ModType::Base, arg0), m(s.fire_max, ModType::Base, arg1)],
@@ -3986,6 +3991,14 @@ impl ModParser {
                 m(s.cold_taken_as_fire, ModType::Base, arg0),
                 m(s.light_taken_as_fire, ModType::Base, arg0),
             ],
+        );
+        self.register_one(
+            "chance to evade hits is based off of #% of your ward instead of your evasion rating",
+            m(s.evade_from_ward, ModType::Base, arg0),
+        );
+        self.register_one(
+            "physical damage reduction from hits is based off of #% of your ward instead of your armour",
+            m(s.phys_reduction_from_ward, ModType::Base, arg0),
         );
         self.register_one(
             "armour applies to fire, cold and lightning damage taken from hits instead of physical damage",

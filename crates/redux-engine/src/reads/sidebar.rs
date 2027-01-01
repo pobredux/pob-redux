@@ -144,8 +144,16 @@ fn known(shown: &Shown, view: &CalcedView, minion: bool, name: &str) -> Answered
 
 impl<'a> Panel<'a> {
     pub(super) fn new(read: &Read<'a>, build: &Build) -> Result<Self> {
+        Self::with_full_dps(read, build, read.engine.full_dps(build))
+    }
+
+    /// The same, but the Full DPS stays 0.
+    pub(super) fn without_full_dps(read: &Read<'a>, build: &Build) -> Result<Self> {
+        Self::with_full_dps(read, build, None)
+    }
+
+    fn with_full_dps(read: &Read<'a>, build: &Build, full: Option<redux_calc::FullDps>) -> Result<Self> {
         let view = read.engine.view_of(build)?;
-        let full = read.engine.full_dps(build);
         let mut shown = read.engine.shown(build, &view)?;
         shown.add_full_dps(full.as_ref());
         let mut flags = FxHashSet::default();
@@ -249,6 +257,10 @@ impl<'a> Panel<'a> {
 
     pub(super) fn shows_average(&self) -> bool {
         self.view.base.skill.show_average
+    }
+
+    pub(super) fn has_skill_flag(&self, name: &str) -> bool {
+        self.flags.contains(name)
     }
 
     pub(super) fn has_full_dps(&self) -> bool {

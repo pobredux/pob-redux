@@ -1,4 +1,5 @@
-use std::sync::{Arc, OnceLock};
+use crate::reads::power::shown_numbers;
+use std::sync::{Arc, Mutex, OnceLock};
 
 use rayon::prelude::*;
 use redux_calc::CalcOutput;
@@ -14,17 +15,17 @@ pub const METHODS: &[(&str, Handler)] =
 
 const UNREACHABLE: f64 = 1000.0;
 
-type Read = fn(&CalcOutput) -> f64;
+pub(crate) type Read = fn(&CalcOutput) -> f64;
 
 #[derive(Clone, Copy)]
-struct Stat {
+pub(crate) struct Stat {
     name: &'static str,
     read: Read,
     scope: Scope,
 }
 
 #[derive(Clone, Copy, PartialEq)]
-enum Scope {
+pub(crate) enum Scope {
     Player,
     /// PoB also lists the stat for the minion alone, as "Minion<name>".
     Either,
@@ -67,11 +68,7 @@ const STATS: &[Stat] = &[
     stat("ColdMaximumHitTaken", Scope::Either, |o| o.cold_max_hit),
     stat("FireMaximumHitTaken", Scope::Either, |o| o.fire_max_hit),
     stat("ChaosMaximumHitTaken", Scope::Either, |o| o.chaos_max_hit),
-    stat("SecondMinimalMaximumHitTaken", Scope::Either, |o| {
-        let mut hits = [o.physical_max_hit, o.lightning_max_hit, o.cold_max_hit, o.fire_max_hit, o.chaos_max_hit];
-        hits.sort_unstable_by(f64::total_cmp);
-        hits[1]
-    }),
+    stat("SecondMinimalMaximumHitTaken", Scope::Either, second_lowest_hit),
     stat("CritChance", Scope::Either, |o| o.crit_chance),
     stat("CritMultiplier", Scope::Either, |o| o.crit_multiplier),
     stat("EffectiveMovementSpeedMod", Scope::Either, |o| o.effective_movement_speed_mod),
@@ -80,15 +77,45 @@ const STATS: &[Stat] = &[
     stat("SpellSuppressionChance", Scope::Either, |o| o.spell_suppression),
 ];
 
-#[derive(Clone, Copy)]
-enum Goal {
+/// How the identity of a build weighs its numbers.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Weights {
+    pub es_is_the_pool: bool,
+    pub wants_low_lightning_resist: bool,
+    pub stacks: Vec<&'static str>,
+}
+
+#[derive(Clone)]
+pub(crate) enum Goal {
     OffenceAndDefence,
     FullDps,
     Stat(Stat),
     Minion(Read),
+    /// A number that only the sidebar works out.
+    Shown { name: String, scope: Scope, turned: bool },
+    Identity(Weights),
+    /// A number that the main skill does not have.
+    Nothing,
 }
 
 impl Goal {
+    /// Every stat that passives can be scored by, also those the app still asks PoB for.
+    pub(crate) fn any(name: Option<&str>, game: Game) -> Self {
+        if name == Some("WithImpaleDPS") {
+            let read: Read = |o| if o.impales { o.hit_dps + o.impale_dps } else { 0.0 };
+            return Goal::Stat(stat("WithImpaleDPS", Scope::Both, read));
+        }
+        Self::find(name, game).unwrap_or_else(|| {
+            let name = name.unwrap_or_default();
+            let (name, scope) = match name.strip_prefix("Minion") {
+                Some(own) => (own, Scope::Either),
+                None if name.contains("DPS") => (name, Scope::Both),
+                None => (name, Scope::Player),
+            };
+            Goal::Shown { name: name.into(), scope, turned: name.ends_with("TakenHit") }
+        })
+    }
+
     fn find(name: Option<&str>, game: Game) -> Option<Self> {
         let Some(name) = name else { return Some(Goal::OffenceAndDefence) };
         if name == "FullDPS" {
@@ -112,22 +139,26 @@ impl Goal {
     }
 
     /// The goal's value in one calculation; both halves of Offence/Defence are read later.
-    fn read(self, engine: &ReduxEngine, build: &Build, calced: &Calced) -> f64 {
+    pub(crate) fn read(&self, engine: &ReduxEngine, build: &Build, calced: &Calced) -> f64 {
         let out = || calced.output(engine, build);
         let minion = |read: Read| out().minion.as_deref().map_or(0.0, read);
         match self {
-            Goal::OffenceAndDefence => 0.0,
+            Goal::OffenceAndDefence | Goal::Identity(_) | Goal::Nothing => 0.0,
+            Goal::Shown { name, scope, turned } => {
+                let own = calced.named(engine, build, name, *scope);
+                if *turned { -own } else { own }
+            }
             Goal::FullDps => {
                 calced.full_dps(engine, build).unwrap_or_else(|| out().combined_dps + minion(|o| o.combined_dps))
             }
-            Goal::Minion(read) => minion(read),
-            Goal::Stat(Stat { read, scope: Scope::Both, .. }) => read(out()) + minion(read),
+            Goal::Minion(read) => minion(*read),
+            Goal::Stat(Stat { read, scope: Scope::Both, .. }) => read(out()) + minion(*read),
             Goal::Stat(Stat { read, .. }) => read(out()),
         }
     }
 
     /// The numbers PoB's `tree_power_partition` lists as its own base.
-    fn base(self, engine: &ReduxEngine, build: &Build, calced: &Calced) -> Vec<f64> {
+    fn base(&self, engine: &ReduxEngine, build: &Build, calced: &Calced) -> Vec<f64> {
         if !matches!(self, Goal::OffenceAndDefence) {
             return vec![self.read(engine, build, calced)];
         }
@@ -135,10 +166,20 @@ impl Goal {
         vec![total_dps(o), o.life_unreserved, o.life, o.armour, o.evasion, o.es_recovery_cap, o.life_regen, o.es_regen]
     }
 
-    fn gain(self, engine: &ReduxEngine, (build, base): (&Build, &Calced), (changed, new): (&Build, &Calced)) -> Gain {
+    fn gain(&self, engine: &ReduxEngine, (build, base): (&Build, &Calced), (changed, new): (&Build, &Calced)) -> Gain {
         match self {
             Goal::OffenceAndDefence => offence_and_defence(new.output(engine, changed), base.output(engine, build)),
-            _ => Gain::Stat(self.read(engine, changed, new) - self.read(engine, build, base)),
+            Goal::Identity(weights) => Gain::Stat(weights.gain(new.output(engine, changed), base.output(engine, build))),
+            _ => Gain::Stat(difference(self.read(engine, changed, new), self.read(engine, build, base))),
+        }
+    }
+
+    /// What the build itself has of the goal, 0 where PoB leaves it out.
+    pub(crate) fn shown(&self, engine: &ReduxEngine, build: &Build) -> f64 {
+        let own = Calced::default();
+        match self {
+            Goal::FullDps => own.full_dps(engine, build).unwrap_or(0.0),
+            goal => goal.read(engine, build, &own),
         }
     }
 }
@@ -150,9 +191,10 @@ pub fn scores_stat(name: Option<&str>, game: Game) -> bool {
 
 /// What one version of the passive tree calculates to, worked out on first use.
 #[derive(Default)]
-struct Calced {
+pub(crate) struct Calced {
     output: OnceLock<CalcOutput>,
     full_dps: OnceLock<Option<f64>>,
+    named: Mutex<Vec<(String, f64)>>,
 }
 
 impl Calced {
@@ -163,6 +205,68 @@ impl Calced {
     fn full_dps(&self, engine: &ReduxEngine, build: &Build) -> Option<f64> {
         *self.full_dps.get_or_init(|| engine.full_dps(build).map(|full| full.total))
     }
+
+    fn named(&self, engine: &ReduxEngine, build: &Build, name: &str, scope: Scope) -> f64 {
+        let key = format!("{name}/{}", scope as u8);
+        let known = |own: &[(String, f64)]| own.iter().find(|(own, _)| *own == key).map(|(_, value)| *value);
+        if let Some(value) = known(&self.named.lock().unwrap_or_else(|e| e.into_inner())) {
+            return value;
+        }
+        let value = shown_numbers(engine, build, name).map_or(0.0, |(player, minion)| match scope {
+            Scope::Player => player,
+            Scope::Either => minion,
+            Scope::Both => player + minion,
+        });
+        self.named.lock().unwrap_or_else(|e| e.into_inner()).push((key, value));
+        value
+    }
+}
+
+/// The same sum in another order can differ in its last digits.
+fn difference(new: f64, old: f64) -> f64 {
+    let own = new - old;
+    if own.abs() <= 1e-12 * new.abs().max(old.abs()) { 0.0 } else { own }
+}
+
+fn best_dps(out: &CalcOutput) -> f64 {
+    out.combined_dps.max(out.minion.as_deref().map_or(0.0, |minion| minion.combined_dps))
+}
+
+impl Weights {
+    /// The bridge's `identityScore`.
+    fn gain(&self, new: &CalcOutput, old: &CalcOutput) -> f64 {
+        let share = |new: f64, old: f64| if old > 0.0 { difference(new, old) / old } else { 0.0 };
+        let (dps, was) = (best_dps(new), best_dps(old));
+        let damage = if was > 0.0 { share(dps, was) } else { f64::from(dps > 0.0) };
+        let weakest = |out: &CalcOutput| Some(second_lowest_hit(out)).filter(|hit| *hit > 0.0).unwrap_or(out.physical_max_hit);
+        let pool = if self.es_is_the_pool { 0.30 * share(new.energy_shield, old.energy_shield) } else { 0.25 * share(new.life_unreserved, old.life_unreserved) };
+        let defence = 0.55 * share(new.total_ehp, old.total_ehp) + 0.35 * share(weakest(new), weakest(old)) + pool;
+        let stacked: f64 = self.stacks.iter().map(|name| 0.15 * share(stacked(new, name), stacked(old, name))).sum();
+        let lost = if self.wants_low_lightning_resist { 0.02 * (new.lightning_resist - old.lightning_resist) } else { 0.0 };
+        (damage + defence + stacked - lost) * 100.0
+    }
+}
+
+/// A stat that some builds scale their damage with.
+pub(crate) fn stacked(out: &CalcOutput, name: &str) -> f64 {
+    match name {
+        "Str" => out.str_stat,
+        "Dex" => out.dex_stat,
+        "Int" => out.int_stat,
+        "Mana" => out.mana,
+        "Life" => out.life,
+        "EnergyShield" => out.energy_shield,
+        "Armour" => out.armour,
+        "Evasion" => out.evasion,
+        "Accuracy" => out.accuracy,
+        _ => 0.0,
+    }
+}
+
+pub(crate) fn second_lowest_hit(o: &CalcOutput) -> f64 {
+    let mut hits = [o.physical_max_hit, o.lightning_max_hit, o.cold_max_hit, o.fire_max_hit, o.chaos_max_hit];
+    hits.sort_unstable_by(f64::total_cmp);
+    hits[1]
 }
 
 /// Every tree change scored for the open build, so another stat costs no new calculation.
@@ -306,16 +410,58 @@ fn score_nodes(engine: &ReduxEngine, params: &Value) -> Result<Value> {
     };
     let tree = engine.tree_for_build(&build);
     let build = &redux_calc::with_settled_passives(&build, tree, engine.item_bases());
-    let only_paths = params["phase"] == "path";
-    let defer_paths = params["phase"] == "single";
-
-    let candidates: Vec<Candidate> = ids
-        .iter()
-        .zip(distances)
-        .zip(paths)
-        .map(|((&id, distance), path)| Candidate::read(build, tree, id, distance, path))
-        .collect();
+    let phase = match params["phase"].as_str() {
+        Some("path") => Phase::Paths,
+        Some("single") => Phase::Singles,
+        _ => Phase::Both,
+    };
     let same_as_last: Vec<bool> = params["fresh"].as_array().into_iter().flatten().map(|fresh| *fresh == false).collect();
+    let pob_base = params["base"].as_array().map_or(&[][..], Vec::as_slice);
+    let own_changes = Mutex::default();
+    let scored_changes = if generation.is_some() { engine.scored_changes() } else { &own_changes };
+    let request = Request { ids: &ids, distances: &distances, paths: &paths, same_as_last: &same_as_last, phase, effects: false };
+    let rows = score(engine, (build, generation), scored_changes, &goal, &request, pob_base)?;
+    Ok(json!({ "nodes": rows }))
+}
+
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Phase {
+    Both,
+    /// Leaves the way to each passive for later.
+    Singles,
+    Paths,
+}
+
+/// Passives to score, those that calculate the same next to each other.
+pub(crate) struct Request<'a> {
+    pub ids: &'a [NodeId],
+    pub distances: &'a [f64],
+    pub paths: &'a [Vec<NodeId>],
+    pub same_as_last: &'a [bool],
+    pub phase: Phase,
+    /// Also gives what each effect of a mastery scores.
+    pub effects: bool,
+}
+
+/// The scores of some passives of a settled build.
+pub(crate) fn score(
+    engine: &ReduxEngine,
+    (build, generation): (&Build, Option<u64>),
+    scored_changes: &Mutex<ScoredChanges>,
+    goal: &Goal,
+    request: &Request,
+    pob_base: &[Value],
+) -> Result<Vec<Value>> {
+    let tree = engine.tree_for_build(build);
+    let (only_paths, defer_paths) = (request.phase == Phase::Paths, request.phase == Phase::Singles);
+    let same_as_last = request.same_as_last;
+    let candidates: Vec<Candidate> = request
+        .ids
+        .iter()
+        .zip(request.distances)
+        .zip(request.paths)
+        .map(|((&id, &distance), path)| Candidate::read(build, tree, id, distance, path.clone()))
+        .collect();
     let mut groups: Vec<std::ops::Range<usize>> = Vec::new();
     for at in 0..candidates.len() {
         match groups.last_mut() {
@@ -326,8 +472,6 @@ fn score_nodes(engine: &ReduxEngine, params: &Value) -> Result<Value> {
         }
     }
 
-    let own_changes = std::sync::Mutex::default();
-    let scored_changes = if generation.is_some() { engine.scored_changes() } else { &own_changes };
     let calced = |change: Change| {
         let mut known = scored_changes.lock().unwrap_or_else(|e| e.into_inner());
         if known.generation != generation {
@@ -337,7 +481,6 @@ fn score_nodes(engine: &ReduxEngine, params: &Value) -> Result<Value> {
     };
     let base = calced(Change::default());
     let own_base = engine.with_calc_threads(|| goal.base(engine, build, &base))?;
-    let pob_base = params["base"].as_array().map_or(&[][..], Vec::as_slice);
     // A build the native engine reads differently keeps PoB's scores.
     if let Some((own, pob)) = own_base.iter().zip(pob_base).map(|(own, pob)| (*own, pob.as_f64().unwrap_or(0.0))).find(|&(own, pob)| !same_base(own, pob)) {
         return Err(Error::Backend(format!("the native engine starts from {own}, PoB from {pob}")));
@@ -373,13 +516,22 @@ fn score_nodes(engine: &ReduxEngine, params: &Value) -> Result<Value> {
                             };
                             return json!({ "id": node.id, "p": best });
                         }
-                        node_score(node, &singles, build.game, defer_paths, &path)
+                        let mut row = node_score(node, &singles, build.game, defer_paths, &path);
+                        if request.effects && node.is_open_mastery {
+                            let own = node.effects.iter().zip(&singles).filter_map(|(&effect, &single)| {
+                                let Gain::Stat(single) = single else { return None };
+                                let way = if node.wants_path(single, build.game) { path(Some(effect)) } else { single };
+                                Some(json!({ "effect": effect, "s": single, "p": way }))
+                            });
+                            row["effects"] = own.collect();
+                        }
+                        row
                     })
                     .collect()
             })
             .collect()
     })?;
-    Ok(json!({ "nodes": scored.into_iter().flatten().collect::<Vec<_>>() }))
+    Ok(scored.into_iter().flatten().collect())
 }
 
 fn same_base(own: f64, pob: f64) -> bool {

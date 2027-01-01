@@ -65,7 +65,7 @@ fn register_named_multipliers(
     for slot in ["Helmet", "Gloves", "Boots"] {
         parser.ensure_multiplier(&format!("StrRequirementsOn{slot}"), interner);
     }
-    for var in ["SummonedMinion", "SummonedUndeadMinion", "NonVaalSummonedMinion", "PermanentMinion", "SecondsSinceInevitableCrit", "MergedFragments", "LifeFlaskRecovery", "KhatalsRejuvenation"] {
+    for var in ["SummonedMinion", "SummonedUndeadMinion", "NonVaalSummonedMinion", "PermanentMinion", "SecondsSinceInevitableCrit", "MergedFragments", "LifeFlaskRecovery", "KhatalsRejuvenation", "DarknessExpended"] {
         parser.ensure_multiplier(var, interner);
     }
     for m in cache.entries.iter().flat_map(|e| &e.mods).filter(|m| redux_mods::parser::is_minion_limit(&m.name)) {

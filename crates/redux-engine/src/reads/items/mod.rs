@@ -68,6 +68,10 @@ const PREVIEWED: [&str; 17] = [
     "ChaosResist", "Str", "Dex", "Int", "EffectiveMovementSpeedMod",
 ];
 
+pub(super) fn bench_of(read: &Read, build: &Build, view: &CalcedView) -> Result<Bench> {
+    bench::bench(read, build, read.item_data()?, &Numbers::new(read.engine, view, build))
+}
+
 impl<'a> Read<'a> {
     pub(super) fn item_data(&self) -> Result<&'a ItemData> {
         self.engine.words().items(self.game())

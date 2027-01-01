@@ -6,6 +6,9 @@ mod compare;
 mod config;
 mod file;
 mod gear;
+mod gear_opt;
+mod cluster_opt;
+mod jewel_opt;
 mod gem_sheet;
 mod export_planner;
 mod import_character;
@@ -19,12 +22,15 @@ mod merge;
 mod options;
 mod party;
 mod path;
+mod power;
 pub(crate) mod progress;
 mod restore;
 mod rewards;
 mod sets;
 mod shared;
 mod shown;
+mod skill_opt;
+mod timeless;
 mod skills;
 mod trace;
 mod trade;
@@ -45,7 +51,7 @@ const UNDO_STEPS: usize = 50;
 type Method = fn(&mut Session, &Value) -> Result<Value>;
 
 const AREAS: &[&[(&str, Method)]] =
-    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS, rewards::METHODS, shown::METHODS, trace::METHODS, mercenary::METHODS, shared::METHODS, compare::METHODS, import_character::METHODS, import_planner::METHODS, export_planner::METHODS, trade::METHODS, trade::search::METHODS, trade::similar::METHODS, trade::results::METHODS, trade::online::METHODS];
+    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS, rewards::METHODS, shown::METHODS, trace::METHODS, mercenary::METHODS, shared::METHODS, compare::METHODS, import_character::METHODS, import_planner::METHODS, export_planner::METHODS, trade::METHODS, trade::search::METHODS, trade::similar::METHODS, trade::results::METHODS, trade::online::METHODS, power::METHODS, gear_opt::METHODS, skill_opt::METHODS, jewel_opt::METHODS, cluster_opt::METHODS, timeless::METHODS];
 
 pub struct Session {
     engine: ReduxEngine,
@@ -75,6 +81,13 @@ pub struct Session {
     shared: Vec<redux_items::item::Item>,
     compares: compare::Compares,
     trader: trade::Trader,
+    power: Option<power::PowerRun>,
+    gear_run: Option<gear_opt::GearRun>,
+    skill_run: Option<skill_opt::SkillRun>,
+    jewel_run: Option<jewel_opt::JewelRun>,
+    cluster_run: Option<cluster_opt::ClusterRun>,
+    timeless_search: Option<timeless::Search>,
+    timeless_measure: Option<timeless::MeasureRun>,
     undo: Vec<Build>,
     redo: Vec<Build>,
 }
@@ -133,6 +146,13 @@ impl Session {
             shared: Vec::new(),
             compares: Default::default(),
             trader: Default::default(),
+            power: None,
+            gear_run: None,
+            skill_run: None,
+            jewel_run: None,
+            cluster_run: None,
+            timeless_search: None,
+            timeless_measure: None,
             undo: Vec::new(),
             redo: Vec::new(),
         }

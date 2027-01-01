@@ -20,6 +20,7 @@ mod leech;
 pub mod output;
 mod parallel;
 mod passive_radius;
+mod radius_jewels;
 mod regen;
 mod reservation;
 pub mod pipeline;
@@ -41,7 +42,7 @@ pub use granted::{active_skills_of, adds_weapon_set, after_edit, drop_orphans, g
 pub use item_swap::{disabled_slots, ItemChange, SwapBase};
 pub use mercenary::{mercenary_level, uncalculated_mercenary};
 pub use output::CalcOutput;
-pub use passive_radius::{allocation, dependents, lost_without, with_settled_passives};
+pub use passive_radius::{allocation, dependents, lost_without, near_radius_jewels, with_settled_passives};
 pub use pipeline::calculate;
 pub use decay::decay_of_build;
 pub use reservation::{skill_reservations, Pool, SkillReservation};

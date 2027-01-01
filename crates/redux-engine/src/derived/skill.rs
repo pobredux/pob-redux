@@ -4,6 +4,9 @@ use redux_mods::{EvalContext, ModFlags};
 
 use super::{Character, Found};
 
+/// Seconds that a stun of the character lasts.
+const USUAL_STUN: f64 = 0.35;
+
 pub(super) const SHOWN: &[&str] = &[
     "AreaOfEffect",
     "AreaOfEffectPrimary",
@@ -31,9 +34,15 @@ pub(super) fn skill(c: &Character, base: &CalcedBase, out: &mut Found) {
     }
     out.push(("GemLevel", f64::from(base.skill.gem_level)));
     out.push(("GemQuality", f64::from(base.skill.gem_quality)));
-    if base.game == Game::Poe2 && base.skill.flags.contains(ModFlags::AREA) {
+    if base.skill.flags.contains(ModFlags::AREA) {
         let (increased, more) = super::compared::area_growth(c, base);
-        out.extend([("AreaOfEffectMod", area_scale(increased, more)), ("StepAreaIncreased", increased), ("StepAreaMore", more)]);
+        out.push(("AreaOfEffectMod", area_scale(increased, more)));
+        if base.game == Game::Poe2 {
+            out.extend([("StepAreaIncreased", increased), ("StepAreaMore", more)]);
+        }
+    }
+    if base.game == Game::Poe1 {
+        out.push(("EnemyStunDuration", stun_duration(c)));
     }
     let slowed = c.scale(&["SkillMovementSpeed"]);
     let penalty = c.fixed("MovementSpeedPenalty").unwrap_or_else(|| c.scale(&["MovementSpeedPenalty"])).max(0.0);
@@ -60,6 +69,13 @@ pub(super) fn skill(c: &Character, base: &CalcedBase, out: &mut Found) {
         });
         out.push(("ManaOnKill", if used_through || c.flag("CannotGainMana") { 0.0 } else { c.base("ManaOnKill").floor() }));
     }
+}
+
+fn stun_duration(c: &Character) -> f64 {
+    let crit = c.known("CritChance") / 100.0;
+    let increased = c.inc(&["EnemyStunDuration"]) + c.inc(&["EnemyStunDurationOnCrit"]) * crit;
+    let doubled = c.base("DoubleEnemyStunDurationChance").min(100.0) / 100.0;
+    USUAL_STUN * c.more(&["EnemyStunDuration"]) * (1.0 + increased / 100.0) * (1.0 + doubled)
 }
 
 /// The game keeps each stage of the area as a whole percentage.

@@ -200,7 +200,7 @@ impl Session {
         place(index, groups.len()).ok_or_else(|| failed(format!("unknown socket group index {index}")))
     }
 
-    fn gem_place(&self, params: &Value, key: &str) -> Result<(usize, usize)> {
+    pub(super) fn gem_place(&self, params: &Value, key: &str) -> Result<(usize, usize)> {
         let group = self.group_place(&params["groupIndex"], &Value::Null)?;
         let mut gems = socketed(&self.skill_set()?.groups[group].gems).map(|(at, _)| at);
         let index = whole(&params[key]).and_then(|index| index.checked_sub(1)).and_then(|index| gems.nth(index as usize));

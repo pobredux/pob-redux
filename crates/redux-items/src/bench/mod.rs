@@ -13,6 +13,7 @@ mod edit;
 mod hints;
 mod lists;
 mod modifiers;
+mod optimise;
 mod compare;
 mod others;
 mod regex_pool;
@@ -21,11 +22,16 @@ mod show;
 mod special;
 mod stonefist;
 mod tooltip;
+mod cluster_jewels;
+mod unique_jewels;
 mod variants;
 
+pub use cluster_jewels::{cluster_notables, ClusterEnchant, ClusterKind, ClusterNotable, CLUSTER_KINDS};
+pub use unique_jewels::{unique_jewels, JewelNeeds, UniqueJewel, Unscored};
 pub use tooltip::{mod_text, Tooltip, TooltipLine};
 pub use edit::{answer, Answer, Change};
 pub use hints::{item_from_hints, stat_key, HintReport};
+pub use optimise::{base_name, Family, Pick, PickedBase, Wearer, Workpiece};
 pub use compare::{Calculation, Outcome, Total, Trial};
 pub use others::{answer_beside, worn_differences, answer_shared, SharedChange};
 pub use runes::{body_rune_fits, body_rune_text, body_socket_names, remove_runes};
@@ -52,6 +58,13 @@ pub struct Slot {
     pub active: Option<bool>,
     pub group: Option<String>,
     pub item: i64,
+}
+
+impl Slot {
+    /// Slots of the other weapon set count too.
+    pub fn is_available(&self) -> bool {
+        !self.inactive && (self.weapon_set.is_some() || self.shown)
+    }
 }
 
 #[derive(Clone, Copy, Debug)]

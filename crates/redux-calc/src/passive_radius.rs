@@ -225,6 +225,24 @@ fn around_keystones(line: &str) -> Option<f64> {
     between(line, "Non-Keystone Passive Skills in ", " Radius of allocated Keystone").and_then(radius_of)
 }
 
+/// Passives that a jewel with a radius could change. It can name some that the jewel does not reach.
+pub fn near_radius_jewels(build: &Build, tree: &PassiveTree) -> FxHashSet<NodeId> {
+    const WIDEST: f64 = 2880.0;
+    let mut out = FxHashSet::default();
+    for (socket, jewel) in build.active_jewels() {
+        let text = joined_text(jewel);
+        if jewel.radius.is_none() && !text.contains("adius") && !text.contains(" Ring") {
+            continue;
+        }
+        let keystones = tree.nodes().iter().filter(|node| node.kind == NodeKind::Keystone && text.contains(node.name.as_str()));
+        for centre in std::iter::once(socket).chain(keystones.map(|node| node.id)) {
+            let near = |node: &&Node| tree.node_distance(node.id, centre).is_none_or(|far| far <= WIDEST);
+            out.extend(tree.nodes().iter().filter(near).map(|node| node.id));
+        }
+    }
+    out
+}
+
 /// What the build says about routes on its tree.
 pub fn allocation(build: &Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) -> Option<Allocation> {
     let spec = build.active_spec_ref()?;

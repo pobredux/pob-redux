@@ -1928,6 +1928,8 @@ fn calculate_hand<B: BreakdownSink>(
         let scale = (1.0 + store.sum(ModType::Inc, stat, &ctx, sink) / 100.0).max(0.0) * store.more(stat, &ctx, sink);
         if scale == 1.0 { evasion } else { (evasion * scale).round().max(0.0) }
     });
+    let evade_from_ward = store.sum(ModType::Base, s.evade_from_ward, &ctx, sink);
+    let from_ward = |own: f64| if evade_from_ward > 0.0 { ward * evade_from_ward / 100.0 } else { own };
     let mut evades = |evasion: f64, own: &[StatId]| if store.flag(s.cannot_evade, &ctx) || base.enemy.unevadable {
         0.0
     } else if store.flag(s.always_evade, &ctx) {
@@ -1945,11 +1947,11 @@ fn calculate_hand<B: BreakdownSink>(
         let chance = (chance * scale).clamp(0.0, cap);
         if store.flag(s.evade_unlucky, &ctx) { chance * chance } else { chance }
     };
-    let evade_frac = evades(evasion, &[]);
+    let evade_frac = evades(from_ward(evasion), &[]);
     let [melee, projectile, spell, spell_projectile] = s.evade_chance_against;
     let evade_against = [
-        evades(evasion_against[0], &[melee]),
-        evades(evasion_against[1], &[projectile]),
+        evades(from_ward(evasion_against[0]), &[melee]),
+        evades(from_ward(evasion_against[1]), &[projectile]),
         evades(evasion_against[2], &[spell]),
         evades(evasion_against[3], &[projectile, spell_projectile]),
     ];
@@ -2284,6 +2286,10 @@ fn calculate_hand<B: BreakdownSink>(
     for (total, share) in other_armour.iter_mut().zip(armour_shares) {
         let share = if base.game == Game::Poe1 { share.min(1.0) } else { share };
         *total = (*total + defended_armour * share).max(0.0);
+    }
+    let phys_from_ward = store.sum(ModType::Base, s.phys_reduction_from_ward, &ctx, sink);
+    if phys_from_ward > 0.0 {
+        other_armour[0] = ward * phys_from_ward / 100.0;
     }
 
     let reduction_max = store
@@ -3484,7 +3490,7 @@ fn calculate_hand<B: BreakdownSink>(
             )
         }
     };
-    let projectile_hits = match sequential_shots {
+    let projectile_hits = match sequential_shots.filter(|_| !skill.fires_at_once) {
         Some(_) if fuse_explosion_time.is_some() => 1.0,
         Some(shots) => shots,
         None => projectile_hits,
@@ -3769,6 +3775,9 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         0.0
     };
+    // A chance to shock, unlike a fixed shock, does not make the enemy shocked.
+    let is_shocked = is_poe1_minion || ctx.condition(conds.enemy_shocked) || store.largest_base(s.shock_override, &ctx) > 0.0;
+    let shock_taken = if is_shocked { shock_inc } else { 0.0 };
     if let Some(stat) = base.shock_multiplier {
         ctx.set_stat_value(stat, shock_inc);
     }
@@ -4267,7 +4276,7 @@ fn calculate_hand<B: BreakdownSink>(
         + if store.flag(s.chill_all_taken, &ctx) { chill_taken } else { 0.0 }
         + enemy_proj_inc
         + enemy_trap_mine_inc
-        + shock_inc
+        + shock_taken
         + malediction_inc
         + unnerve_inc
         + intimidate_inc
@@ -5078,7 +5087,7 @@ fn calculate_hand<B: BreakdownSink>(
                 + store.sum(ModType::Inc, s.enemy_dot_taken, &hit, sink)
                 + consecrated_inc
                 + if store.flag(s.chill_all_taken, &ctx) { chill_taken } else { 0.0 }
-                + shock_inc
+                + shock_taken
                 + malediction_inc;
             let taken_more = store.more(s.enemy_damage_taken, &hit, sink)
                 * store.more(s.enemy_dot_taken, &hit, sink)
@@ -5816,7 +5825,7 @@ fn calculate_hand<B: BreakdownSink>(
         resists: resists_like_yours,
         withered,
         scorch,
-        shock: if base.game == Game::Poe1 { shock_inc } else { 0.0 },
+        shock: if base.game == Game::Poe1 { shock_taken } else { 0.0 },
         sap,
         chill: (base.game == Game::Poe2).then_some(chill_taken),
         granted_resists: {

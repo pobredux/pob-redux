@@ -211,7 +211,8 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
             let next = lines[idx];
             let stray = next.starts_with("also be ") && !line_owned.ends_with(" can")
                 || next.starts_with("grant ") && line_owned.contains('%');
-            if continues_previous_line(next) && !stray {
+            let is_wrapped = line_owned.starts_with("With at least ") && line_owned.trim_end().ends_with(" has a");
+            if continues_previous_line(next) && !stray || is_wrapped {
                 line_owned.push(' ');
                 line_owned.push_str(next);
                 idx += 1;
