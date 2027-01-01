@@ -5,11 +5,15 @@
     game: Game;
     name: string;
     qty: number;
+    pendingQty?: number | null;
     highlighted?: boolean;
     dimmedBySearch?: boolean;
     style?: string;
     onAdjust: (name: string, delta: number) => void;
     onSetQty: (name: string, qty: number) => void;
+    onAcceptPending?: (name: string) => void;
+    onRejectPending?: (name: string) => void;
+    onEditPending?: (name: string, qty: number) => void;
     onHover: (name: string | null, rect: DOMRect | null) => void;
   }
 
@@ -17,19 +21,26 @@
     game,
     name,
     qty,
+    pendingQty = null,
     highlighted = false,
     dimmedBySearch = false,
     style = "",
     onAdjust,
     onSetQty,
+    onAcceptPending,
+    onRejectPending,
+    onEditPending,
     onHover,
   }: Props = $props();
 
   let slotEl = $state<HTMLDivElement | null>(null);
   let hitEl = $state<HTMLButtonElement | null>(null);
   let inputEl = $state<HTMLInputElement | null>(null);
+  let pendingInputEl = $state<HTMLInputElement | null>(null);
   let editing = $state(false);
   let draft = $state("");
+  let editingPending = $state(false);
+  let pendingDraft = $state("");
   let artUrl = $state<string | null>(null);
   let imgFailed = $state(false);
 
@@ -66,6 +77,24 @@
     }
     const parsed = Math.max(0, Math.min(999_999, Math.floor(Number(trimmed) || 0)));
     if (parsed !== qty) onSetQty(name, parsed);
+  }
+
+  function openPendingEdit() {
+    if (pendingQty === null) return;
+    pendingDraft = String(pendingQty);
+    editingPending = true;
+    requestAnimationFrame(() => {
+      pendingInputEl?.focus();
+      pendingInputEl?.select();
+    });
+  }
+
+  function commitPendingEdit() {
+    if (!editingPending) return;
+    editingPending = false;
+    const trimmed = String(pendingDraft ?? "").trim();
+    const parsed = Math.max(0, Math.min(999_999, Math.floor(Number(trimmed) || 0)));
+    onEditPending?.(name, parsed);
   }
 
   function handleClick(e: MouseEvent) {
@@ -113,7 +142,7 @@
   bind:this={slotEl}
   {style}
   role="group"
-  class={["slot", { owned, highlighted, "dimmed-search": dimmedBySearch }]}
+  class={["slot", { owned, highlighted, "has-pending": pendingQty !== null, "dimmed-search": dimmedBySearch }]}
   onmouseenter={() => {
     if (!editing && slotEl) onHover(name, slotEl.getBoundingClientRect());
   }}
@@ -187,6 +216,75 @@
       {owned ? qty : "0"}
     </button>
   {/if}
+
+  {#if pendingQty !== null}
+    <div
+      class="pending-pill"
+      role="group"
+      onwheel={(e) => {
+        if (editingPending) return;
+        e.stopPropagation();
+        e.preventDefault();
+        const step = (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 10 : 1);
+        onEditPending?.(name, Math.max(0, Math.min(999_999, pendingQty + step)));
+      }}
+    >
+      <button
+        type="button"
+        class="p-btn p-reject"
+        title={m.stash_scan_reject({ qty: pendingQty, current: qty })}
+        onclick={(e) => {
+          e.stopPropagation();
+          onRejectPending?.(name);
+        }}
+      >
+        ✕
+      </button>
+      {#if editingPending}
+        <input
+          bind:this={pendingInputEl}
+          type="text"
+          inputmode="numeric"
+          bind:value={pendingDraft}
+          class="p-input"
+          onclick={(e) => e.stopPropagation()}
+          onmousedown={(e) => e.stopPropagation()}
+          onblur={commitPendingEdit}
+          onkeydown={(e) => {
+            e.stopPropagation();
+            if (e.key === "Enter") {
+              e.preventDefault();
+              commitPendingEdit();
+            }
+            if (e.key === "Escape") editingPending = false;
+          }}
+        />
+      {:else}
+        <button
+          type="button"
+          class="p-qty"
+          title={m.stash_scan_edit_pending({ qty: pendingQty, current: qty })}
+          onclick={(e) => {
+            e.stopPropagation();
+            openPendingEdit();
+          }}
+        >
+          {pendingQty}
+        </button>
+      {/if}
+      <button
+        type="button"
+        class="p-btn p-accept"
+        title={m.stash_scan_accept({ qty: pendingQty })}
+        onclick={(e) => {
+          e.stopPropagation();
+          onAcceptPending?.(name);
+        }}
+      >
+        ✓
+      </button>
+    </div>
+  {/if}
 </div>
 
 <style>
@@ -228,6 +326,88 @@
   .slot.highlighted {
     border-color: var(--focus);
     box-shadow: 0 0 0 1px var(--focus), 0 0 10px color-mix(in srgb, var(--focus) 45%, transparent);
+  }
+
+  .slot.has-pending {
+    border-color: var(--warn, #e5b567);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--warn, #e5b567) 80%, transparent);
+    z-index: 4;
+  }
+
+  .pending-pill {
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 4px;
+    border: 1px solid var(--warn, #e5b567);
+    background: var(--bg-0);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+    overflow: hidden;
+  }
+
+  .p-btn,
+  .p-qty,
+  .p-input {
+    height: 18px;
+    border: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .p-btn {
+    width: 18px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .p-reject {
+    background: color-mix(in srgb, var(--bad) 22%, transparent);
+    color: var(--bad);
+  }
+
+  .p-reject:hover {
+    background: var(--bad);
+    color: #fff;
+  }
+
+  .p-accept {
+    background: color-mix(in srgb, var(--good, #4ade80) 22%, transparent);
+    color: var(--good, #4ade80);
+  }
+
+  .p-accept:hover {
+    background: var(--good, #4ade80);
+    color: #000;
+  }
+
+  .p-qty {
+    padding: 0 5px;
+    background: transparent;
+    color: var(--warn, #e5b567);
+    cursor: text;
+  }
+
+  .p-qty:hover {
+    background: color-mix(in srgb, var(--warn, #e5b567) 20%, transparent);
+    color: var(--fg-0);
+  }
+
+  .p-input {
+    width: 40px;
+    padding: 0 3px;
+    text-align: center;
+    background: var(--bg-2);
+    color: var(--fg-0);
+    outline: none;
   }
 
   .slot.dimmed-search {

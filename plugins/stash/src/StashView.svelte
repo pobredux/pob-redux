@@ -6,6 +6,15 @@
   import rawSchemaPoe2 from "./stashSchema.json";
   import rawTooltipsPoe1 from "./stashTooltipsPoe1.json";
   import rawTooltipsPoe2 from "./stashTooltips.json";
+  import StashScanModal from "./StashScanModal.svelte";
+  import {
+    buildSlotPayload,
+    cropBoxPreviewUrl,
+    saveBox,
+    schemaBounds,
+    type ScanBox,
+    type ScanSlotResult,
+  } from "./scan-helper";
   import StashSlot from "./StashSlot.svelte";
 
   interface CanvasSlot {
@@ -76,6 +85,14 @@
   let profileMode = $state<"none" | "new" | "rename">("none");
   let profileDraft = $state("");
   let confirmReset = $state(false);
+  let scanOpen = $state(false);
+  let scanInitialCanvas = $state<HTMLCanvasElement | null>(null);
+  let lastScanCanvas = $state<HTMLCanvasElement | null>(null);
+  let lastScanBox = $state<ScanBox | null>(null);
+  let pendingScan = $state<Record<string, number>>({});
+  let scanPreviewUrl = $state<string | null>(null);
+  let rescanning = $state(false);
+  let scanInfo = $state<string | null>(null);
   let resetTimer: ReturnType<typeof setTimeout> | null = null;
   let pending = 0;
   let queue: Promise<unknown> = Promise.resolve();
@@ -131,8 +148,31 @@
   }
 
   const activeTab = $derived(tabs.find((t) => t.id === activeTabId) ?? tabs[0]);
+  const activeSec = $derived(
+    activeTab.layout === "subpages"
+      ? activeTab.sections.find((s) => s.id === activeSubpageId) ?? activeTab.sections[0]
+      : null,
+  );
+  const scanTarget = $derived(
+    activeSec
+      ? {
+          key: `${activeTab.id}:${activeSec.id}`,
+          label: `${activeTab.label} — ${activeSec.title}`,
+          canvasW: activeSec.canvasW,
+          canvasH: activeSec.canvasH,
+          slots: activeSec.slots,
+        }
+      : {
+          key: activeTab.id,
+          label: activeTab.label,
+          canvasW: activeTab.canvasW ?? 900,
+          canvasH: activeTab.canvasH ?? 800,
+          slots: activeTab.slots ?? [],
+        },
+  );
   const profileNames = $derived(Object.keys(inv.profiles).sort());
   const totalTracked = $derived(Object.keys(inv.items).length);
+  const pendingCount = $derived(Object.keys(pendingScan).length);
   const searchActive = $derived(search.trim().length > 0);
   const profileMenu: MenuItem[] = $derived([
     {
@@ -180,6 +220,11 @@
       hovered = null;
       profileMode = "none";
       confirmReset = false;
+      pendingScan = {};
+      scanPreviewUrl = null;
+      lastScanCanvas = null;
+      lastScanBox = null;
+      scanInfo = null;
       if (!tabs.some((t) => t.id === activeTabId)) {
         activeTabId = tabs[0]?.id ?? "currency";
       }
@@ -264,16 +309,34 @@
     await run("delete_profile", { name });
   }
 
-  async function resetProfile() {
-    if (!confirmReset) {
-      confirmReset = true;
-      if (resetTimer) clearTimeout(resetTimer);
+  function toggleResetMenu() {
+    confirmReset = !confirmReset;
+    if (resetTimer) {
+      clearTimeout(resetTimer);
+      resetTimer = null;
+    }
+    if (confirmReset) {
       resetTimer = setTimeout(() => {
         confirmReset = false;
         resetTimer = null;
-      }, 3000);
-      return;
+      }, 6000);
     }
+  }
+
+  async function resetCurrentTab() {
+    confirmReset = false;
+    if (resetTimer) {
+      clearTimeout(resetTimer);
+      resetTimer = null;
+    }
+    const entries = scanTarget.slots
+      .filter((s) => (inv.items[s.name] ?? 0) > 0)
+      .map((s) => ({ name: s.name, qty: 0 }));
+    if (entries.length === 0) return;
+    await run("apply_scan", { entries });
+  }
+
+  async function resetAllProfile() {
     confirmReset = false;
     if (resetTimer) {
       clearTimeout(resetTimer);
@@ -284,6 +347,111 @@
 
   function onHover(name: string | null, rect: DOMRect | null) {
     hovered = name && rect ? { name, rect } : null;
+  }
+
+  const previewBounds = $derived(schemaBounds(scanTarget.slots, scanTarget.canvasW, scanTarget.canvasH));
+
+  function handleScanned(results: ScanSlotResult[], previewUrl: string | null, source: HTMLCanvasElement, box: ScanBox) {
+    lastScanCanvas = source;
+    lastScanBox = box;
+    const next: Record<string, number> = { ...pendingScan };
+    let changes = 0;
+    for (const r of results) {
+      const cur = inv.items[r.name] ?? 0;
+      if (r.detected_qty !== cur) {
+        next[r.name] = r.detected_qty;
+        changes++;
+      } else {
+        delete next[r.name];
+      }
+    }
+    pendingScan = next;
+    scanPreviewUrl = previewUrl;
+    scanInfo = changes === 0 ? m.stash_scan_no_changes() : null;
+  }
+
+  async function nudgeScanBox(dx: number, dy: number, dw: number, dh: number) {
+    if (!lastScanCanvas || !lastScanBox || rescanning) return;
+    const imgW = lastScanCanvas.width;
+    const imgH = lastScanCanvas.height;
+    const nextW = Math.max(24, Math.min(imgW, lastScanBox.w + dw));
+    const nextH = Math.max(24, Math.min(imgH, lastScanBox.h + dh));
+    const nextBox: ScanBox = {
+      x: Math.max(0, Math.min(imgW - nextW, lastScanBox.x + dx)),
+      y: Math.max(0, Math.min(imgH - nextH, lastScanBox.y + dy)),
+      w: nextW,
+      h: nextH,
+    };
+    lastScanBox = nextBox;
+    saveBox(activeGame, scanTarget.key, imgW, imgH, nextBox);
+    scanPreviewUrl = cropBoxPreviewUrl(lastScanCanvas, nextBox);
+    rescanning = true;
+    try {
+      const payload = buildSlotPayload(lastScanCanvas, nextBox, scanTarget.slots, scanTarget.canvasW, scanTarget.canvasH);
+      const res = await host.invoke<ScanSlotResult[]>("scan_slots", { game: activeGame, slots: payload });
+      const next: Record<string, number> = {};
+      let changes = 0;
+      for (const r of res) {
+        const cur = inv.items[r.name] ?? 0;
+        if (r.detected_qty !== cur) {
+          next[r.name] = r.detected_qty;
+          changes++;
+        }
+      }
+      pendingScan = next;
+      scanInfo = changes === 0 ? m.stash_scan_no_changes() : null;
+    } catch (e) {
+      notice = String(e);
+    } finally {
+      rescanning = false;
+    }
+  }
+
+  function openNewScan() {
+    scanInitialCanvas = null;
+    scanOpen = true;
+  }
+
+  function adjustLastScan() {
+    if (!lastScanCanvas) return;
+    scanInitialCanvas = lastScanCanvas;
+    scanOpen = true;
+  }
+
+  function acceptPendingItem(name: string) {
+    const qty = pendingScan[name];
+    if (qty === undefined) return;
+    const next = { ...pendingScan };
+    delete next[name];
+    pendingScan = next;
+    if (Object.keys(next).length === 0) scanPreviewUrl = null;
+    setItemQty(name, qty);
+  }
+
+  function rejectPendingItem(name: string) {
+    const next = { ...pendingScan };
+    delete next[name];
+    pendingScan = next;
+    if (Object.keys(next).length === 0) scanPreviewUrl = null;
+  }
+
+  function editPendingItem(name: string, qty: number) {
+    pendingScan = { ...pendingScan, [name]: qty };
+  }
+
+  async function acceptAllPending() {
+    const entries = Object.entries(pendingScan).map(([name, qty]) => ({ name, qty }));
+    if (entries.length === 0) return;
+    pendingScan = {};
+    scanPreviewUrl = null;
+    scanInfo = null;
+    await run("apply_scan", { entries });
+  }
+
+  function discardAllPending() {
+    pendingScan = {};
+    scanPreviewUrl = null;
+    scanInfo = null;
   }
 
   function buildTooltipLines(name: string, qty: number, tipItem?: TooltipItem): TooltipLine[] {
@@ -336,9 +504,21 @@
 
         <MoreMenu label={m.stash_profile_actions()} items={profileMenu} />
 
-        <button type="button" class={["btn", { danger: confirmReset }]} onclick={() => void resetProfile()}>
-          {confirmReset ? m.stash_profile_reset_confirm() : m.stash_profile_reset()}
-        </button>
+        {#if confirmReset}
+          <button type="button" class="btn danger" onclick={() => void resetCurrentTab()}>
+            {m.stash_profile_reset_tab({ tab: scanTarget.label })}
+          </button>
+          <button type="button" class="btn danger" onclick={() => void resetAllProfile()}>
+            {m.stash_profile_reset_all()}
+          </button>
+          <button type="button" class="btn" onclick={toggleResetMenu}>
+            <Icon name="x" size={14} />
+          </button>
+        {:else}
+          <button type="button" class="btn" onclick={toggleResetMenu}>
+            {m.stash_profile_reset()}
+          </button>
+        {/if}
       {:else}
         <form class="inline-form" onsubmit={submitProfile}>
           <input
@@ -355,9 +535,11 @@
       {/if}
 
       <span class="pill">{m.stash_tracked({ count: totalTracked })}</span>
-    </div>
 
-    <div class="toolbar-group">
+      <button type="button" class="btn" onclick={openNewScan}>
+        {m.stash_scan_btn()}
+      </button>
+
       <input
         type="text"
         class="input search"
@@ -374,6 +556,39 @@
 
   {#if notice}
     <div class="notice">{notice}</div>
+  {/if}
+
+  {#if pendingCount > 0}
+    <div class="pending-bar">
+      <span>{m.stash_scan_pending_bar({ count: pendingCount })}</span>
+      <div class="toolbar-group">
+        {#if lastScanCanvas}
+          <button type="button" class="btn" onclick={adjustLastScan}>
+            {m.stash_scan_adjust()}
+          </button>
+        {/if}
+        <button type="button" class="btn primary" onclick={() => void acceptAllPending()}>
+          {m.stash_scan_accept_all()}
+        </button>
+        <button type="button" class="btn" onclick={discardAllPending}>
+          {m.stash_scan_discard_all()}
+        </button>
+      </div>
+    </div>
+  {:else if scanInfo}
+    <div class="scan-info">
+      <span>{scanInfo}</span>
+      <div class="toolbar-group">
+        {#if lastScanCanvas}
+          <button type="button" class="btn" onclick={adjustLastScan}>
+            {m.stash_scan_adjust()}
+          </button>
+        {/if}
+        <button type="button" class="btn" onclick={() => (scanInfo = null)}>
+          <Icon name="x" size={14} />
+        </button>
+      </div>
+    </div>
   {/if}
 
   <!-- Affinity Sub-Tab Strip -->
@@ -417,11 +632,15 @@
             game={activeGame}
             name={slot.name}
             qty={inv.items[slot.name] ?? 0}
+            pendingQty={pendingScan[slot.name] ?? null}
             highlighted={matched}
             dimmedBySearch={searchActive && !matched}
             style={`left:${(slot.x / cw) * 100}%;top:${(slot.y / ch) * 100}%;width:${(slot.w / cw) * 100}%;height:${(slot.h / ch) * 100}%`}
             onAdjust={adjustItem}
             onSetQty={setItemQty}
+            onAcceptPending={acceptPendingItem}
+            onRejectPending={rejectPendingItem}
+            onEditPending={editPendingItem}
             {onHover}
           />
         {/each}
@@ -459,11 +678,15 @@
             game={activeGame}
             name={slot.name}
             qty={inv.items[slot.name] ?? 0}
+            pendingQty={pendingScan[slot.name] ?? null}
             highlighted={matched}
             dimmedBySearch={searchActive && !matched}
             style={`left:${(slot.x / activeSec.canvasW) * 100}%;top:${(slot.y / activeSec.canvasH) * 100}%;width:${(slot.w / activeSec.canvasW) * 100}%;height:${(slot.h / activeSec.canvasH) * 100}%`}
             onAdjust={adjustItem}
             onSetQty={setItemQty}
+            onAcceptPending={acceptPendingItem}
+            onRejectPending={rejectPendingItem}
+            onEditPending={editPendingItem}
             {onHover}
           />
         {/each}
@@ -474,8 +697,60 @@
       <span>{m.stash_legend()}</span>
       <span>{m.stash_legend_hover()}</span>
     </div>
+
+    {#if scanPreviewUrl}
+      <div class="scan-preview">
+        <div class="scan-preview-hdr">
+          <span>{m.stash_scan_reference()}</span>
+          <div class="toolbar-group">
+            {#if lastScanCanvas && lastScanBox}
+              <button type="button" class="btn nudge" disabled={rescanning} title="Move left" onclick={() => void nudgeScanBox(-2, 0, 0, 0)}>←</button>
+              <button type="button" class="btn nudge" disabled={rescanning} title="Move right" onclick={() => void nudgeScanBox(2, 0, 0, 0)}>→</button>
+              <button type="button" class="btn nudge" disabled={rescanning} title="Move up" onclick={() => void nudgeScanBox(0, -2, 0, 0)}>↑</button>
+              <button type="button" class="btn nudge" disabled={rescanning} title="Move down" onclick={() => void nudgeScanBox(0, 2, 0, 0)}>↓</button>
+              <button type="button" class="btn nudge" disabled={rescanning} title="Narrower" onclick={() => void nudgeScanBox(0, 0, -4, 0)}>W−</button>
+              <button type="button" class="btn nudge" disabled={rescanning} title="Wider" onclick={() => void nudgeScanBox(0, 0, 4, 0)}>W+</button>
+              <button type="button" class="btn nudge" disabled={rescanning} title="Shorter" onclick={() => void nudgeScanBox(0, 0, 0, -4)}>H−</button>
+              <button type="button" class="btn nudge" disabled={rescanning} title="Taller" onclick={() => void nudgeScanBox(0, 0, 0, 4)}>H+</button>
+              <button type="button" class="btn" onclick={adjustLastScan}>
+                {m.stash_scan_adjust()}
+              </button>
+            {/if}
+            <button type="button" class="btn" onclick={() => (scanPreviewUrl = null)}>
+              <Icon name="x" size={14} />
+            </button>
+          </div>
+        </div>
+        <div class="scan-preview-stage">
+          <img src={scanPreviewUrl} alt={m.stash_scan_reference()} class="scan-preview-img" />
+          {#each scanTarget.slots as sl, idx (`${sl.name}-${idx}`)}
+            <div
+              class="preview-guide"
+              style:left={`${((sl.x - previewBounds.minX) / previewBounds.spanW) * 100}%`}
+              style:top={`${((sl.y - previewBounds.minY) / previewBounds.spanH) * 100}%`}
+              style:width={`${(sl.w / previewBounds.spanW) * 100}%`}
+              style:height={`${(sl.h / previewBounds.spanH) * 100}%`}
+            ></div>
+          {/each}
+        </div>
+      </div>
+    {/if}
   </div>
 </div>
+
+{#if scanOpen}
+  <StashScanModal
+    game={activeGame}
+    tabKey={scanTarget.key}
+    tabLabel={scanTarget.label}
+    canvasW={scanTarget.canvasW}
+    canvasH={scanTarget.canvasH}
+    slots={scanTarget.slots}
+    initialCanvas={scanInitialCanvas}
+    onScanned={handleScanned}
+    onClose={() => (scanOpen = false)}
+  />
+{/if}
 
 {#if hovered}
   {const tipItem = $derived(tooltips[hovered.name])}
@@ -589,6 +864,32 @@
     font-size: var(--fs-xs);
   }
 
+  .pending-bar,
+  .scan-info {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: var(--r-1, 4px);
+    border: 1px solid var(--warn, #e5b567);
+    background: color-mix(in srgb, var(--warn, #e5b567) 10%, var(--bg-1));
+    color: var(--fg-0);
+    font-size: var(--fs-xs);
+  }
+
+  .scan-info {
+    border-color: var(--line-1);
+    background: var(--bg-2);
+    color: var(--fg-2);
+  }
+
+  .btn.primary {
+    border-color: var(--focus);
+    background: color-mix(in srgb, var(--focus) 20%, var(--bg-2));
+  }
+
   .tab-strip {
     display: flex;
     flex-wrap: wrap;
@@ -683,6 +984,50 @@
     border-top: 1px solid var(--line-0);
     color: var(--fg-3);
     font-size: var(--fs-2xs);
+  }
+
+  .scan-preview {
+    max-width: 740px;
+    margin: 12px auto 0;
+    padding: 8px;
+    border-radius: var(--r-1, 4px);
+    border: 1px solid var(--line-1);
+    background: var(--bg-0);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .scan-preview-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: var(--fs-xs);
+    color: var(--fg-2);
+  }
+
+  .scan-preview-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 3px;
+  }
+
+  .scan-preview-stage {
+    position: relative;
+    width: 100%;
+  }
+
+  .preview-guide {
+    position: absolute;
+    border: 1px dashed color-mix(in srgb, var(--warn, #e5b567) 80%, transparent);
+    box-sizing: border-box;
+    pointer-events: none;
+  }
+
+  .btn.nudge {
+    padding: 0 6px;
+    font-family: var(--font-mono);
   }
 
   .tooltip {
