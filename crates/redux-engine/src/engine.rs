@@ -66,7 +66,8 @@ impl VersionedTree {
     }
 }
 
-pub struct ReduxEngine {
+/// What every build of a game shares.
+pub struct EngineCore {
     game: Game,
     tree: PassiveTree,
     alt_trees: FxHashMap<String, VersionedTree>,
@@ -77,13 +78,26 @@ pub struct ReduxEngine {
     parser: ModParser,
     calcs_tab_source: Option<CalcsTabSource>,
     calc_grid: OnceLock<Option<CalcSections>>,
-    state: Mutex<EngineState>,
     calc_threads: OnceLock<Option<rayon::ThreadPool>>,
-    scored_changes: Mutex<ScoredChanges>,
     newest_tree: String,
     words: Words,
     started: Instant,
     pub boot_ms: u128,
+}
+
+/// The game's data with one open build.
+pub struct ReduxEngine {
+    core: Arc<EngineCore>,
+    state: Mutex<EngineState>,
+    scored_changes: Mutex<ScoredChanges>,
+}
+
+impl std::ops::Deref for ReduxEngine {
+    type Target = EngineCore;
+
+    fn deref(&self) -> &EngineCore {
+        &self.core
+    }
 }
 
 fn build_calc_threads() -> Option<rayon::ThreadPool> {
@@ -99,6 +113,16 @@ fn build_calc_threads() -> Option<rayon::ThreadPool> {
 }
 
 impl ReduxEngine {
+    fn of(core: Arc<EngineCore>) -> Self {
+        let build = default_build(core.game, &core.tree);
+        Self { core, state: Mutex::new(EngineState::new(build)), scored_changes: Mutex::default() }
+    }
+
+    /// An engine for a second build, which shares the game's data with this one.
+    pub fn beside(&self) -> Self {
+        Self::of(self.core.clone())
+    }
+
     /// Runs parallel calculations on the engine's own threads.
     pub fn with_calc_threads<R: Send>(&self, run: impl FnOnce() -> R + Send) -> Result<R> {
         let threads = self.calc_threads.get_or_init(build_calc_threads).as_ref();
@@ -177,8 +201,7 @@ impl ReduxEngine {
         let for_reads = crate::reads::STATS.iter().chain(crate::reads::ITEM_STATS).chain(crate::reads::KEYSTONE_STATS).copied();
         redux_calc::keep_for_display(&mut parser, &mut interner, game, &data.lines, for_reads);
         parser.finish();
-        let build = default_build(game, &tree);
-        Ok(Self {
+        Ok(Self::of(Arc::new(EngineCore {
             game,
             tree,
             alt_trees,
@@ -189,18 +212,16 @@ impl ReduxEngine {
             parser,
             calcs_tab_source: data.calcs_tab,
             calc_grid: OnceLock::new(),
-            state: Mutex::new(EngineState::new(build)),
             calc_threads: OnceLock::new(),
-            scored_changes: Mutex::default(),
             newest_tree,
             words: Words::new(data.words),
             started,
             boot_ms: started.elapsed().as_millis(),
-        })
+        })))
     }
 
     pub fn with_data_dir(mut self, data_dir: &Path) -> Self {
-        if let Some(timeless) = Arc::get_mut(&mut self.bases.timeless) {
+        if let Some(timeless) = Arc::get_mut(&mut self.core).and_then(|core| Arc::get_mut(&mut core.bases.timeless)) {
             timeless.also_read_from(data_dir);
         }
         self
@@ -224,9 +245,8 @@ impl ReduxEngine {
         let tree = PassiveTree::from_json_str(&tree_json)?;
         let mut interner = StatInterner::new();
         let parser = ModParser::new(&mut interner);
-        let build = default_build(pack.game, &tree);
         let boot_ms = t0.elapsed().as_millis();
-        Ok(Self {
+        Ok(Self::of(Arc::new(EngineCore {
             game: pack.game,
             tree,
             alt_trees: FxHashMap::default(),
@@ -237,14 +257,12 @@ impl ReduxEngine {
             parser,
             calcs_tab_source: None,
             calc_grid: OnceLock::new(),
-            state: Mutex::new(EngineState::new(build)),
             calc_threads: OnceLock::new(),
-            scored_changes: Mutex::default(),
             newest_tree: String::new(),
             words: Words::default(),
             started: t0,
             boot_ms,
-        })
+        })))
     }
 
     pub fn tree(&self) -> &PassiveTree {

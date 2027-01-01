@@ -535,6 +535,10 @@ pub struct SkillInput {
     /// Kept when the skill's own cooldown does not limit it.
     pub lists_cooldown: bool,
     pub cooldown_from_supports: bool,
+    /// The cooldown of the skill before a trigger sets how often it is used.
+    pub own_cooldown: Option<f64>,
+    pub is_ballista: bool,
+    pub removes_decay: bool,
     pub stored_uses: f64,
     pub trigger_rate: Option<f64>,
     pub used_on_death: bool,
@@ -748,6 +752,9 @@ impl Default for SkillInput {
             cooldown: 0.0,
             lists_cooldown: false,
             cooldown_from_supports: false,
+            own_cooldown: None,
+            is_ballista: false,
+            removes_decay: false,
             stored_uses: 1.0,
             trigger_rate: None,
             used_on_death: false,

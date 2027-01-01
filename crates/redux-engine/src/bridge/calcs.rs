@@ -1,14 +1,16 @@
 use redux_calc::CalcedBase;
-use redux_core::{Error, Result};
+use redux_core::{Build, Error, Result};
 use redux_data::{CalcPart, CalcSource};
 use redux_mods::store::{SHIELD_FROM_DEFENCES, SKILL_SOURCES};
 use redux_mods::{BonusScope, EvalContext, InherentBonus, ModType, NoopBreakdown, StatId};
+use rustc_hash::FxHashMap;
 use serde_json::{json, Value};
 
 use super::breakdown::{is_passive, Lists};
 use super::number_text::{rounded, Separators, SEPARATORS};
 use super::Handler;
 use crate::derived::FLASK_SOURCES;
+use crate::outputs::CalcedView;
 use crate::{ActorOutputs, ReduxEngine};
 
 pub const METHODS: &[(&str, Handler)] = &[("calc_sections", Handler::Overlay(calc_sections))];
@@ -100,6 +102,56 @@ struct Numbers<'a> {
     actor: &'a ActorOutputs,
     base: Option<&'a CalcedBase>,
     lists: Option<Lists<'a>>,
+}
+
+/// The texts of the Calcs tab for one actor.
+pub(crate) struct CellTexts<'a> {
+    numbers: Numbers<'a>,
+    /// A number that has another source than the calculation.
+    other: &'a dyn Fn(&str) -> Option<f64>,
+    words: &'a FxHashMap<&'static str, String>,
+    /// PoB puts the hits of a shield under the off hand, and the engine under the main hand.
+    hits_with_shield: bool,
+}
+
+impl<'a> CellTexts<'a> {
+    pub(crate) fn new(engine: &'a ReduxEngine, build: &'a Build, view: &'a CalcedView, is_minion: bool, hits_with_shield: bool, other: &'a dyn Fn(&str) -> Option<f64>, words: &'a FxHashMap<&'static str, String>) -> Option<Self> {
+        let actor = if is_minion { view.outputs.minion.as_ref()? } else { &view.outputs.player };
+        let lists = (!is_minion).then(|| Lists { engine, build, base: &view.base, actor, of_minion: false });
+        Some(Self { numbers: Numbers { engine, actor, base: (!is_minion).then_some(&view.base), lists }, other, words, hits_with_shield })
+    }
+
+    pub(crate) fn number(&self, name: &str) -> Option<f64> {
+        self.numbers.actor.get(name).or_else(|| (self.other)(name))
+    }
+
+    pub(crate) fn text(&self, format: &str, sources: &[CalcSource]) -> String {
+        let mut out = String::new();
+        let mut rest = format;
+        while let Some((before, after)) = rest.split_once('{') {
+            let Some((reference, after)) = after.split_once('}') else { break };
+            let reference = &if self.hits_with_shield { reference.replace("OffHand.", "MainHand.") } else { reference.to_string() };
+            out += before;
+            let known = self.numbers.pieces(&format!("{{{reference}}}"), sources).and_then(|pieces| written(&pieces, SEPARATORS[0]));
+            out += &known.unwrap_or_else(|| self.other_text(reference));
+            rest = after;
+        }
+        out + rest
+    }
+
+    fn other_text(&self, reference: &str) -> String {
+        let number = |name: &str| (self.other)(name).or_else(|| self.numbers.actor.get(name));
+        if let Some(words) = reference.strip_prefix("output:").and_then(|name| self.words.get(name)) {
+            return words.clone();
+        }
+        match reference.split_once(":output:") {
+            Some((decimals, name)) => rounded(number(name).unwrap_or(0.0), decimals.parse().unwrap_or(0), SEPARATORS[0]).unwrap_or_default(),
+            None => match reference.strip_prefix("output:") {
+                Some(name) => number(name).map(|own| own.to_string()).unwrap_or_default(),
+                None => "0".into(),
+            },
+        }
+    }
 }
 
 impl Numbers<'_> {

@@ -428,6 +428,12 @@ fn node_score(node: &Candidate, singles: &[Gain], game: Game, defer_paths: bool,
     Value::Object(row)
 }
 
+/// A stat the tree can be ranked by, read from a finished calculation.
+pub(crate) fn ranked_stat(engine: &ReduxEngine, build: &Build, output: &CalcOutput, name: &str) -> Option<f64> {
+    let calced = Calced { output: OnceLock::from(output.clone()), ..Default::default() };
+    Some(Goal::find(Some(name), build.game)?.read(engine, build, &calced))
+}
+
 fn power_stat_values(engine: &ReduxEngine, _params: &Value, mut answer: Value) -> Result<Value> {
     let build = engine.current_build()?;
     let calced = Calced { output: OnceLock::from(engine.current_output()?), ..Default::default() };

@@ -225,6 +225,11 @@ impl ModParser {
             .or_else(|| self.named_conds.get(var).copied())
     }
 
+    pub fn condition_name(&self, id: CondId) -> Option<&str> {
+        let own = self.conds_by_name.iter().find(|(_, own)| *own == id).map(|(name, _)| name.as_str());
+        own.or_else(|| crate::stats::POB_CONDITIONS.iter().copied().find(|name| self.conds.by_pob_var(name) == Some(id)))
+    }
+
     /// Call when nothing more is registered: answers are remembered from here on.
     pub fn finish(&mut self) {
         self.conds_by_name = self.named_conds.iter().map(|(name, id)| (name.clone(), *id)).collect();

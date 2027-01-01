@@ -814,6 +814,10 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         least_fortification
     };
+    if B::RECORDS && base.game == Game::Poe1 && (is_fortified || least_fortification > 0.0) {
+        let least = if flagged(base.has_max_fortification) { max_fortification } else { least_fortification };
+        sink.outputs([("StepMostFortification", max_fortification), ("StepLeastFortification", least), ("StepFortification", fortification)]);
+    }
     if fortification > 0.0 {
         ctx.set_condition(conds.fortified, true);
     }
@@ -1358,12 +1362,18 @@ fn calculate_hand<B: BreakdownSink>(
             .zip(pools.gear[DefencePools::ENERGY_SHIELD])
             .map(|(stat, value)| es_slot_total(value, Some(stat), sink) * store.more(stat, &ctx, sink))
             .sum();
+        if B::RECORDS {
+            sink.outputs([("StepEnergyShieldConverted", pools.global[DefencePools::ENERGY_SHIELD] - es_flat_global)]);
+        }
         let total = gear
             + es_slot_total(pools.global[DefencePools::ENERGY_SHIELD], None, sink)
             + pools.fixed[DefencePools::ENERGY_SHIELD]
             + if eldritch_battery { 0.0 } else { store.sum(ModType::Base, s.energy_shield_total, &ctx, sink) };
         store.override_val(s.energy_shield, &ctx, sink).unwrap_or(total).max(0.0).round()
     } else {
+        if B::RECORDS {
+            sink.outputs([("StepEnergyShieldConverted", es_from_mana + es_from_life)]);
+        }
         raw_energy_shield
     };
 
@@ -1698,8 +1708,17 @@ fn calculate_hand<B: BreakdownSink>(
         0.0
     };
 
+    if B::RECORDS && base.game == Game::Poe1 {
+        sink.outputs([("StepArmourConverted", arm_from_mana + arm_from_life)]);
+    }
     let (armour, evasion) = if base.game == Game::Poe2 {
         let pools = defence_pools(sink, &ctx);
+        if B::RECORDS {
+            sink.outputs([
+                ("StepArmourConverted", pools.global[DefencePools::ARMOUR] - arm_flat_global),
+                ("StepEvasionConverted", pools.global[DefencePools::EVASION] - eva_flat_global),
+            ]);
+        }
         let mut total = |pool: usize, stats: [redux_mods::StatId; 5], inc: f64, more: f64| {
             let gear: f64 = stats
                 .into_iter()
@@ -3261,7 +3280,10 @@ fn calculate_hand<B: BreakdownSink>(
     }
     let regen_ctx = EvalContext { flags: ModFlags::empty(), keyword_flags: redux_mods::KeywordFlags::empty(), ..ctx.clone() };
     let low_life = ctx.condition(conds.low_life);
-    let from_flasks = crate::flask_recovery::from_flasks(&base.recovery_flasks, &store, &s, base.game, &regen_ctx, low_life);
+    let (from_flasks, from_life_flask) = crate::flask_recovery::from_flasks(&base.recovery_flasks, &store, &s, base.game, &regen_ctx, low_life);
+    if B::RECORDS {
+        sink.outputs([("StepLifeFlaskRate", from_life_flask)]);
+    }
     let recoverable = [Pools { mana, life, energy_shield }, from_flasks];
     let [recovery, regeneration] = net_recovery(&store, &s, base.game, &regen_ctx, recoverable, regen_bonus, sink);
     let can_be_blocked = !skill.no_hit_damage || skill.deals_no_damage;
@@ -3360,6 +3382,9 @@ fn calculate_hand<B: BreakdownSink>(
     } else if let Some(time) = rule.as_ref().and_then(|rule| rule.hit_time) {
         1.0 / time
     } else if let Some(cadence) = skill.cadence {
+        if let (true, HitCadence::Casts(casts)) = (B::RECORDS && base.game == Game::Poe2, cadence) {
+            sink.outputs([("StepChannelTime", (casts / raw_speed.max(1e-9)).max(skill.min_channel_time))]);
+        }
         match cadence {
             HitCadence::Fixed(time) => 1.0 / time,
             HitCadence::FasterPer100Mana(time, inc) => (1.0 + inc * (mana / 100.0).floor() / 100.0) / time,
@@ -3404,7 +3429,11 @@ fn calculate_hand<B: BreakdownSink>(
         let b_more = store.more(s.brand_activation_freq, &ctx, sink);
         ((1.0 / skill.brand_base_freq) * (1.0 + b_inc / 100.0).max(0.05) * b_more).max(0.05)
     } else if skill.min_channel_time > 0.0 && skill.is_channeled && !(skill.has_own_channel_time && skill.no_hit_damage) {
-        1.0 / skill.min_channel_time.max(1.0 / speed.max(0.05))
+        let time = skill.min_channel_time.max(1.0 / speed.max(0.05));
+        if B::RECORDS && base.game == Game::Poe2 && skill.has_own_channel_time {
+            sink.outputs([("StepChannelTime", time)]);
+        }
+        1.0 / time
     } else if skill.no_use_time {
         0.0
     } else {
@@ -3446,6 +3475,9 @@ fn calculate_hand<B: BreakdownSink>(
             let cycle = (hover + delay * (projectiles - 1.0)) * skill_duration_mod;
             let max_rate = 1.0 / ((cycle / SERVER_TICK).ceil() * SERVER_TICK).max(SERVER_TICK);
             volley_rate = max_rate;
+            if B::RECORDS {
+                sink.outputs([("StepFusilladeRate", max_rate)]);
+            }
             (
                 projectiles * (max_rate / speed.max(0.05)).min(1.0),
                 1.0 + more_per_previous * (projectiles - 1.0) / 200.0,
@@ -3598,6 +3630,18 @@ fn calculate_hand<B: BreakdownSink>(
     let vampiric_uptime = strike_boost_uptime(s.vampiric_boost_rate);
     let holyflame_uptime = strike_boost_uptime(s.holyflame_boost_rate);
     let strike_boost_uptime = vampiric_uptime.max(holyflame_uptime);
+    if B::RECORDS && base.game == Game::Poe2 {
+        sink.outputs([
+            ("StepInfernalUptime", infernal_uptime),
+            ("StepInfernalCount", if infernal.gain > 0.0 { infernal.empowers } else { 0.0 }),
+            ("StepWhispersUptime", whispers_uptime),
+            ("StepWhispersCount", if whispers.gain > 0.0 { whispers.empowers } else { 0.0 }),
+            ("StepHowlUptime", howl_uptime),
+            ("StepHowlCount", if howl.gain > 0.0 { howl.empowers } else { 0.0 }),
+            ("StepVampiricUptime", vampiric_uptime),
+            ("StepHolyflameUptime", holyflame_uptime),
+        ]);
+    }
     let empowered_uptime = infernal_uptime.max(whispers_uptime).max(strike_boost_uptime);
     let whispers_chaos = whispers.gain * whispers_uptime / 100.0;
     let infernal_fire = infernal.gain * infernal_uptime / 100.0;
@@ -4002,7 +4046,7 @@ fn calculate_hand<B: BreakdownSink>(
         if pass.is_ancestor() { (1.0, 1.0) } else { (boost_uptime, empowered_uptime) };
     if B::RECORDS && base.game == Game::Poe2 {
         let area = if skill.is_strike { 0.0 } else { 25.0 * boost_effect * boost_uptime };
-        sink.outputs([("StepBoostedUptime", boost_uptime), ("StepBoostedArea", area)]);
+        sink.outputs([("StepBoostedUptime", boost_uptime), ("StepBoostedArea", area), ("StepBoostEffect", boost_effect), ("StepEmpoweredUptime", empowered_uptime)]);
     }
     let any_boost_uptime = boost_uptime.max(strike_boost_uptime);
     let boosted_inc = if any_boost_uptime > 0.0 {
@@ -5665,6 +5709,11 @@ fn calculate_hand<B: BreakdownSink>(
             * store.more(s.enemy_dot_taken, &dot_ctx, sink)
             * dot.dps_mult;
         skill_dot_dps += dps;
+        if B::RECORDS {
+            if let Some(name) = element.filter(|_| !is_decay).map(|i| ["StepDotPhysical", "StepDotLightning", "StepDotCold", "StepDotFire", "StepDotChaos"][i]) {
+                sink.outputs([(name, dps)]);
+            }
+        }
         if is_decay {
             if B::RECORDS {
                 sink.outputs([("StepDecayIncreased", inc), ("StepDecayMore", more * dot.dps_mult)]);
@@ -5694,6 +5743,9 @@ fn calculate_hand<B: BreakdownSink>(
     match skill.dot_rule {
         DotRule::Single | DotRule::Sustained { .. } | DotRule::RisingBrand { .. } | DotRule::CorruptingBlood => {}
         DotRule::PerUse => {
+            if B::RECORDS {
+                sink.outputs([("StepDotUses", speed * skill_duration * own_dps_mult)]);
+            }
             skill_dot_dps *= speed * skill_duration * own_dps_mult;
             mirage_dot_dps = (skill_dot_dps * summoned_copies).min(DOT_DPS_CAP);
         }
@@ -5733,6 +5785,9 @@ fn calculate_hand<B: BreakdownSink>(
         let inc = store.sum(ModType::Inc, s.cull_percent, &ctx, sink);
         (regular_cull.max(critical_cull) * (1.0 + inc / 100.0)).clamp(0.0, 99.0)
     };
+    if B::RECORDS {
+        sink.outputs([("StepCull", cull_pct)]);
+    }
     let life_reserved = store.sum(ModType::Base, s.enemy_life_reserved, &unscoped, sink).clamp(0.0, 99.0);
     let cull_mult = 1.0 / (1.0 - cull_pct / 100.0) / (1.0 - life_reserved / 100.0);
     let eff_hit_dps = if skill.no_hit_damage { 0.0 } else { hit_dps };
@@ -6272,8 +6327,16 @@ fn calculate_hand<B: BreakdownSink>(
             (s.ele_damage_reduction, ModType::Base, end_edr, "Base"),
             (s.spirit, ModType::Base, r.spirit_base + gear_spirit, "Base"),
         ]);
+        let shouts = ctx.keyword_flags.contains(redux_mods::KeywordFlags::WARCRY);
+        let when = |applies: bool, value: f64| if applies { value } else { 0.0 };
+        let onslaught_speed = when(has_onslaught && (acts || shouts), (20.0 * onslaught_scale).floor());
+        let charge_speed = when(base.game == Game::Poe1 && !shouts, frenzy_charges * 4.0);
+        let surge_speed = when(has_arcane_surge && !shouts && (skill.is_spell || ctx.flags.contains(ModFlags::CAST)), arcane_surge_cast_speed);
         sink.scoped_inherent([
-            (s.speed, ModType::Inc, speed_inc - sum_of(s.speed), "Buffs"),
+            (s.speed, ModType::Inc, onslaught_speed, "Onslaught"),
+            (s.speed, ModType::Inc, charge_speed, "Base"),
+            (s.speed, ModType::Inc, surge_speed, "Arcane Surge"),
+            (s.speed, ModType::Inc, speed_inc - sum_of(s.speed) - onslaught_speed - charge_speed - surge_speed, "Buffs"),
             (s.speed, ModType::More, as_percent(speed_more / more_of(s.speed)), "Dual Wielding"),
             (s.damage, ModType::Inc, gen_inc - sum_of(s.damage), "Buffs"),
             (s.damage, ModType::More, as_percent(character_more), "Buffs"),

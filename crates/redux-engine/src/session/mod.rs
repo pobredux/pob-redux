@@ -2,6 +2,7 @@
 
 mod calcs;
 mod companion;
+mod compare;
 mod config;
 mod file;
 mod gear;
@@ -38,7 +39,7 @@ const UNDO_STEPS: usize = 50;
 type Method = fn(&mut Session, &Value) -> Result<Value>;
 
 const AREAS: &[&[(&str, Method)]] =
-    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS, rewards::METHODS, shown::METHODS, trace::METHODS, mercenary::METHODS, shared::METHODS];
+    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS, rewards::METHODS, shown::METHODS, trace::METHODS, mercenary::METHODS, shared::METHODS, compare::METHODS];
 
 pub struct Session {
     engine: ReduxEngine,
@@ -66,6 +67,7 @@ pub struct Session {
     charm_limits: rustc_hash::FxHashMap<u32, u32>,
     options: options::AppOptions,
     shared: Vec<redux_items::item::Item>,
+    compares: compare::Compares,
     undo: Vec<Build>,
     redo: Vec<Build>,
 }
@@ -92,7 +94,14 @@ fn place(value: &Value, count: usize) -> Option<usize> {
 
 impl Session {
     pub fn new(engine: ReduxEngine) -> Result<Self> {
-        let mut session = Self {
+        let mut session = Self::blank(engine);
+        session.start_empty()?;
+        Ok(session)
+    }
+
+    /// Holds no build until one is opened.
+    fn blank(engine: ReduxEngine) -> Self {
+        Self {
             build: Build::empty(engine.game()),
             engine,
             trees: Vec::new(),
@@ -115,11 +124,10 @@ impl Session {
             companion: Default::default(),
             options: Default::default(),
             shared: Vec::new(),
+            compares: Default::default(),
             undo: Vec::new(),
             redo: Vec::new(),
-        };
-        session.start_empty()?;
-        Ok(session)
+        }
     }
 
     pub fn methods() -> impl Iterator<Item = &'static str> {

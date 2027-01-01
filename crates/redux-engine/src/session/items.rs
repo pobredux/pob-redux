@@ -64,7 +64,7 @@ impl Session {
         Ok(value)
     }
 
-    fn keep_item(&mut self, item: redux_core::Item, slot: Option<String>, refit: Refit) -> Result<()> {
+    pub(super) fn keep_item(&mut self, item: redux_core::Item, slot: Option<String>, refit: Refit) -> Result<()> {
         self.edit(|own| {
             let id = item.id;
             if own.build.items.insert(id, item).is_none() {

@@ -27,6 +27,8 @@ const NOT_EXPLAINED_POE1: &[&str] = &[
 ];
 const NOT_EXPLAINED_POE2: &[&str] = &["CurrentDarkness", "IgniteDamage", "PresenceRadiusMetres"];
 
+const STARTS_OTHER_SKILLS: [&str; 4] = ["Spellslinger", "Call to Arms", "Automation", "Autoexertion"];
+
 /// A build with every number that the sidebar can show.
 pub(super) struct Panel<'a> {
     game: Game,
@@ -95,7 +97,12 @@ pub(super) fn number_text(game: Game, format: &str, value: f64, signed: bool) ->
 
 /// The same without a comma between thousands, and with every decimal.
 pub(super) fn plain_number_text(format: &str, value: f64) -> String {
-    number_text(Game::Poe2, format, value, true).replace(',', "")
+    full_number_text(format, value, true).replace(',', "")
+}
+
+/// The same with every decimal, in both games.
+pub(super) fn full_number_text(format: &str, value: f64, signed: bool) -> String {
+    number_text(Game::Poe2, format, value, signed)
 }
 
 impl<'a> Panel<'a> {
@@ -112,7 +119,22 @@ impl<'a> Panel<'a> {
             if let Some(own) = own.get(group.main_active_skill.max(1) as usize - 1) {
                 let supports = own.supports.iter().filter_map(|id| skills.effects.get(id));
                 flags.extend(supports.flat_map(|own| own.add_flags.iter().cloned()));
-                flags.extend(skills.effects.get(&own.effect).into_iter().flat_map(|own| own.base_flags.iter().cloned()));
+                let effect = skills.effects.get(&own.effect);
+                flags.extend(effect.into_iter().flat_map(|own| own.base_flags.iter().cloned()));
+                if view.out.mirage_hit_dps + view.out.mirage_dot_dps > 0.0 {
+                    let helpers = [("SupportSacredWisps", "wisp"), ("SupportMirageArcher", "mirageArcher")];
+                    flags.extend(helpers.into_iter().filter(|(support, _)| own.supports.iter().any(|id| id == support)).map(|(_, flag)| flag.to_string()));
+                }
+                if effect.is_some_and(|own| STARTS_OTHER_SKILLS.contains(&own.name.as_str())) {
+                    flags.insert("skipEffectiveRate".into());
+                }
+                let limit = effect.filter(|_| shown.has_minion()).and_then(|own| match own.id.starts_with("RaiseSpectre") {
+                    true => Some("ActiveSpectreLimit"),
+                    false => own.minion_list.iter().find_map(|kind| skills.minions.get(kind)?.limit.as_deref()),
+                });
+                if let Some(limit) = limit {
+                    shown.add_minion_limit(&view, read.engine.parser(), limit);
+                }
             }
         }
         let skill = &view.base.skill;
@@ -123,6 +145,19 @@ impl<'a> Panel<'a> {
                 flags.remove(name);
             }
         }
+        for (flag, is_on) in [("poison", view.out.poison_dps > 0.0), ("removesDecay", view.base.skill.removes_decay)] {
+            if is_on {
+                flags.insert(flag.into());
+            }
+        }
+        let decay = view.outputs.player.character_context.as_ref().and_then(|settled| redux_calc::decay_of_build(build, read.engine.skills(), read.engine.parser(), &view.base, settled));
+        if let Some(decay) = decay {
+            flags.insert("decayInteraction".into());
+            shown.add_decay(decay);
+        }
+        if shown.is_unusable() {
+            flags.clear();
+        }
         let mut own = from_the_tree(read, build, &view);
         own.extend(unreserved_spirit(read, build, &view));
         if let Some(guard) = read.engine.parser().cond_id("AffectedByGuardSkill") {
@@ -131,6 +166,11 @@ impl<'a> Panel<'a> {
         let numbers = super::items::Numbers::new(read.engine, &view, build);
         let needs = read.attribute_needs(build, &numbers)?;
         own.extend(needs.iter().flat_map(super::requirements::Highest::answers));
+        let precise = "Precise Technique";
+        let is_taken = read.engine.tree_for_build(build).keystone_by_name(precise).is_some_and(|node| build.active_spec_ref().is_some_and(|spec| spec.allocated.contains(&node.id)));
+        if skill.is_attack && (is_taken || numbers.flag(&format!("{}{precise}", redux_data::mod_cache::KEYSTONE))) {
+            own.insert("PreciseTechnique", Answered::Is(true));
+        }
         let shields_mana = read.game() == Game::Poe1 && numbers.flag("EnergyShieldProtectsMana");
         let mut panel = Self { game: read.game(), words: read.engine.words().sidebar()?, view, shown, full, flags, own, shields_mana };
         for (pool, cost, warning) in [("Life", "LifeCost", "LifeCostWarning"), ("Mana", "ManaCost", "ManaCostWarning")] {
@@ -162,6 +202,10 @@ impl<'a> Panel<'a> {
         out
     }
 
+    pub(super) fn flags(&self) -> &FxHashSet<String> {
+        &self.flags
+    }
+
     pub(super) fn view(&self) -> &CalcedView {
         &self.view
     }
@@ -191,6 +235,8 @@ impl<'a> Panel<'a> {
         }
         match (name, self.known(minion, name)) {
             // PoB counts rage only for a build that gains it, and a minion's spells always hit.
+            ("ManaUnreservedPercent", _) if !minion && self.view.out.mana == 0.0 => Answered::Nothing,
+            ("WardRecovery", Answered::Nothing) => Answered::Number(0.0),
             ("MaximumRage", Answered::Number(0.0)) => Answered::Nothing,
             ("Rage", Answered::Nothing) if self.number(minion, "MaximumRage") != Answered::Nothing => Answered::Number(0.0),
             ("HitChance", Answered::Nothing) if minion && self.known(true, "Speed") != Answered::Nothing => Answered::Number(100.0),
@@ -279,14 +325,14 @@ impl<'a> Panel<'a> {
                 }
                 let raw = row.child.is_none().then_some(value).filter(|own| own.is_finite());
                 let breakdown = self.breakdown(row, name, minion);
-                let is_open = breakdown.is_some() || row.lists_mods;
+                let is_open = breakdown.is_some() || row.mod_names.is_some();
                 out.put(16, label(colour), Some(text), json!({ "stat": name, "actor": actor, "value": raw, "breakdown": breakdown, "hasBreakdown": is_open }));
             }
             self.warn(out, row, value, &stat);
         }
     }
 
-    fn breakdown(&self, row: &DisplayStat, name: &str, minion: bool) -> Option<String> {
+    pub(super) fn breakdown(&self, row: &DisplayStat, name: &str, minion: bool) -> Option<String> {
         let actor = if minion { "minion." } else { "" };
         let game = if self.game == Game::Poe1 { NOT_EXPLAINED_POE1 } else { NOT_EXPLAINED_POE2 };
         let is_plain = |list: &[&str]| list.iter().any(|own| own.strip_prefix(actor) == Some(name));
@@ -568,7 +614,7 @@ fn build_warnings(read: &Read) -> Result<Value> {
     Ok(json!({ "warnings": warnings, "mainSkillDisabled": main.and_then(|own| own.why_disabled) }))
 }
 
-fn get_sidebar(read: &Read) -> Result<Value> {
+pub(super) fn get_sidebar(read: &Read) -> Result<Value> {
     let build = read.settled();
     let panel = Panel::new(read, &build)?;
     let mut out = Rows::default();

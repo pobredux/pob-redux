@@ -31,7 +31,7 @@ pub(super) fn skill(c: &Character, base: &CalcedBase, out: &mut Found) {
     }
     out.push(("GemLevel", f64::from(base.skill.gem_level)));
     out.push(("GemQuality", f64::from(base.skill.gem_quality)));
-    if base.game == Game::Poe2 {
+    if base.game == Game::Poe2 && base.skill.flags.contains(ModFlags::AREA) {
         let (increased, more) = super::compared::area_growth(c, base);
         out.extend([("AreaOfEffectMod", area_scale(increased, more)), ("StepAreaIncreased", increased), ("StepAreaMore", more)]);
     }

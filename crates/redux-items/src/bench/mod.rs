@@ -25,7 +25,7 @@ mod variants;
 pub use tooltip::{Tooltip, TooltipLine};
 pub use edit::{answer, Answer, Change};
 pub use compare::{Calculation, Outcome, Total, Trial};
-pub use others::{answer_beside, answer_shared, SharedChange};
+pub use others::{answer_beside, worn_differences, answer_shared, SharedChange};
 pub use runes::{body_rune_fits, body_rune_text, body_socket_names};
 
 #[derive(Clone, Copy, Debug, Default)]

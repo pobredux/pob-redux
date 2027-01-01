@@ -71,7 +71,7 @@ pub(crate) fn has_skill_data(skills: &SkillDatabase, eff: &GrantedEffectDef, sta
         || stats.keys().filter_map(|stat| skills.stat_mappings(eff, stat)).flatten().any(names_it)
 }
 
-fn without_main_skill(parser: &ModParser, settled: &EvalContext) -> EvalContext {
+pub(crate) fn without_main_skill(parser: &ModParser, settled: &EvalContext) -> EvalContext {
     let mut ctx = settled.clone();
     for &kind in parser.skill_type_conds.values() {
         ctx.set_condition(kind, false);

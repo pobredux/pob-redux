@@ -28,7 +28,7 @@ pub mod words;
 
 pub use bases::{BaseParts, ItemBaseIndex};
 pub use boss_skills::BossSkill;
-pub use calc_sections::{CalcCell, CalcPart, CalcRow, CalcSection, CalcSections, CalcSource};
+pub use calc_sections::{CalcCell, CalcGate, CalcPart, CalcRow, CalcSection, CalcSections, CalcSource};
 pub use config_options::{load_skill_type_ids, ConfigEffect, ConfigOptionIndex, ConfigValueExpr};
 pub use error::{Error, Result};
 pub use game_export::{GameExport, LineNumbers};

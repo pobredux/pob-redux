@@ -1,19 +1,49 @@
-use redux_core::Game;
-use redux_data::SkillModMapping;
-use redux_mods::{EvalContext, ModDb, ModType, NoopBreakdown};
+use redux_core::{Build, Game, SocketGroup};
+use redux_data::{SkillDatabase, SkillModMapping};
+use redux_mods::{EvalContext, ModDb, ModParser, ModType, NoopBreakdown};
+use redux_mods::store::SKILL_SOURCES;
 
+use crate::env::CalcedBase;
 use crate::gem_level::GemRanker;
+use crate::reservation::without_main_skill;
 use crate::skill_eval::{active_candidates, config_checked, config_number};
 use crate::skill_scope::SkillScope;
 
 pub(crate) fn decay_uptime(ranker: &GemRanker<'_>, ctx: &EvalContext, mod_db: &ModDb) -> f64 {
-    let GemRanker { build, skills, parser, .. } = *ranker;
-    if build.game == Game::Poe1 {
+    if ranker.build.game == Game::Poe1 {
         return 0.0;
     }
-    if config_checked(build, "conditionEnemyAlwaysDecayed") {
+    if config_checked(ranker.build, "conditionEnemyAlwaysDecayed") {
         return 1.0;
     }
+    uptime(totals(ranker, ctx, mod_db))
+}
+
+fn uptime([inflicted, removed]: [f64; 2]) -> f64 {
+    match (inflicted > 0.0, removed > 0.0) {
+        (false, _) => 0.0,
+        (true, true) => (inflicted / removed).min(1.0),
+        (true, false) => 1.0,
+    }
+}
+
+/// The decay that the build inflicts each second and the share of the time the enemy has it, or nothing without decay.
+pub fn decay_of_build(build: &Build, skills: &SkillDatabase, parser: &ModParser, base: &CalcedBase, settled: &EvalContext) -> Option<[f64; 2]> {
+    if build.game == Game::Poe1 {
+        return None;
+    }
+    let mut mod_db = ModDb::default();
+    mod_db.extend(base.mod_db.clone().into_modifiers().into_iter().filter(|m| !SKILL_SOURCES.contains(&m.source_id)));
+    let ctx = without_main_skill(parser, settled);
+    let group = SocketGroup::default();
+    let ranker = GemRanker { build, skills, parser, group: &group, home: None, remote_supports: &[] };
+    let [inflicted, removed] = totals(&ranker, &ctx, &mod_db);
+    let is_always = config_checked(build, "conditionEnemyAlwaysDecayed");
+    (inflicted != 0.0 || removed != 0.0 || is_always).then(|| [inflicted, if is_always { 1.0 } else { uptime([inflicted, removed]) }])
+}
+
+fn totals(ranker: &GemRanker<'_>, ctx: &EvalContext, mod_db: &ModDb) -> [f64; 2] {
+    let GemRanker { build, skills, parser, .. } = *ranker;
     let mut totals: Vec<(&str, [f64; 2])> = Vec::new();
     let groups = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
     for group in groups.iter().filter(|group| group.enabled) {
@@ -54,10 +84,5 @@ pub(crate) fn decay_uptime(ranker: &GemRanker<'_>, ctx: &EvalContext, mod_db: &M
     let other = config_number(build, "decayInflictedPerSecond").unwrap_or(0.0)
         + mod_db.overlay(&[]).sum(ModType::Base, parser.stats.decay_inflicted_per_second, ctx, &mut NoopBreakdown);
     let inflicted = other + totals.iter().map(|(_, [inflicted, _])| inflicted).sum::<f64>();
-    let removed: f64 = totals.iter().map(|(_, [_, removed])| removed).sum();
-    match (inflicted > 0.0, removed > 0.0) {
-        (false, _) => 0.0,
-        (true, true) => (inflicted / removed).min(1.0),
-        (true, false) => 1.0,
-    }
+    [inflicted, totals.iter().map(|(_, [_, removed])| removed).sum()]
 }

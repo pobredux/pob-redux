@@ -15,12 +15,19 @@ pub struct CalcSections {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CalcSection {
     pub id: String,
+    #[serde(default)]
+    pub group: Option<f64>,
+    #[serde(default)]
+    pub colour: Option<String>,
     pub parts: Vec<CalcPart>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CalcPart {
+    pub label: String,
+    pub col_width: Option<f64>,
+    pub gate: CalcGate,
     pub extra: Option<String>,
     pub rows: Vec<CalcRow>,
 }
@@ -28,7 +35,22 @@ pub struct CalcPart {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct CalcRow {
+    pub label: Option<String>,
+    pub text_size: Option<f64>,
+    pub gate: CalcGate,
     pub cells: Vec<CalcCell>,
+}
+
+/// When a section or a row shows, by the flags and the data of the skill and by a number that is not 0.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct CalcGate {
+    pub flags: Vec<String>,
+    pub not_flags: Vec<String>,
+    pub player_flag: Option<String>,
+    pub skill_data: Option<String>,
+    pub not_skill_data: Option<String>,
+    pub output: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -48,6 +70,12 @@ pub struct CalcSource {
     pub mod_source: Option<String>,
     pub actor: Option<String>,
     pub enemy: bool,
+    pub label: Option<String>,
+    pub gate: CalcGate,
+    /// PoB writes the name of the modifier in each row when the cell gives a list of names.
+    pub names_rows: bool,
+    pub gear_only: bool,
+    pub not_for_sidebar: bool,
 }
 
 impl CalcSections {
@@ -88,15 +116,46 @@ impl CalcSections {
 fn section(value: &Value) -> Option<CalcSection> {
     let table = value.table()?;
     let id = table.items.get(1)?.text()?.to_string();
-    let parts = table.items.get(4)?.table()?.items.iter().map(|part| part.table()?.get("data").map(part_data)).collect::<Option<_>>()?;
-    Some(CalcSection { id, parts })
+    let parts = table.items.get(4)?.table()?.items.iter().map(|part| part_data(part.table()?)).collect::<Option<_>>()?;
+    let group = table.items.get(2).and_then(Value::number);
+    let colour = table.items.get(3).and_then(Value::text).map(str::to_string);
+    Some(CalcSection { id, group, colour, parts })
 }
 
-fn part_data(data: &Value) -> CalcPart {
-    let Some(table) = data.table() else { return CalcPart::default() };
-    CalcPart {
+fn part_data(part: &Table) -> Option<CalcPart> {
+    let label = part.text("label").unwrap_or_default();
+    let Some(table) = part.get("data")?.table() else { return Some(CalcPart { label, ..Default::default() }) };
+    Some(CalcPart {
+        label,
+        col_width: table.get("colWidth").and_then(Value::number),
+        gate: gate(table),
         extra: table.text("extra"),
-        rows: table.items.iter().map(|row| CalcRow { cells: row.items().iter().map(cell).collect() }).collect(),
+        rows: table.items.iter().map(row).collect(),
+    })
+}
+
+fn row(value: &Value) -> CalcRow {
+    let Some(table) = value.table() else { return CalcRow::default() };
+    CalcRow {
+        label: table.text("label"),
+        text_size: table.get("textSize").and_then(Value::number),
+        gate: gate(table),
+        cells: table.items.iter().map(cell).collect(),
+    }
+}
+
+fn gate(table: &Table) -> CalcGate {
+    let all = |one: &str, list: &str| {
+        let listed = table.get(list).map_or(&[][..], Value::items).iter().filter_map(|name| name.text().map(str::to_string));
+        table.text(one).into_iter().chain(listed).collect()
+    };
+    CalcGate {
+        flags: all("flag", "flagList"),
+        not_flags: all("notFlag", "notFlagList"),
+        player_flag: table.text("playerFlag"),
+        skill_data: table.text("skillData"),
+        not_skill_data: table.text("notSkillData"),
+        output: table.text("haveOutput"),
     }
 }
 
@@ -121,6 +180,11 @@ fn source(table: &Table) -> CalcSource {
         mod_source: table.text("modSource"),
         actor: table.text("actor"),
         enemy: matches!(table.get("enemy"), Some(Value::True)),
+        label: table.text("label"),
+        gate: gate(table),
+        names_rows: matches!(table.get("modName"), Some(Value::Table(_))),
+        gear_only: matches!(table.get("gearOnly"), Some(Value::True)),
+        not_for_sidebar: matches!(table.get("skipSideBarIndex"), Some(Value::True)),
     }
 }
 
@@ -149,7 +213,7 @@ fn colour_codes(globals: &str) -> Value {
 #[derive(Clone, Debug)]
 enum Value {
     Text(String),
-    Number,
+    Number(f64),
     True,
     Nil,
     Table(Table),
@@ -175,6 +239,13 @@ impl Value {
     fn table(&self) -> Option<&Table> {
         match self {
             Value::Table(table) => Some(table),
+            _ => None,
+        }
+    }
+
+    fn number(&self) -> Option<f64> {
+        match self {
+            Value::Number(number) => Some(*number),
             _ => None,
         }
     }
@@ -271,8 +342,9 @@ impl<'a> Reader<'a> {
             b'"' => self.quoted().map(Value::Text),
             b'0'..=b'9' | b'-' | b'.' => {
                 let rest = self.rest();
-                self.at += rest.find(|c: char| !matches!(c, '0'..='9' | '-' | '.')).unwrap_or(rest.len());
-                Some(Value::Number)
+                let len = rest.find(|c: char| !matches!(c, '0'..='9' | '-' | '.')).unwrap_or(rest.len());
+                self.at += len;
+                rest[..len].parse().ok().map(Value::Number)
             }
             _ => self.named(),
         }
@@ -385,7 +457,7 @@ return {
 	extra = colorCodes.LIFE.."{0:output:Life}",
 	flag = "hit",
 	--[[{ label = "Hidden" },]]
-	{ label = "Fire", { }, { format = "{0:mod:1}%", -- comment
+	{ label = "Fire", haveOutput = "FireHit", notFlagList = { "attack", "totem" }, { }, { format = "{0:mod:1}%", -- comment
 		{ modName = { "FireDamage", "Damage" }, modType = "INC", cfg = "weapon1" },
 		{ label = "Conversions", modName = fireConvert, enemy = true }, }, },
 } }, } },
@@ -395,6 +467,8 @@ return {
         let [section] = grid.sections.as_slice() else { panic!("{grid:?}") };
         assert_eq!((section.id.as_str(), section.parts[0].extra.as_deref()), ("Hit", Some("^xE05030{0:output:Life}")));
         let [row] = section.parts[0].rows.as_slice() else { panic!("{section:?}") };
+        assert_eq!((section.group, section.colour.as_deref(), &section.parts[0].gate.flags[..]), (Some(1.0), None, &["hit".to_string()][..]));
+        assert_eq!((row.label.as_deref(), row.gate.output.as_deref(), row.gate.not_flags.len()), (Some("Fire"), Some("FireHit"), 2));
         assert_eq!((row.cells.len(), row.cells[0].format.as_deref(), row.cells[1].format.as_deref()), (2, None, Some("{0:mod:1}%")));
         let [own, enemy] = row.cells[1].sources.as_slice() else { panic!("{row:?}") };
         assert_eq!((own.mod_names.len(), own.cfg.as_deref(), own.enemy), (2, Some("weapon1"), false));

@@ -2,12 +2,15 @@
 //! Nothing here is in `bridge::AREAS`, so the app keeps PoB's answers until a session without PoB asks these.
 
 mod bosses;
+mod breakdowns;
 mod build_info;
+mod calcs;
 mod calcs_tab;
 mod loadouts;
 mod clusters;
 mod codes;
 mod companions;
+pub(crate) mod compare;
 mod comparison;
 mod config_options;
 mod config_visibility;
@@ -29,6 +32,7 @@ mod party;
 mod path;
 mod plan;
 mod planner;
+mod power_stats;
 mod progress;
 mod requirements;
 pub(crate) mod rewards;
@@ -94,7 +98,7 @@ pub use items::{compare_models, ItemState, ModelComparison, ModelDifference};
 
 type Answer = fn(&Read) -> Result<Value>;
 
-const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS, damage::METHODS, sidebar::METHODS, comparison::METHODS, facets::METHODS, plan::METHODS, items::METHODS, summary::METHODS, sanity::METHODS, names::METHODS, host::METHODS, calcs_tab::METHODS, rewards::METHODS, companions::METHODS, party::METHODS];
+const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS, damage::METHODS, sidebar::METHODS, breakdowns::METHODS, power_stats::METHODS, calcs::METHODS, comparison::METHODS, facets::METHODS, plan::METHODS, items::METHODS, summary::METHODS, sanity::METHODS, names::METHODS, host::METHODS, calcs_tab::METHODS, rewards::METHODS, companions::METHODS, party::METHODS];
 
 pub fn methods() -> impl Iterator<Item = &'static str> {
     AREAS.iter().copied().flatten().map(|&(name, _)| name)

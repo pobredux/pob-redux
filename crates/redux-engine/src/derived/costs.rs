@@ -109,6 +109,16 @@ impl Line {
     }
 }
 
+/// The costs the main skill has by its data, also where nothing of them is left.
+pub(super) fn with_a_cost(read: &Character, base: &CalcedBase, found: &[(&'static str, f64)]) -> Vec<&'static str> {
+    if read.flag("HasNoCost") || base.game == Game::Poe2 && !base.skill.has_cost {
+        return Vec::new();
+    }
+    let lines = lines(read, base);
+    let own = RESOURCES.iter().zip(&lines).filter(|(_, line)| line.is_cost()).map(|(resource, _)| resource.cost);
+    own.chain(found.iter().map(|(name, _)| *name)).collect()
+}
+
 /// Every cost of the main skill, for one use and for each second, that is not zero.
 pub(super) fn costs(read: &Character, base: &CalcedBase, out: &CalcOutput, uses: Option<f64>) -> Vec<(&'static str, f64)> {
     let skill = &base.skill;
@@ -136,7 +146,7 @@ pub(super) fn costs(read: &Character, base: &CalcedBase, out: &CalcOutput, uses:
     if uses <= 0.0 {
         return found;
     }
-    let shield_pays = read.flag("EnergyShieldProtectsMana");
+    let shield_pays = poe1 && read.flag("EnergyShieldProtectsMana");
     let get = |found: &[(&'static str, f64)], name: &str| found.iter().find(|(known, _)| *known == name).map(|(_, cost)| *cost);
     for resource in RESOURCES.iter().filter(|resource| resource.upfront) {
         let (Some(cost), Some(own)) = (get(&found, resource.cost), resource.per_second) else { continue };

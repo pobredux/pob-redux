@@ -160,14 +160,29 @@ impl Session {
     }
 
     pub(super) fn open(&mut self, xml: &str, name: &str, file: Option<PathBuf>) -> Result<Value> {
+        let build = self.parsed(xml)?;
+        self.hold(build, name, file)?;
+        self.answer("get_build")
+    }
+
+    fn parsed(&self, xml: &str) -> Result<Build> {
         let mut build = parse_build_xml(xml)?;
         if build.game != self.engine.game() {
             return Err(failed("that build is for the other game"));
         }
         build.player_stats.clear();
         fill_gaps(&mut build, self.engine.latest_tree_version());
-        self.hold(build, name, file)?;
-        self.answer("get_build")
+        Ok(build)
+    }
+
+    /// Opens a build at the level it has, with no help from a party.
+    pub(super) fn open_alone(&mut self, xml: &str, name: &str) -> Result<()> {
+        let mut build = self.parsed(xml)?;
+        super::party::empty(&mut build);
+        if let Some(own) = build.unread.get_mut("Build") {
+            own.attrs.retain(|(name, _)| name != super::progress::AUTO_LEVEL);
+        }
+        self.hold(build, name, None)
     }
 
     fn hold(&mut self, build: Build, name: &str, file: Option<PathBuf>) -> Result<()> {
