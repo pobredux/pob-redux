@@ -6,7 +6,7 @@ use redux_data::{AbyssRows, LegionPassive, LegionStat, SeedPart, SeedRows, Seede
 use rustc_hash::{FxHashMap, FxHashSet};
 use serde_json::{json, Value};
 
-use super::kinds::{extra_lines, kind_of, named_kind, Kind, FOLLOWS_PATH};
+use super::kinds::{extra_lines, kind_of, named_kind, Kind};
 use super::{desecrated_names, full_name, is_attribute, trade_link, Made, NO_ARCHIVE};
 use crate::session::{failed, number, whole, Session};
 
@@ -127,10 +127,7 @@ impl Search {
         if wanted.is_empty() {
             return Err(failed("params.desired needs at least one node"));
         }
-        let path = session.path_from(kind, socket);
-        if game == Game::Poe1 && kind.id == FOLLOWS_PATH && path.is_empty() {
-            return Err(failed(format!("{} changes the allocated path to the class start: allocate the socket first", kind.label)));
-        }
+        let path = session.checked_path(kind, socket)?;
         let range = session.in_range(kind, socket);
         if kind.is_abyss() && data.abyss_seeds(kind.id).is_none() {
             return Err(failed(NO_ARCHIVE));

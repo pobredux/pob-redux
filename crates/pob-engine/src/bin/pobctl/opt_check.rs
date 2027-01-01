@@ -78,6 +78,7 @@ fn cases(area: &str, id: &str) -> Vec<Case> {
             let preset = ["balanced", "defence", "damage"][turn(id) % 3];
             of("suggest_cluster_jewels", vec![json!({ "preset": preset, "limit": 100 })])
         }
+        "clusters-applied" => of("apply_cluster_jewel", vec![Value::Null]),
         "applied" => of("apply_skill_swaps", vec![Value::Null]),
         "bases" => of("power_stats", vec![Value::Null]),
         _ => Vec::new(),
@@ -494,6 +495,23 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
             if case.method == "power_stats" {
                 let session = pair.session.as_ref().ok_or_else(|| Error::Other("needs both engines".into()))?;
                 found.extend(base_differences(&pair.pob, &mut session.borrow_mut())?);
+                continue;
+            }
+            if case.method == "apply_cluster_jewel" {
+                let session = pair.session.as_ref().ok_or_else(|| Error::Other("needs both engines".into()))?;
+                let mut session = session.borrow_mut();
+                let own = session.call("suggest_cluster_jewels", &json!({ "limit": 40 })).map_err(failed)?;
+                let Some(row) = own["suggestions"].as_array().and_then(|rows| rows.get(turn(id) % rows.len().max(1))) else { continue };
+                let asked = json!({ "socket": row["socket"], "raw": row["raw"], "notables": row["notables"] });
+                let answers = (pair.pob.call(case.method, asked.clone())?.result, session.call(case.method, &asked).map_err(failed)?);
+                found.extend(all_differences(&answers.0, &answers.1));
+                let shown = |own: &Value| -> Value {
+                    let rows = own["rows"].as_array().into_iter().flatten().filter(|row| row["stat"].is_string() && row["value"].is_number());
+                    rows.map(|row| (format!("{} {}", row["actor"], row["stat"]), row["value"].clone())).collect::<serde_json::Map<_, _>>().into()
+                };
+                let (theirs, ours) = (pair.pob.call("get_sidebar", Value::Null)?.result, session.call("get_sidebar", &Value::Null).map_err(failed)?);
+                let theirs = shown(&theirs);
+                found.extend(all_differences(&theirs, &shown(&ours)).into_iter().filter(|own| !own.contains("null")));
                 continue;
             }
             let mut known = Vec::new();

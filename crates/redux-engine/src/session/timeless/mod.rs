@@ -127,6 +127,14 @@ impl Session {
         own.map(|spec| spec.path_to_class_start(self.tree(), socket, &Default::default())).unwrap_or_default()
     }
 
+    fn checked_path(&self, kind: &Kind, socket: NodeId) -> Result<Vec<NodeId>> {
+        let path = self.path_from(kind, socket);
+        if self.game() == Game::Poe1 && kind.id == FOLLOWS_PATH && path.is_empty() {
+            return Err(failed(format!("{} changes the allocated path to the class start: allocate the socket first", kind.label)));
+        }
+        Ok(path)
+    }
+
     /// The passives that at least one seed changes from this socket.
     fn reach(&self, kind: &Kind, socket: NodeId) -> FxHashSet<NodeId> {
         if !kind.is_abyss() {
@@ -163,7 +171,7 @@ impl Session {
         if self.has(id) {
             return json!(0);
         }
-        json!(routes.and_then(|routes| routes.allocation(id, 0)).map_or(0, |path| path.len()))
+        json!(routes.and_then(|routes| if self.game() == Game::Poe2 { routes.allocation(id, 0) } else { routes.path(id) }).map_or(0, |path| path.len()))
     }
 
     /// What players call a socket: its nearest keystone.
@@ -174,7 +182,7 @@ impl Session {
             (Game::Poe1, 7960) => Some("Templar/Witch"),
             _ => None,
         };
-        let far = |node: &Node| (self.tree().node_distance(node.id, socket).unwrap_or(f64::MAX).round(), std::cmp::Reverse(node.id));
+        let far = |node: &Node| (self.tree().node_distance(node.id, socket).map_or(f64::MAX, |far| (far * 100.0).round()), std::cmp::Reverse(node.id));
         let near = self.near_socket(socket);
         let nearest = |kind: NodeKind| near.iter().copied().filter(|node| node.kind == kind).min_by(|a, b| far(a).partial_cmp(&far(b)).unwrap_or(std::cmp::Ordering::Equal));
         let found = || nearest(NodeKind::Keystone).or_else(|| nearest(NodeKind::Notable).filter(|_| self.game() == Game::Poe2));
@@ -445,6 +453,7 @@ fn seed(session: &mut Session, params: &Value) -> Result<Value> {
         let steps = if step > 1 { format!(" in steps of {step}") } else { String::new() };
         failed(format!("the seed of {} runs from {first} to {last}{steps}", kind.label))
     })?;
+    session.checked_path(kind, socket)?;
     let extra = extra_lines(params);
     let range = session.in_range(kind, socket);
     let targets: Vec<NodeId> = range.iter().filter(|node| kind.is_abyss() || node.kind != NodeKind::Keystone).map(|node| node.id).collect();

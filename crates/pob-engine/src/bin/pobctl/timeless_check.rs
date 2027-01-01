@@ -70,7 +70,15 @@ impl Two<'_> {
         let Some((mut theirs, mut ours)) = self.both(method, params)? else { return Ok(None) };
         settle(&mut theirs);
         settle(&mut ours);
-        self.found.extend(all_differences(&theirs, &ours).into_iter().map(|own| format!("{method}{own}")));
+        let rows = |own: &Value| -> Vec<String> { ["effects", "loss"].iter().flat_map(|name| own[*name].as_array().cloned().unwrap_or_default()).map(|own| own["id"].to_string()).collect() };
+        let ids = rows(&ours);
+        let named = |own: String| {
+            let at = own.split(['[', ']']).nth(1).and_then(|at| at.parse::<usize>().ok());
+            let skip = if own.contains("loss[") { ours["effects"].as_array().map_or(0, Vec::len) } else { 0 };
+            let id = at.and_then(|at| ids.get(at + skip)).map(String::as_str).unwrap_or_default();
+            format!("{method}{own} {params} {id}")
+        };
+        self.found.extend(all_differences(&theirs, &ours).into_iter().map(named));
         Ok(Some(ours))
     }
 }
