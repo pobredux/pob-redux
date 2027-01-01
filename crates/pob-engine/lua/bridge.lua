@@ -5062,6 +5062,7 @@ end
 M.tree_undo = function()
 	ensureBuild()
 	build.spec:Undo()
+	M._path.keep()
 	refresh()
 	return M.get_tree_state()
 end
@@ -5069,6 +5070,7 @@ end
 M.tree_redo = function()
 	ensureBuild()
 	build.spec:Redo()
+	M._path.keep()
 	refresh()
 	return M.get_tree_state()
 end
@@ -5963,6 +5965,16 @@ function itemUtil.strictSlot(item, requested)
 	return fits[1]
 end
 
+-- PoB marks unallocated sockets inactive only when it draws the slots.
+function itemUtil.firstSlot(item)
+	for _, slot in ipairs(build.itemsTab.orderedSlots) do
+		if not slot.inactive and (not slot.nodeId or build.spec.allocNodes[slot.nodeId])
+			and build.itemsTab:IsItemValidForSlot(item, slot.slotName) then
+			return slot
+		end
+	end
+end
+
 M.equip_item_raw = function(p)
 	ensureBuild(p)
 	if not p or type(p.text) ~= "string" then error("params.text (raw item text) is required", 0) end
@@ -5985,12 +5997,11 @@ M.equip_item_raw = function(p)
 		error(item.name .. " does not fit " .. slotName, 0)
 	end
 	if not slotName then
-		for _, slot in ipairs(build.itemsTab.orderedSlots) do
-			if not slot.inactive and build.itemsTab:IsItemValidForSlot(item, slot.slotName) then
-				slotName = slot.slotName
-				break
-			end
+		local slot = itemUtil.firstSlot(item)
+		if not slot and item.type == "Jewel" then
+			error(string.format("No open slot fits %s; allocate a jewel socket first.", item.name), 0)
 		end
+		slotName = slot and slot.slotName
 	end
 	if not slotName or not build.itemsTab.slots[slotName] then
 		error("no compatible slot found for this item; pass params.slot", 0)
@@ -10089,13 +10100,10 @@ function itemUtil.equipFirstValid(item, slotName, strict)
 		itemUtil.fillSlot(slot, item.id)
 		return slotName
 	end
-	for _, slot in ipairs(build.itemsTab.orderedSlots) do
-		if not slot.inactive and build.itemsTab:IsItemValidForSlot(item, slot.slotName) then
-			itemUtil.fillSlot(slot, item.id)
-			return slot.slotName
-		end
-	end
-	return nil
+	local slot = itemUtil.firstSlot(item)
+	if not slot then return nil end
+	itemUtil.fillSlot(slot, item.id)
+	return slot.slotName
 end
 
 function itemUtil.newCraftedItem(p)
