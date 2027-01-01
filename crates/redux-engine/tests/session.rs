@@ -224,3 +224,33 @@ fn a_planner_of_another_kind_is_refused() {
     assert!(session.call("export_game_build", &json!({ "mode": "all" })).is_err());
     assert_eq!(session.saved_xml().unwrap(), start);
 }
+
+fn searched(session: &mut Session, place: Value) -> Value {
+    session.call("trade_search_start", &place).unwrap();
+    while session.call("trade_search_step", &json!({ "steps": 400 })).unwrap()["done"] != true {}
+    let result = session.call("trade_search_result", &json!({})).unwrap();
+    serde_json::from_str(result["query"].as_str().unwrap()).unwrap()
+}
+
+#[test]
+fn a_trade_search_weighs_what_a_slot_and_a_jewel_can_give() {
+    let Some(mut session) = opened() else { return };
+    let weights = json!([{ "stat": "Life", "weightMult": 1 }]);
+    let helmet = searched(&mut session, json!({ "slotName": "Helmet", "statWeights": weights }));
+    let listed = helmet["query"]["stats"][0]["filters"].as_array().unwrap();
+    assert!(listed.iter().any(|own| own["id"] == "explicit.stat_3299347043" && own["value"]["weight"].as_f64() > Some(0.0)), "{helmet}");
+    session.call("alloc_node", &json!({ "id": 21984 })).unwrap();
+    // No way on the tree leads to these passives, and they still count.
+    let jewel = searched(&mut session, json!({ "special": "Megalomaniac", "statWeights": weights }));
+    assert!(!jewel["query"]["stats"][0]["filters"].as_array().unwrap().is_empty(), "{jewel}");
+}
+
+#[test]
+fn leagues_and_rates_come_from_the_page_reader_of_the_host() {
+    let Some(mut session) = opened() else { return };
+    assert!(session.call("trade_leagues", &json!({})).is_err());
+    let rates = session.call("trade_rates", &json!({ "league": "Test" })).unwrap();
+    assert!(rates["rates"].is_null() && rates["notice"].is_string(), "{rates}");
+    session.set_fetch(Box::new(|_| Ok(json!({ "result": [{ "id": "Test", "realm": "poe2", "text": "Test league" }] }).to_string())));
+    assert_eq!(session.call("trade_leagues", &json!({})).unwrap()["leagues"][0]["text"], "Test league");
+}
