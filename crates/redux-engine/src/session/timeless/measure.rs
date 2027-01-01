@@ -200,6 +200,7 @@ pub(super) fn start(session: &mut Session, params: &Value) -> Result<Value> {
     let text = own.kind.item_text(session.game(), own.kind.label, own.conqueror, session.seed_range(own.kind)?.0, &own.extra);
     let mut build = session.with_historic(own.socket, (!own.kind.is_abyss()).then_some(&text))?;
     build = settled(&session.engine, &session.known(), &build);
+    build = redux_calc::with_settled_passives(&build, session.engine.tree_for_build(&build), session.engine.bases());
     let index = session.active_spec_index();
     if let Some(spec) = build.specs.get_mut(index) {
         spec.allocated.retain(|id| !removed.contains(id));
