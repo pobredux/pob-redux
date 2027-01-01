@@ -133,11 +133,25 @@ fn pack(from: &str, to: &str) -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
+/// What the trade site calls a modifier, where the modifier's own lines say something else.
+fn other_wording(hashes: &serde_json::Value, own: Option<&serde_json::Value>) -> Vec<String> {
+    let texts = |value: &serde_json::Value| value.as_array().into_iter().flatten().filter_map(|text| text.as_str().map(str::to_string)).collect::<Vec<_>>();
+    let own = own.map(texts).unwrap_or_default();
+    let hashes = hashes.as_object().into_iter().flat_map(|hashes| hashes.values()).chain(hashes.as_array().into_iter().flatten());
+    let mut worded: Vec<String> = hashes.map(|hash| texts(hash).join(" ")).filter(|text| !text.is_empty() && !own.contains(text)).collect();
+    worded.sort();
+    worded.dedup();
+    worded
+}
+
 fn strip(value: &mut serde_json::Value) {
     match value {
         serde_json::Value::Object(map) => {
-            map.remove("tradeHashes");
+            let worded = map.remove("tradeHashes").map(|hashes| other_wording(&hashes, map.get("#"))).unwrap_or_default();
             map.values_mut().for_each(strip);
+            if !worded.is_empty() {
+                map.insert("tradeWording".into(), worded.into());
+            }
         }
         serde_json::Value::Array(list) => list.iter_mut().for_each(strip),
         _ => {}

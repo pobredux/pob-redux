@@ -56,6 +56,12 @@ struct Line {
 struct Lines<'a> {
     data: &'a ItemData,
     found: BTreeMap<String, Line>,
+    unread: Vec<(String, String)>,
+}
+
+fn template_of(line: &str) -> String {
+    let template = gsub(line, "([%+-]?)%((%-?%d+%.?%d*)%-(%-?%d+%.?%d*)%)", "%1#");
+    gsub(&template, "%d+%.?%d*", "#").to_ascii_lowercase()
 }
 
 impl Lines<'_> {
@@ -64,9 +70,7 @@ impl Lines<'_> {
     }
 
     fn add(&mut self, line: String, source: &str) {
-        let template = gsub(&line, "([%+-]?)%((%-?%d+%.?%d*)%-(%-?%d+%.?%d*)%)", "%1#");
-        let template = gsub(&template, "%d+%.?%d*", "#").to_ascii_lowercase();
-        self.found.entry(template).or_insert_with(|| Line { text: line, sources: BTreeSet::new() }).sources.insert(source.to_string());
+        self.found.entry(template_of(&line)).or_insert_with(|| Line { text: line, sources: BTreeSet::new() }).sources.insert(source.to_string());
     }
 
     /// A statement can go on over several lines.
@@ -76,22 +80,28 @@ impl Lines<'_> {
             let read_to = (from + 1..=lines.len()).find(|&end| self.is_read(&lines[from..end].join(" ")));
             if let Some(end) = read_to {
                 self.add(lines[from..end].join(" "), source);
+            } else {
+                self.unread.push((template_of(&lines[from]), source.to_string()));
             }
             from = read_to.unwrap_or(from + 1);
         }
     }
 
-    fn add_affix(&mut self, lines: &[String], source: &str) {
-        let rolled: Vec<String> = lines.iter().map(|line| apply_range(self.data, line, &Range::One(0.5), None, None)).collect();
+    fn add_affix(&mut self, affix: &Affix, source: &str) {
+        let roll = |line: &str| apply_range(self.data, line, &Range::One(0.5), None, None);
+        let rolled: Vec<String> = affix.lines.iter().map(|line| roll(line)).collect();
+        // A radius jewel names the passives it changes only in the wording of the trade site.
+        let worded: Vec<String> = affix.raw.get("tradeWording").strings().iter().map(|line| roll(line)).filter(|line| self.is_read(line)).collect();
         self.add_read(&rolled, source);
+        worded.into_iter().for_each(|line| self.add(line, source));
     }
 
     fn add_table(&mut self, table: &Val, source: &str) {
         for (id, raw) in table.entries() {
-            self.add_affix(&Affix::new(id, raw).lines, source);
+            self.add_affix(&Affix::new(id, raw), source);
         }
         for raw in table.items() {
-            self.add_affix(&Affix::new("", raw).lines, source);
+            self.add_affix(&Affix::new("", raw), source);
         }
     }
 }
@@ -102,7 +112,7 @@ fn letters_of(template: &str) -> String {
 
 fn custom_mod_browser(read: &Read) -> Result<Value> {
     let data = read.item_data()?;
-    let mut lines = Lines { data, found: BTreeMap::new() };
+    let mut lines = Lines { data, found: BTreeMap::new(), unread: Vec::new() };
     let tree = read.shown_tree()?;
     let mut ids: Vec<_> = tree.words.nodes.keys().copied().collect();
     ids.sort_unstable();
@@ -122,10 +132,16 @@ fn custom_mod_browser(read: &Read) -> Result<Value> {
     }
     lines.add_table(data.rest.get("masterMods"), "Crafted mod");
     for pool in data.pools.iter().filter(|(name, _)| !POOLS_LEFT_OUT.contains(&name.as_str())).map(|(_, pool)| pool) {
-        pool.values().for_each(|affix| lines.add_affix(&affix.lines, "Item mod"));
+        pool.values().for_each(|affix| lines.add_affix(affix, "Item mod"));
     }
     lines.add_table(data.rest.get("veiledMods"), "Veiled mod");
     lines.add_table(data.rest.get("beastCraft"), "Item mod");
+    // A line that is read with one number and not with another still comes from both places.
+    for (template, source) in std::mem::take(&mut lines.unread) {
+        if let Some(line) = lines.found.get_mut(&template) {
+            line.sources.insert(source);
+        }
+    }
     let mut found: Vec<(String, String, Line)> = lines.found.into_iter().map(|(template, line)| (letters_of(&template), template, line)).collect();
     found.sort_by(|a, b| (&a.0, &a.1).cmp(&(&b.0, &b.1)));
     let mods: Vec<Value> = found.into_iter().map(|(_, _, line)| json!({ "text": line.text, "sources": line.sources })).collect();
