@@ -7,6 +7,11 @@ mod config;
 mod file;
 mod gear;
 mod gem_sheet;
+mod export_planner;
+mod import_character;
+mod import_items;
+mod import_planner;
+mod import_skills;
 pub(crate) use gem_sheet::named_gem;
 mod items;
 mod mercenary;
@@ -22,6 +27,7 @@ mod shared;
 mod shown;
 mod skills;
 mod trace;
+mod trade;
 mod tree;
 mod tree_version;
 
@@ -39,7 +45,7 @@ const UNDO_STEPS: usize = 50;
 type Method = fn(&mut Session, &Value) -> Result<Value>;
 
 const AREAS: &[&[(&str, Method)]] =
-    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS, rewards::METHODS, shown::METHODS, trace::METHODS, mercenary::METHODS, shared::METHODS, compare::METHODS];
+    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS, rewards::METHODS, shown::METHODS, trace::METHODS, mercenary::METHODS, shared::METHODS, compare::METHODS, import_character::METHODS, import_planner::METHODS, export_planner::METHODS, trade::METHODS, trade::search::METHODS, trade::similar::METHODS, trade::results::METHODS, trade::online::METHODS];
 
 pub struct Session {
     engine: ReduxEngine,
@@ -68,6 +74,7 @@ pub struct Session {
     options: options::AppOptions,
     shared: Vec<redux_items::item::Item>,
     compares: compare::Compares,
+    trader: trade::Trader,
     undo: Vec<Build>,
     redo: Vec<Build>,
 }
@@ -125,6 +132,7 @@ impl Session {
             options: Default::default(),
             shared: Vec::new(),
             compares: Default::default(),
+            trader: Default::default(),
             undo: Vec::new(),
             redo: Vec::new(),
         }
@@ -272,12 +280,7 @@ impl Session {
     }
 
     fn follow_from(&mut self, before: &Build) {
-        let build = &mut self.build;
-        let tree = self.engine.tree_for_build(build);
-        let bases = Some(self.engine.bases());
-        let mut calcs_group = calcs_input(build, "skill_number").map_or(0, |n| (n as usize).saturating_sub(1));
-        redux_calc::after_edit(build, &mut calcs_group, self.refit, tree, bases, self.engine.skills());
-        set_calcs_group(build, calcs_group);
+        self.regroup(self.refit);
         self.dress_companion();
         let build = &mut self.build;
         let tree = self.engine.tree_for_build(build);
@@ -287,6 +290,16 @@ impl Session {
         calcs::show_gods(build);
         tree::drop_lost_choices(build, before);
         tree::name_class(build, tree);
+    }
+
+    /// Fits passives and socket groups to the build, as one calculation of PoB does.
+    fn regroup(&mut self, refit: redux_calc::Refit) {
+        let build = &mut self.build;
+        let tree = self.engine.tree_for_build(build);
+        let bases = Some(self.engine.bases());
+        let mut calcs_group = calcs_input(build, "skill_number").map_or(0, |n| (n as usize).saturating_sub(1));
+        redux_calc::after_edit(build, &mut calcs_group, refit, tree, bases, self.engine.skills());
+        set_calcs_group(build, calcs_group);
     }
 
     fn step(&mut self, back: bool) -> Result<Value> {

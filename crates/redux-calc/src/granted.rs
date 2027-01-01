@@ -164,6 +164,24 @@ pub fn number_groups(build: &mut Build) {
     }
 }
 
+/// A skill that a worn item gives, or the attack of a weapon.
+pub struct GearSkill {
+    pub skill_id: String,
+    pub level: u32,
+    pub slot: String,
+    /// The weapon set of a default attack.
+    pub attack_of: Option<u32>,
+}
+
+pub fn gear_skills(build: &Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>, skills: &SkillDatabase) -> Vec<GearSkill> {
+    let own = grants(build, tree, bases, skills).into_iter();
+    own.filter_map(|own| {
+        let attack_of = own.weapon_set.filter(|_| own.source == DEFAULT_ATTACK);
+        Some(GearSkill { skill_id: own.skill_id, level: own.level, slot: own.slot?, attack_of })
+    })
+    .collect()
+}
+
 fn grants(build: &Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>, skills: &SkillDatabase) -> Vec<Grant> {
     let mut out: Vec<Grant> = Vec::new();
     let game = build.game;
@@ -176,7 +194,9 @@ fn grants(build: &Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>, skil
         for (node, line) in lines {
             let Some((level, effect)) = granted_by_line(game, &line, skills) else { continue };
             let level = if game == Game::Poe2 { highest_level_at(effect, build.level).min(NATURAL_MAX_LEVEL) } else { level };
-            out.push(Grant { source: format!("Tree:{node}"), slot: None, skill_id: effect.id.clone(), name: effect.name.clone(), level, quality: 0, weapon_set: None, held: None });
+            // PoB gives the skill of a PoE1 passive no name.
+            let name = if game == Game::Poe2 { effect.name.clone() } else { String::new() };
+            out.push(Grant { source: format!("Tree:{node}"), slot: None, skill_id: effect.id.clone(), name, level, quality: 0, weapon_set: None, held: None });
         }
     }
     let is_slot = |slot: &str| SLOTS.contains(&slot) || slot.starts_with("Jewel ") || slot.contains(" Socket ") || slot.starts_with("Flask") || slot.starts_with("Charm") || slot.starts_with("Graft");

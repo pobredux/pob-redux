@@ -26,10 +26,10 @@ pub struct Opts {
 }
 
 /// PoB and a build that the native engine owns, given the same edits.
-struct Pair {
-    pob: EngineHandle,
-    session: RefCell<Session>,
-    keep: Option<std::path::PathBuf>,
+pub struct Pair {
+    pub pob: EngineHandle,
+    pub session: RefCell<Session>,
+    pub keep: Option<std::path::PathBuf>,
 }
 
 /// PoB adds the skills of passives in the order of its hash table.
@@ -138,7 +138,7 @@ pub fn by_element(pob: &BTreeMap<String, String>, native: &BTreeMap<String, Stri
 
 const UNORDERED: &[&str] = &[".dynamicNodes", ".dynamicGroups", ".links", ".depends", ".reveal", ".findings", ".warnings", ".uniqueSlots"];
 
-fn answer_paths(at: &str, a: &Value, b: &Value, out: &mut BTreeMap<String, String>) {
+pub fn answer_paths(at: &str, a: &Value, b: &Value, out: &mut BTreeMap<String, String>) {
     match (a, b) {
         (Value::Object(a), Value::Object(b)) => {
             let counted = |key: &&String| !["rev", "generation", "checkpointScope", "findingsRev"].contains(&key.as_str());
@@ -167,12 +167,12 @@ fn answer_paths(at: &str, a: &Value, b: &Value, out: &mut BTreeMap<String, Strin
 }
 
 impl Pair {
-    fn pob_xml(&self) -> Result<String, Error> {
+    pub fn pob_xml(&self) -> Result<String, Error> {
         let answer = self.pob.call("save_build_xml", json!({ "native": true }))?.result;
         Ok(answer["xml"].as_str().unwrap_or_default().into())
     }
 
-    fn open(&self, xml: &str) -> Result<(), Error> {
+    pub fn open(&self, xml: &str) -> Result<(), Error> {
         // The bridge keeps the ignored findings of the build before.
         self.pob.eval("local own = main and main.modes and main.modes.BUILD if own then own.__reduxIgnored, own.__reduxFirst = nil, nil end")?;
         self.pob.call("load_build_xml", json!({ "xml": xml }))?;
@@ -181,7 +181,7 @@ impl Pair {
         Ok(())
     }
 
-    fn difference(&self) -> Result<Vec<String>, Error> {
+    pub fn difference(&self) -> Result<Vec<String>, Error> {
         let (pob, native) = (self.pob_xml()?, self.session.borrow().saved_xml().map_err(failed)?);
         if let Some(folder) = &self.keep {
             std::fs::write(folder.join("pob.xml"), &pob)?;
@@ -204,7 +204,7 @@ impl Pair {
     }
 
     /// Sidebar numbers of the native session that are not PoB's, by name.
-    fn sidebar(&self) -> Result<BTreeMap<String, String>, Error> {
+    pub fn sidebar(&self) -> Result<BTreeMap<String, String>, Error> {
         let theirs = stats(&self.pob)?;
         let session = self.session.borrow();
         let outputs = session.engine().outputs().map_err(failed)?;
@@ -306,16 +306,17 @@ impl Pair {
     }
 }
 
+pub fn boot(cfg: &EngineConfig, data: Option<&Path>, keep: Option<&Path>) -> Result<Pair, Error> {
+    let pob = EngineHandle::spawn(cfg.clone());
+    pob.wait_ready()?;
+    pob.call("idle_step", json!({ "hold": true }))?;
+    pob.call("fixed_routes", json!({ "on": true }))?;
+    let game = if pob.call("build_rev", Value::Null)?.result["game"] == "poe2" { Game::Poe2 } else { Game::Poe1 };
+    let engine = data.map_or_else(|| ReduxEngine::boot_from_pob_root(game, &cfg.pob_root), |own| ReduxEngine::boot_from_data_files(game, own)).map_err(failed)?;
+    Ok(Pair { keep: keep.map(Path::to_path_buf), pob, session: RefCell::new(Session::new(engine).map_err(failed)?) })
+}
+
 pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
     let (stages, corpus_dir) = chosen_stages(&o.stages)?;
-    let boot = || {
-        let pob = EngineHandle::spawn(cfg.clone());
-        pob.wait_ready()?;
-        pob.call("idle_step", json!({ "hold": true }))?;
-        pob.call("fixed_routes", json!({ "on": true }))?;
-        let game = if pob.call("build_rev", Value::Null)?.result["game"] == "poe2" { Game::Poe2 } else { Game::Poe1 };
-        let engine = o.data.as_ref().map_or_else(|| ReduxEngine::boot_from_pob_root(game, &cfg.pob_root), |own| ReduxEngine::boot_from_data_files(game, own)).map_err(failed)?;
-        Ok(Pair { keep: o.keep.clone(), pob, session: RefCell::new(Session::new(engine).map_err(failed)?) })
-    };
-    each_stage(&stages, o.stages.jobs, boot, |pair, stage| pair.check(stage, &corpus_dir, &o))
+    each_stage(&stages, o.stages.jobs, || boot(&cfg, o.data.as_deref(), o.keep.as_deref()), |pair, stage| pair.check(stage, &corpus_dir, &o))
 }

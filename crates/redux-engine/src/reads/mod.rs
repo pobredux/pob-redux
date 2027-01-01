@@ -16,6 +16,7 @@ mod config_options;
 mod config_visibility;
 mod damage;
 mod facets;
+mod facts;
 mod gem_lists;
 mod gem_tooltip;
 mod gems;
@@ -50,18 +51,21 @@ use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock};
 
 use redux_core::{Build, Error, Game, PassiveSpec, Result};
-use redux_data::describe::SkillTexts;
+use redux_data::describe::{SkillTexts, StatWords};
 use redux_data::line_uses::LineUses;
 use redux_data::monster_words::MonsterWords;
 use redux_data::sidebar_words::SidebarWords;
+use redux_data::trade_words::TradeWords;
 use redux_items::data::ItemData;
 use redux_data::words::{ChangedPassives, ClusterWords, ConfigWords, MercenaryKind, PassiveMods, UnreadLines};
 use rustc_hash::FxHashMap;
 use serde_json::Value;
 
 use crate::data_files::WordsSource;
+use crate::trade_ids::SiteIds;
 use crate::ReduxEngine;
 use tree_words::TreeWords;
+pub(crate) use sidebar::Tally;
 
 /// What the session knows about the open build and the build's file does not hold.
 #[derive(Clone, Debug, Default)]
@@ -91,6 +95,12 @@ pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins
 
 pub(crate) use companions::{bench_wearing, squire_takes, why_not_worn, worn_key, CALL_MERCENARY, SQUIRE_SLOTS};
 pub(crate) use gem_tooltip::without_colours;
+pub(crate) use clusters::{cluster_places, ClusterPlace};
+pub(crate) use facts::{attribute_gaps, granted_passives, planned_groups, PlannedGroup};
+#[cfg(test)]
+pub(crate) use facts::PlannedGem;
+pub(crate) use loadouts::bare as bare_title;
+pub(crate) use gems::ListedGem;
 pub(crate) use items::STATS as ITEM_STATS;
 pub use party::Party;
 pub(crate) use keystones::STATS as KEYSTONE_STATS;
@@ -123,6 +133,9 @@ pub(crate) struct Words {
     changed_passives: OnceLock<ChangedPassives>,
     line_uses: OnceLock<LineUses>,
     skill_texts: OnceLock<SkillTexts>,
+    item_stats: OnceLock<StatWords>,
+    trade: OnceLock<TradeWords>,
+    site_ids: OnceLock<SiteIds>,
     monsters: OnceLock<MonsterWords>,
     sidebar: OnceLock<SidebarWords>,
     items: OnceLock<ItemData>,
@@ -158,7 +171,7 @@ impl Words {
         filled(&self.monsters, self.source.as_ref(), WordsSource::monsters)
     }
 
-    fn read_item(&self, data: &ItemData, item: &redux_core::Item) -> Result<Option<Arc<redux_items::item::Item>>> {
+    pub(crate) fn read_item(&self, data: &ItemData, item: &redux_core::Item) -> Result<Option<Arc<redux_items::item::Item>>> {
         let saved = items::saved(item);
         let key = format!("{saved:?}");
         let mut known = self.read_items.lock().map_err(|_| wrong("the list of read items is broken"))?;
@@ -185,8 +198,21 @@ impl Words {
         Ok(self.items.get_or_init(|| own))
     }
 
-    fn sidebar(&self) -> Result<&SidebarWords> {
+    pub(crate) fn trade(&self) -> Result<&TradeWords> {
+        filled(&self.trade, self.source.as_ref(), WordsSource::trade)
+    }
+
+    pub(crate) fn site_ids(&self, game: Game) -> Result<&SiteIds> {
+        let words = self.trade()?;
+        Ok(self.site_ids.get_or_init(|| SiteIds::new(game, words)))
+    }
+
+    pub(crate) fn sidebar(&self) -> Result<&SidebarWords> {
         filled(&self.sidebar, self.source.as_ref(), WordsSource::sidebar)
+    }
+
+    pub(crate) fn item_stats(&self) -> Result<&StatWords> {
+        filled(&self.item_stats, self.source.as_ref(), WordsSource::item_stats)
     }
 
     fn skill_texts(&self) -> Result<&SkillTexts> {

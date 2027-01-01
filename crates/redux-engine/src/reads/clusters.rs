@@ -1,10 +1,11 @@
 use redux_calc::ClusterParts;
-use redux_core::{Item, NodeId, Result};
+use redux_core::{Build, Item, NodeId, Result};
 use redux_data::words::{ClusterSkill, ClusterWords};
 
 use super::nodes::{Shown, ShownTree};
 use super::tree_words::{NodeType, NodeWords, Orbits};
 use super::Read;
+use crate::ReduxEngine;
 
 /// The passives that one jewel adds to the PoE1 tree.
 pub(super) struct Cluster {
@@ -63,6 +64,38 @@ pub(super) fn clusters(read: &Read, on: &ShownTree) -> Result<Vec<Cluster>> {
         }
     }
     out.extend(read.build.active_jewels().into_iter().filter(|(_, jewel)| jewel.base_name == "Mycelium Core").filter_map(|(socket, jewel)| growth(on, socket, jewel, words)));
+    Ok(out)
+}
+
+/// A passive of a cluster jewel, and its place on the orbit as the game counts it.
+pub(crate) struct ClusterPlace {
+    pub proxy: NodeId,
+    pub id: NodeId,
+    pub orbit_index: u32,
+    pub is_keystone: bool,
+}
+
+pub(crate) fn cluster_places(engine: &ReduxEngine, build: &Build) -> Result<Vec<ClusterPlace>> {
+    let Some(spec) = build.active_spec_ref() else { return Ok(Vec::new()) };
+    let version = spec.tree_version.as_deref().unwrap_or_else(|| engine.newest_tree());
+    let path = engine.tree_file(version).ok_or_else(|| super::wrong(format!("unknown tree version {version}")))?;
+    let (tree, words) = (engine.tree_for_spec(spec), engine.words().tree(version, path)?);
+    let orbits = &words.orbits;
+    let offsets = &engine.words().clusters()?.offsets;
+    let mut out = Vec::new();
+    for part in redux_calc::cluster_parts(build, tree, Some(engine.bases())) {
+        let Some(proxy) = tree.node_by_id(part.parent).and_then(|own| own.expansion_jewel?.proxy) else { continue };
+        if part.keystone.is_some() {
+            out.push(ClusterPlace { proxy, id: part.first_id, orbit_index: 1, is_keystone: true });
+            continue;
+        }
+        let ring = if part.size == 0 { 6 } else { 12 };
+        let count = orbits.skills_per_orbit.get(part.size as usize + 1).copied().unwrap_or(ring);
+        let from = offsets.get(&proxy).map_or(0, |own| own[part.size as usize]);
+        let own = part.notables.iter().map(|&(at, _)| at).chain(part.small.iter().copied()).map(|at| (at, part.first_id + at));
+        let place = |(at, id)| ClusterPlace { proxy, id, orbit_index: orbit_place((at + from) % ring, ring, count), is_keystone: false };
+        out.extend(own.chain(part.sockets.iter().copied()).map(place));
+    }
     Ok(out)
 }
 

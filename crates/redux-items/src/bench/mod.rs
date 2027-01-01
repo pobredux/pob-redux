@@ -10,6 +10,7 @@ use crate::val::Val;
 mod affixes;
 mod bases;
 mod edit;
+mod hints;
 mod lists;
 mod modifiers;
 mod compare;
@@ -22,11 +23,12 @@ mod stonefist;
 mod tooltip;
 mod variants;
 
-pub use tooltip::{Tooltip, TooltipLine};
+pub use tooltip::{mod_text, Tooltip, TooltipLine};
 pub use edit::{answer, Answer, Change};
+pub use hints::{item_from_hints, stat_key, HintReport};
 pub use compare::{Calculation, Outcome, Total, Trial};
 pub use others::{answer_beside, worn_differences, answer_shared, SharedChange};
-pub use runes::{body_rune_fits, body_rune_text, body_socket_names};
+pub use runes::{body_rune_fits, body_rune_text, body_socket_names, remove_runes};
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Socket {
@@ -310,7 +312,7 @@ impl Bench {
         None
     }
 
-    pub(crate) fn resolve_slot(&self, name: &str) -> Result<String, String> {
+    pub fn resolve_slot(&self, name: &str) -> Result<String, String> {
         if self.slot(name).is_some() {
             return Ok(name.to_string());
         }

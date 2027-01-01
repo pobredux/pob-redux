@@ -9,7 +9,7 @@ use super::{failed, Method, Session};
 
 pub(super) const METHODS: &[(&str, Method)] = &[("merge_build", merge_build)];
 
-fn unique_id(item: &Item) -> Option<&str> {
+pub(super) fn unique_id(item: &Item) -> Option<&str> {
     item.raw.lines().find_map(|line| line.trim().strip_prefix("Unique ID: "))
 }
 

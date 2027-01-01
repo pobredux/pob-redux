@@ -546,11 +546,16 @@ impl Session {
     }
 
     /// Adds, copies, renames, joins and deletes trees and sets. Every step is checked before the first change.
-    fn manage(&mut self, ops: &[Value]) -> Result<Value> {
+    pub(super) fn manage(&mut self, ops: &[Value]) -> Result<Value> {
         self.edit(|own| {
-            let plan = own.plan(ops)?;
-            own.carry_out(plan)
+            own.manage_within(ops)
         })
+    }
+
+    /// The same as part of a larger edit.
+    pub(super) fn manage_within(&mut self, ops: &[Value]) -> Result<Value> {
+        let plan = self.plan(ops)?;
+        self.carry_out(plan)
     }
 
     fn plan(&self, ops: &[Value]) -> Result<Plan> {

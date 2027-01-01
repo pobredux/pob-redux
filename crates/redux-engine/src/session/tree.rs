@@ -100,7 +100,7 @@ fn ascendancy_key(tree: &PassiveTree, class: u32, id: u32) -> Option<&str> {
 }
 
 impl ReduxEngine {
-    pub(super) fn tree_for_spec(&self, spec: &PassiveSpec) -> &PassiveTree {
+    pub(crate) fn tree_for_spec(&self, spec: &PassiveSpec) -> &PassiveTree {
         self.tree_of_version(spec.tree_version.as_deref())
     }
 }

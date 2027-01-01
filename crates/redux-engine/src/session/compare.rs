@@ -250,7 +250,7 @@ fn copy_tree(session: &mut Session, _: &Value) -> Result<Value> {
     let tree = session.engine.tree_for_spec(&spec);
     super::tree_version::settle_starts(&mut spec, tree);
     if session.game() == Game::Poe2 {
-        super::tree_version::name_ids(&mut spec, tree);
+        super::tree_version::name_class_ids(&mut spec, tree);
     } else {
         spec.unread.attrs.push(("clusterHashFormatVersion".into(), "2".into()));
     }

@@ -158,6 +158,11 @@ fn keep_levels(pob: &FxHashMap<u32, SkillLevelDef>, game: &mut FxHashMap<u32, Sk
     }
 }
 
+/// A name the game leaves open for the kind of skill that triggers it, with that kind filled in.
+fn with_context(name: &str) -> String {
+    name.replace("(<<support_context_attack>>)", "(Attack)").replace("(<<support_context_spell>>)", "(Spell)")
+}
+
 fn keep_skill_rules(mut pob: GrantedEffectDef, game: &mut GrantedEffectDef) {
     let rules = SkillRules::take_from(&mut pob);
     keep_levels(&pob.levels, &mut game.levels);
@@ -174,7 +179,7 @@ fn keep_skill_rules(mut pob: GrantedEffectDef, game: &mut GrantedEffectDef) {
         game.incremental_effectiveness = pob.incremental_effectiveness;
         game.damage_incremental_effectiveness = pob.damage_incremental_effectiveness;
     }
-    if game.name.is_empty() || game.name == game.id {
+    if game.name.is_empty() || game.name == game.id || with_context(&game.name) == pob.name {
         game.name = pob.name;
     }
     if adds_to(&pob.skill_types, &game.skill_types) {

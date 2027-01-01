@@ -222,7 +222,7 @@ impl Bench {
     }
 
     /// PoB's copy of the worn item's anoint, augments and Eldritch implicits onto a new item.
-    fn copy_worn(&self, data: &ItemData, item: &mut Item, extras: bool, overwrite: bool, slot: &str) {
+    pub fn copy_worn(&self, data: &ItemData, item: &mut Item, extras: bool, overwrite: bool, slot: &str) {
         let Some(worn) = self.item_in(slot) else {
             return;
         };

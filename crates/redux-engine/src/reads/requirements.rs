@@ -40,6 +40,10 @@ pub(super) struct Highest {
 }
 
 impl Highest {
+    pub(super) fn is_of(&self, attribute: &str) -> bool {
+        self.attribute == attribute
+    }
+
     pub(super) fn need(&self) -> (&'static str, f64) {
         (self.attribute, self.need)
     }

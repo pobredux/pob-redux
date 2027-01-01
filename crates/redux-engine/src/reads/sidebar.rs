@@ -105,6 +105,43 @@ pub(super) fn full_number_text(format: &str, value: f64, signed: bool) -> String
     number_text(Game::Poe2, format, value, signed)
 }
 
+/// The numbers of a build that searches weigh, without what only the sidebar shows.
+pub(crate) struct Tally {
+    view: CalcedView,
+    shown: Shown,
+    full: Option<redux_calc::FullDps>,
+}
+
+impl Tally {
+    pub(crate) fn new(engine: &crate::ReduxEngine, build: &Build) -> Result<Self> {
+        let view = engine.view_of(build)?;
+        let full = engine.full_dps(build);
+        let mut shown = engine.shown(build, &view)?;
+        shown.add_full_dps(full.as_ref());
+        Ok(Self { view, shown, full })
+    }
+
+    pub(crate) fn number(&self, minion: bool, name: &str) -> f64 {
+        if let Answered::Number(own) = known(&self.shown, &self.view, minion, name) { own } else { 0.0 }
+    }
+
+    pub(crate) fn full_dps(&self) -> Option<f64> {
+        self.full.as_ref().map(|full| full.total)
+    }
+}
+
+fn known(shown: &Shown, view: &CalcedView, minion: bool, name: &str) -> Answered {
+    match shown.stat(minion, name) {
+        // PoB has a hit rate only for a skill that does not hit once with each use.
+        own if name == "HitSpeed" && own == shown.stat(minion, "Speed") => Answered::Nothing,
+        Answered::Nothing if !shown.knows(minion, name) => {
+            let known = if minion { view.outputs.minion.as_ref() } else { Some(&view.outputs.player) };
+            known.and_then(|own| own.get(name)).map_or(Answered::Nothing, Answered::Number)
+        }
+        own => own,
+    }
+}
+
 impl<'a> Panel<'a> {
     pub(super) fn new(read: &Read<'a>, build: &Build) -> Result<Self> {
         let view = read.engine.view_of(build)?;
@@ -245,15 +282,7 @@ impl<'a> Panel<'a> {
     }
 
     fn known(&self, minion: bool, name: &str) -> Answered {
-        match self.shown.stat(minion, name) {
-            // PoB has a hit rate only for a skill that does not hit once with each use.
-            own if name == "HitSpeed" && own == self.shown.stat(minion, "Speed") => Answered::Nothing,
-            Answered::Nothing if !self.shown.knows(minion, name) => {
-                let known = if minion { self.view.outputs.minion.as_ref() } else { Some(&self.view.outputs.player) };
-                known.and_then(|own| own.get(name)).map_or(Answered::Nothing, Answered::Number)
-            }
-            own => own,
-        }
+        known(&self.shown, &self.view, minion, name)
     }
 
     pub(super) fn colour<'b>(&'b self, name: &'b str) -> &'b str {

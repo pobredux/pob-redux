@@ -196,6 +196,15 @@ pub fn body_rune_fits(data: &ItemData, slot: &str, rune: &str) -> bool {
     BODY_SLOTS.iter().find(|(name, _)| *name == slot).is_some_and(|(_, kind)| rune == "None" || body_choices(data, kind).iter().any(|r| r.name == rune))
 }
 
+/// Takes every rune out of an item but those bound to it.
+pub fn remove_runes(data: &ItemData, item: &mut Item) {
+    let bound: Vec<&str> = choices(data, item).iter().filter(|c| c.bound).map(|c| c.name).collect();
+    for rune in item.runes.iter_mut().filter(|rune| !bound.contains(&rune.as_str())) {
+        *rune = "None".into();
+    }
+    item.update_runes(data);
+}
+
 impl Bench {
     /// PoB's "copy augments": the runes of the worn item, in the sockets the new one has or can take.
     pub(super) fn copy_augments(&self, data: &ItemData, item: &mut Item, slot: &str, overwrite: bool) {

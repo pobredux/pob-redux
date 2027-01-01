@@ -25,7 +25,7 @@ fn tags(title: &str) -> Vec<&str> {
 }
 
 /// A title without its tags.
-pub(super) fn bare(title: &str) -> String {
+pub(crate) fn bare(title: &str) -> String {
     let (mut out, mut rest) = (String::new(), title);
     while let Some((open, end)) = tag_group(rest) {
         out.push_str(rest[..open].trim_end());

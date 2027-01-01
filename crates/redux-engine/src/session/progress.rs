@@ -153,9 +153,14 @@ impl Session {
 
     /// The level the passives of this tree need.
     pub(super) fn needed_level(&self) -> u32 {
-        let (points, extra) = (self.active_points(), self.extra_points());
+        self.progress(self.extra_points()).1
+    }
+
+    /// The act and level a character with these passives is at.
+    pub(super) fn progress(&self, extra: ExtraPoints) -> (usize, u32) {
+        let points = self.active_points();
         let acts: &[(u32, i64)] = if self.game() == Game::Poe1 { &POE1_ACTS } else { &POE2_ACTS };
-        let mut level = 1;
+        let mut reached = (1, 1);
         for (index, &(area_level, quests)) in acts.iter().enumerate() {
             let last = index + 1 == acts.len();
             let added = match self.game() {
@@ -164,12 +169,13 @@ impl Session {
                 Game::Poe2 => extra.always + if last { extra.optional } else { 0 },
             };
             let needed = i64::from(points.spent()) + 1 - quests - added;
-            level = needed.max(i64::from(area_level)).min(100) as u32;
+            let level = needed.max(i64::from(area_level)).min(100) as u32;
+            reached = (index + 1, level);
             if acts.get(index + 1).is_none_or(|&(next, _)| level <= next) {
                 break;
             }
         }
-        level
+        reached
     }
 }
 

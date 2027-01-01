@@ -3,7 +3,7 @@ use std::io::{Read, Write};
 use base64::engine::general_purpose::{STANDARD, URL_SAFE, URL_SAFE_NO_PAD};
 use base64::Engine as _;
 use flate2::read::{DeflateDecoder, MultiGzDecoder, ZlibDecoder};
-use flate2::write::ZlibEncoder;
+use flate2::write::{GzEncoder, ZlibEncoder};
 use flate2::Compression;
 
 use crate::{Error, Result};
@@ -13,6 +13,13 @@ pub fn encode(xml: &str) -> Result<String> {
     enc.write_all(xml.as_bytes())?;
     let compressed = enc.finish()?;
     Ok(URL_SAFE.encode(compressed))
+}
+
+/// The form the trade site takes in the path of a search.
+pub fn encode_gzip(text: &str) -> Result<String> {
+    let mut enc = GzEncoder::new(Vec::new(), Compression::best());
+    enc.write_all(text.as_bytes())?;
+    Ok(URL_SAFE.encode(enc.finish()?))
 }
 
 pub fn decode(code: &str) -> Result<String> {

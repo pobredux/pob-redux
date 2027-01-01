@@ -109,7 +109,7 @@ pub fn read_planner_file(text: &str, label: Option<&str>) -> Result<(Value, Vec<
 }
 
 /// The levels an entry is for. One level counts from there on.
-fn interval(entry: &Value) -> (f64, f64) {
+pub(crate) fn interval(entry: &Value) -> (f64, f64) {
     let own = &entry["level_interval"];
     match (own.as_f64(), number(&own[0])) {
         (Some(from), _) => (from, LAST_LEVEL),
@@ -125,7 +125,7 @@ pub fn final_level(file: &Value) -> f64 {
 }
 
 /// A levelling path gives nearly every passive its own level, while stages share a few.
-fn follows_path(file: &Value) -> bool {
+pub(crate) fn follows_path(file: &Value) -> bool {
     let passives = list(file, "passives");
     let starts: BTreeSet<u64> = passives.iter().map(|own| (interval(own).0 + 0.0).to_bits()).collect();
     starts.len() > 2 && passives.len() < starts.len() * 4
